@@ -1,0 +1,47 @@
+package be.kdg.konnectandgo.domain;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "reports")
+public class Report {
+
+    @Id
+    @GeneratedValue
+    private Long reportId;
+
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    private ReportStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by")
+    private User reportedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_user")
+    private User reportedUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Message message;
+
+    public Report(User reportedBy, User reportedUser, Message message, String description) {
+        this.reportedBy = reportedBy;
+        this.reportedUser = reportedUser;
+        this.message = message;
+        this.description = description;
+        this.status = ReportStatus.PENDING;
+    }
+
+    public Report() {
+    }
+
+    public void resolve() {
+        this.status = ReportStatus.RESOLVED;
+    }
+
+    public void reject() {
+        this.status = ReportStatus.REJECTED;
+    }
+}
