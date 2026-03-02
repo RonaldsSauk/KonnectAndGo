@@ -9,7 +9,7 @@ import java.util.List;
 public class TravelGroup {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long travelGroupId;
 
     @Enumerated(EnumType.STRING)

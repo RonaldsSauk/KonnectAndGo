@@ -10,7 +10,7 @@ import java.util.List;
 public class GroupChat {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long groupChatId;
 
     private String groupTitle;

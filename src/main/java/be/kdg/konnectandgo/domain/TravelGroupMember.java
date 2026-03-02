@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 public class TravelGroupMember {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long travelGroupMemberId;
 
     private double latitude;
