@@ -1,15 +1,15 @@
-INSERT INTO users (original_id, email, first_name, role)
-VALUES ('GOOGLE-1', 'bot0067@gmail.com', 'User', 'SUPERADMIN');
+INSERT INTO users (original_id, email, first_name, password_hash ,role)
+VALUES ('GOOGLE-1', 'bot0067@gmail.com', 'User', '$2a$10$DowJonesIndustrialAverageHashExampleReplaceMe','SUPERADMIN');
 
-INSERT INTO users (first_name, last_name, birthday, email, program, role)
-VALUES ('Emma', 'Peeters', '2002-04-12', 'emma.peeters@student.kdg.be', 'Applied Computer Science', 'USER'),
-       ('Liam', 'Vermeulen', '2001-11-02', 'liam.vermeulen@student.kdg.be', 'Electronics ICT', 'USER'),
-       ('Noah', 'Jacobs', '2003-07-19', 'noah.jacobs@student.kdg.be', 'Multimedia Design', 'USER'),
-       ('Olivia', 'Claes', '2002-09-25', 'olivia.claes@student.kdg.be', 'Applied Computer Science', 'USER'),
-       ('Lucas', 'Willems', '2000-03-05', 'lucas.willems@student.kdg.be', 'Business Management', 'USER'),
-       ('Sophie', 'Maes', '2001-08-14', 'sophie.maes@student.kdg.be', 'Applied Computer Science', 'MODERATOR'),
-       ('Thomas', 'Goossens', '1999-01-30', 'thomas.goossens@student.kdg.be', 'Business Management', 'ADMIN'),
-       ('Anna', 'Lenaerts', '2002-05-18', 'anna.lenaerts@student.kdg.be', 'Nursing', 'USER');
+INSERT INTO users (first_name, last_name, birthday, email, program, password_hash,role)
+VALUES ('Emma', 'Peeters', '2002-04-12', 'emma.peeters@student.kdg.be', 'Applied Computer Science','$2a$10$DowJocesIndustrialAverageHashExampleReplaceMe', 'USER'),
+       ('Liam', 'Vermeulen', '2001-11-02', 'liam.vermeulen@student.kdg.be', 'Electronics ICT','$2a$10$DowJonesIndustrialAverageHashExampleReplaceMe', 'USER'),
+       ('Noah', 'Jacobs', '2003-07-19', 'noah.jacobs@student.kdg.be', 'Multimedia Design','$2a$10$DowJonesIndustrialAverageHashExampleReplaceMe','USER'),
+       ('Olivia', 'Claes', '2002-09-25', 'olivia.claes@student.kdg.be', 'Applied Computer Science','$2a$10$DowJrnesIndustrialAverageHashExampleReplaceMe','USER'),
+       ('Lucas', 'Willems', '2000-03-05', 'lucas.willems@student.kdg.be', 'Business Management', '$2a$10$DowJonasIndustrialAverageHashExampleReplaceMe','USER'),
+       ('Sophie', 'Maes', '2001-08-14', 'sophie.maes@student.kdg.be', 'Applied Computer Science', '$2a$10$DowJonpsIndustrialAverageHashExampleReplaceMe','MODERATOR'),
+       ('Thomas', 'Goossens', '1999-01-30', 'thomas.goossens@student.kdg.be', 'Business Management','$2a$10$DowJnestndustrialAverageHashExampleReplaceMe', 'ADMIN'),
+       ('Anna', 'Lenaerts', '2002-05-18', 'anna.lenaerts@student.kdg.be', 'Nursing', '$2a$10$DowJonesIndustrialAveragegashExampleReplaceMe','USER');
 
 INSERT INTO events (event_type, hosted_by, description, address, verified)
 VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', true),
