@@ -1,0 +1,25 @@
+.menu-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 80px;
+}
+
+.menu-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.menu-link {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: #1a1a1a;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.menu-link:hover {
+    opacity: 0.6;
+}

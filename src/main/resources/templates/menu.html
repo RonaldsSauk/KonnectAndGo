@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Menu – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/menu.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content menu-content">
+    <nav class="menu-nav">
+        <a href="/profile" class="menu-link">My Profile</a>
+        <a href="/privacy" class="menu-link">Privacy Disclosure</a>
+        <a href="/settings" class="menu-link">Settings</a>
+        <a href="/report" class="menu-link">Report Issue</a>
+        <a href="/admin" class="menu-link">Admin Page</a>
+        <a href="/logout" class="menu-link">Log Out</a>
+    </nav>
+</main>
+
+</body>
+</html>

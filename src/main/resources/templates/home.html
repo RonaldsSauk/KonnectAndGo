@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content">
+    <h1 class="welcome-heading">
+        Welcome, <span th:text="${firstName}">User</span>!<br>
+        What would you like to do?
+    </h1>
+
+    <ul class="action-list">
+        <li>
+            <a href="/travel" class="action-btn">
+                <span class="btn-emoji-wrapper">👥</span>
+                <span class="btn-label">Travel with others</span>
+            </a>
+        </li>
+        <li>
+            <a href="/host-group" class="action-btn">
+                <span class="btn-emoji-wrapper">💁‍♀️</span>
+                <span class="btn-label">Host a travel group</span>
+            </a>
+        </li>
+        <li>
+            <a href="/host-event" class="action-btn">
+                <span class="btn-emoji-wrapper">🎉</span>
+                <span class="btn-label">Host an event</span>
+            </a>
+        </li>
+    </ul>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
