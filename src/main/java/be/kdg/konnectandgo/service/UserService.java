@@ -16,24 +16,21 @@ public class UserService {
         this.travelGroupRepository = travelGroupRepository;
     }
 
-
-    public User RegisterUser(User user) {
+    public User registerUser(User user) {
         return null;
     }
 
-    public User updateuser(Long id, User updatedUser) {
+    public User updateUser(Long userId, User updatedUser) {
         return null;
     }
 
-    public void deleteUser(Long id) {
-
+    public void deleteUser(Long userId) {
     }
 
-    public void suspendUser(Long id) {
-
+    public void suspendUser(Long userId) {
     }
 
-    public double calculateUserCO2(Long id) {
+    public double calculateUserCO2(Long userId) {
         return 0;
     }
 }

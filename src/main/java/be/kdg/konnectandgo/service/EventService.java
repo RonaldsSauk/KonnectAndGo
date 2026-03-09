@@ -19,7 +19,7 @@ public class EventService {
     }
 
 
-    public Event getEvent(Long EventId) {
+    public Event getEvent(Long eventId) {
         return null;
     }
 
@@ -33,6 +33,10 @@ public class EventService {
 
     public void verifyEvent(Long id) {
 
+    }
+
+    public List<Event> getAllEvents() {
+        return eventRepository.findAll();
     }
 
     public List<Event> getMostPopularEvents() {

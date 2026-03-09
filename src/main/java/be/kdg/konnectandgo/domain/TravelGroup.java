@@ -37,7 +37,11 @@ public class TravelGroup {
         members.removeIf(m -> m.getUser().equals(user));
     }
 
-    public double calculateCO2() {
-        return co2Usage * members.size();
+    public double getCo2Usage() {
+        return co2Usage;
+    }
+
+    public double calculateGroupCO2(double distanceKm, int groupSize) {
+        return co2Usage * distanceKm * groupSize;
     }
 }

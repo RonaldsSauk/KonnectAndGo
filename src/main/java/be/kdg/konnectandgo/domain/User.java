@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
@@ -45,5 +46,9 @@ public class User {
 
     public List<GroupChat> getGroupChats() {
         return groupChats;
+    }
+
+    public double calculatePersonalCO2(List<TravelGroup> groups) {
+        return groups.stream().mapToDouble(TravelGroup::getCo2Usage).sum();
     }
 }

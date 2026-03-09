@@ -22,7 +22,7 @@ public class ReportService {
     }
 
 
-    public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String Descrition) {
+    public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String description) {
         return null;
     }
 

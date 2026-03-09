@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Travel – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/travel.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content">
+    <h1 class="page-heading">Where are you?</h1>
+
+    <section class="travel-section">
+        <h2 class="section-label">KdG Campuses</h2>
+        <ul class="travel-list">
+            <li><a href="#" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
+            <li><a href="#" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
+            <li><a href="#" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
+            <li><a href="#" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
+            <li><a href="#" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
+        </ul>
+    </section>
+
+    <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
+        <h2 class="section-label">Events</h2>
+        <ul class="travel-list">
+            <li th:each="event : ${events}">
+                <a th:href="@{/travel/event/{id}(id=${event.eventId})}" class="travel-btn">
+                    <span class="travel-icon" th:text="${event.eventType.emoji}"></span>
+                    <span th:text="${event.description}"></span>
+                </a>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
