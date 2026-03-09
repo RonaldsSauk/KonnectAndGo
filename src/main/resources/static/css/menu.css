@@ -15,11 +15,11 @@
 .menu-link {
     font-size: 1.5rem;
     font-weight: 400;
-    color: #1a1a1a;
+    color: var(--color-text);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 }
 
 .menu-link:hover {
-    opacity: 0.6;
+    color: var(--color-accent);
 }
