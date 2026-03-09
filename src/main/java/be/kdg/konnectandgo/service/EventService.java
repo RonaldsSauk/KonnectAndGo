@@ -1,14 +1,41 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Event;
+import be.kdg.konnectandgo.repository.EventRepository;
+import be.kdg.konnectandgo.repository.TravelGroupRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public interface EventService {
+@Service
+public class EventService {
 
-    Event getEvent(Long EventId);
-    Event UpdateEvent(Long id, Event updatedEvent);
-    void deleteEvent(Long id);
-    void verifyEvent(Long id);
-    List<Event> getMostPopularEvents();
+    private final EventRepository eventRepository;
+    private final TravelGroupRepository travelGroupRepository;
+
+    public EventService(EventRepository eventRepository, TravelGroupRepository travelGroupRepository) {
+        this.eventRepository = eventRepository;
+        this.travelGroupRepository = travelGroupRepository;
+    }
+
+
+    public Event getEvent(Long EventId) {
+        return null;
+    }
+
+    public Event UpdateEvent(Long id, Event updatedEvent) {
+        return null;
+    }
+
+    public void deleteEvent(Long id) {
+
+    }
+
+    public void verifyEvent(Long id) {
+
+    }
+
+    public List<Event> getMostPopularEvents() {
+        return List.of();
+    }
 }

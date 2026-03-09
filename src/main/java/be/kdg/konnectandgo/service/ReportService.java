@@ -1,12 +1,40 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Report;
+import be.kdg.konnectandgo.repository.MessageRepository;
+import be.kdg.konnectandgo.repository.ReportRepository;
+import be.kdg.konnectandgo.repository.UserRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public interface ReportService {
-    Report createReport(Long reportedById,Long reportedUserId,Long messageId,String Descrition);
-    void reviewReport(Long reportId);
-    void resolveReport(Long reportId);
-    List<Report> getPendingReports();
+@Service
+public class ReportService {
+
+    private final ReportRepository reportRepository;
+    private final UserRepository userRepository;
+    private final MessageRepository messageRepository;
+
+    public ReportService(ReportRepository reportRepository, UserRepository userRepository, MessageRepository messageRepository) {
+        this.reportRepository = reportRepository;
+        this.userRepository = userRepository;
+        this.messageRepository = messageRepository;
+    }
+
+
+    public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String Descrition) {
+        return null;
+    }
+
+    public void reviewReport(Long reportId) {
+
+    }
+
+    public void resolveReport(Long reportId) {
+
+    }
+
+    public List<Report> getPendingReports() {
+        return List.of();
+    }
 }
