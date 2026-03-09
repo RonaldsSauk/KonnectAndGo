@@ -23,3 +23,10 @@
 .menu-link:hover {
     color: var(--color-accent);
 }
+
+button.menu-link {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}

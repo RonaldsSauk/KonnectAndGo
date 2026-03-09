@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import jakarta.servlet.http.HttpSession;
+import be.kdg.konnectandgo.security.AppUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,9 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     @GetMapping("/")
-    public String home(HttpSession session, Model model) {
-        String firstName = (String) session.getAttribute("firstName");
-        model.addAttribute("firstName", firstName != null ? firstName : "User");
+    public String home(@AuthenticationPrincipal AppUserDetails userDetails, Model model) {
+        model.addAttribute("firstName", userDetails.getFirstName());
         return "home";
     }
 }

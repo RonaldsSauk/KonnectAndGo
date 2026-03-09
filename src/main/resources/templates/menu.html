@@ -22,7 +22,10 @@
         <a href="/settings" class="menu-link">Settings</a>
         <a href="/report" class="menu-link">Report Issue</a>
         <a href="/admin" class="menu-link">Admin Page</a>
-        <a href="/logout" class="menu-link">Log Out</a>
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="menu-link">Log Out</button>
+        </form>
     </nav>
 </main>
 

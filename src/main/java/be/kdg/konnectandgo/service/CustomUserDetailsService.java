@@ -2,6 +2,7 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.UserRepository;
+import be.kdg.konnectandgo.security.AppUserDetails;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,10 +32,11 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("Login not allowed for this email domain");
         }
 
-        return new org.springframework.security.core.userdetails.User(
+        return new AppUserDetails(
                 user.getEmail(),
                 user.getPasswordHash(),
-                List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
+                List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())),
+                user.getFirstName()
         );
     }
 }
