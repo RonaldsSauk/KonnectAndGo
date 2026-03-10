@@ -11,7 +11,9 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(@AuthenticationPrincipal AppUserDetails userDetails, Model model) {
-        model.addAttribute("firstName", userDetails.getFirstName());
+        if (userDetails != null) {
+            model.addAttribute("firstName", userDetails.getFirstName());
+        }
         return "home";
     }
 }
