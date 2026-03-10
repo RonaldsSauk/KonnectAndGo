@@ -2,6 +2,7 @@ plugins {
     java
     id("org.springframework.boot") version "4.0.2"
     id("io.spring.dependency-management") version "1.1.7"
+    id("io.freefair.lombok") version "8.14.2"
 }
 
 group = "be.kdg"
@@ -23,10 +24,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
-    implementation("org.webjars:webjars-locator-core")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.mapstruct:mapstruct:1.6.3")
+
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
+    runtimeOnly("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.webjars:bootstrap:5.3.8")
     runtimeOnly("org.webjars.npm:bootstrap-icons:1.13.1")
@@ -36,16 +41,6 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-
-    implementation ("org.springframework.boot:spring-boot-starter-security")
-
-    implementation ("org.springframework.boot:spring-boot-starter-validation")
-    implementation ("org.springframework.boot:spring-boot-starter-thymeleaf")
-    implementation ("org.springframework.boot:spring-boot-starter-data-jpa")
-
-    runtimeOnly ("org.postgresql:postgresql")
-
-    runtimeOnly ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
 }
 
 tasks.withType<Test> {
