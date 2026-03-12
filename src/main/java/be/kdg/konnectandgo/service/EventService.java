@@ -1,45 +1,63 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Event;
+import be.kdg.konnectandgo.domain.EventType;
 import be.kdg.konnectandgo.repository.EventRepository;
-import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EventService {
 
     private final EventRepository eventRepository;
-    private final TravelGroupRepository travelGroupRepository;
 
-    public EventService(EventRepository eventRepository, TravelGroupRepository travelGroupRepository) {
+    public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
-        this.travelGroupRepository = travelGroupRepository;
-    }
-
-
-    public Event getEvent(Long eventId) {
-        return null;
-    }
-
-    public Event UpdateEvent(Long id, Event updatedEvent) {
-        return null;
-    }
-
-    public void deleteEvent(Long id) {
-
-    }
-
-    public void verifyEvent(Long id) {
-
     }
 
     public List<Event> getAllEvents() {
         return eventRepository.findAll();
     }
 
-    public List<Event> getMostPopularEvents() {
-        return List.of();
+    public Optional<Event> getEventById(Long eventId) {
+        return eventRepository.findById(eventId);
+    }
+
+    public Event createEvent(EventType eventType, String hostedBy, String description, String address) {
+        var event = new Event(eventType, hostedBy, description, address);
+        return eventRepository.save(event);
+    }
+
+    public boolean updateEvent(Long eventId, EventType eventType, String hostedBy, String description, String address) {
+        var eventOptional = eventRepository.findById(eventId);
+        if (eventOptional.isEmpty()) {
+            return false;
+        }
+        var event = eventOptional.get();
+        event.setEventType(eventType);
+        event.setHostedBy(hostedBy);
+        event.setDescription(description);
+        event.setAddress(address);
+        event.setVerified(false); // by default if an event gets changed, then it needs to get verified again
+        eventRepository.save(event);
+        return true;
+    }
+
+    public boolean updateEventVerification(Long eventId) {
+        var eventOptional = eventRepository.findById(eventId);
+        if (eventOptional.isEmpty()) {
+            return false;
+        }
+
+        var event = eventOptional.get();
+        event.setVerified(true);
+        eventRepository.save(event);
+        return true;
+    }
+
+    public void deleteEventById(Long eventId) {
+        eventRepository.deleteById(eventId);
     }
 }

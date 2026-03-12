@@ -1,0 +1,80 @@
+package be.kdg.konnectandgo.controller.mvc;
+
+import be.kdg.konnectandgo.controller.mvc.viewmodel.EventViewModel;
+import be.kdg.konnectandgo.controller.mvc.viewmodel.NewEventViewModel;
+import be.kdg.konnectandgo.domain.EventType;
+import be.kdg.konnectandgo.service.EventService;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
+
+@Controller
+public class EventController {
+
+    private final EventService eventService;
+
+    public EventController(EventService eventService) {
+        this.eventService = eventService;
+    }
+
+    @GetMapping("events")
+    public ModelAndView allEvents() {
+        var mav = new ModelAndView();
+        mav.setViewName("events");
+        mav.addObject("allEvents", eventService.getAllEvents()
+                .stream().map(event -> new EventViewModel(
+                        event.getEventId(),
+                        event.getEventType(),
+                        event.getHostedBy(),
+                        event.getDescription(),
+                        event.getAddress(),
+                        event.isVerified()
+                )).toList());
+        return mav;
+    }
+
+    @GetMapping("event")
+    public ModelAndView oneEvent(@RequestParam("id") Long eventId) {
+        var mav = new ModelAndView();
+        mav.setViewName("event");
+        mav.addObject("event", eventService.getEventById(eventId).map(event -> new EventViewModel(
+                event.getEventId(),
+                event.getEventType(),
+                event.getHostedBy(),
+                event.getDescription(),
+                event.getAddress(),
+                event.isVerified()
+        )).orElseThrow());
+
+        return mav;
+    }
+
+    @GetMapping("new-event")
+    public ModelAndView newEvent() {
+        var mav = new ModelAndView();
+        mav.setViewName("new-event");
+        mav.addObject("newEventViewModel", new NewEventViewModel(EventType.LECTURE, "", "", "", false));
+        return mav;
+    }
+
+    @PostMapping("new-event")
+    public ModelAndView newEvent(@Valid @ModelAttribute NewEventViewModel newEventViewModel, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            var mav = new ModelAndView();
+            mav.setViewName("new-event");
+            mav.addObject("newEventViewModel", newEventViewModel);
+            return mav;
+        }
+
+        var event = eventService.createEvent(newEventViewModel.eventType(),
+                newEventViewModel.hostedBy(),
+                newEventViewModel.description(),
+                newEventViewModel.address());
+        return new ModelAndView("redirect:/event?id=" + event.getEventId());
+    }
+}
