@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <title>KonnectAndGo</title>
+    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css" />
+
+    <script src="/js/events.js" type="module"></script>
+</head>
+
+<body class="d-flex flex-column h-100">
+
+<main class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Events</h1>
+
+        <a href="/new-event" class="btn btn-primary">
+            Add Event
+        </a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Type</th>
+            <th>Hosted By</th>
+            <th>Description</th>
+            <th>Address</th>
+            <th>Verified</th>
+            <th></th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody id="eventTableBody">
+        <tr th:each="event : ${allEvents}"
+            th:id="'event-' + ${event.eventId}">
+
+            <td th:text="${event.eventType}"></td>
+            <td th:text="${event.hostedBy}"></td>
+            <td th:text="${event.description}"></td>
+            <td th:text="${event.address}"></td>
+            <td th:text="${event.verified}"></td>
+
+            <td>
+                <a class="btn btn-sm btn-secondary"
+                   th:href="@{/event(id=${event.eventId})}">
+                    Details
+                </a>
+            </td>
+
+            <td>
+
+                <!-- confirm -->
+                <button type="button"
+                        class="btn btn-sm btn-success confirm-btn"
+                        th:classappend="${event.verified} ? 'd-none'">
+                    <i class="bi bi-check-square"></i>
+                </button>
+
+                <!-- decline -->
+                <button type="button"
+                        class="btn btn-sm btn-warning decline-btn"
+                        th:classappend="${event.verified} ? 'd-none'">
+                    <i class="bi bi-x-square"></i>
+                </button>
+
+                <!-- delete -->
+                <button type="button"
+                        class="btn btn-sm btn-danger delete-btn"
+                        th:classappend="${!event.verified} ? 'd-none'">
+                    <i class="bi bi-trash3"></i>
+                </button>
+
+            </td>
+
+        </tr>
+        </tbody>
+
+    </table>
+
+</main>
+
+</body>
+</html>

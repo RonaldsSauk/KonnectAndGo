@@ -1,6 +1,8 @@
 package be.kdg.konnectandgo.domain;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.List;
 
@@ -23,6 +25,7 @@ public class TravelGroup {
     private Event event;
 
     @OneToMany(mappedBy = "travelGroup")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<TravelGroupMember> members;
 
     @OneToOne(fetch = FetchType.LAZY)

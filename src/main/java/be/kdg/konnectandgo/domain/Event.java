@@ -1,11 +1,19 @@
 package be.kdg.konnectandgo.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.List;
 
 @Entity
 @Table(name = "events")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Event {
 
     @Id
@@ -22,14 +30,16 @@ public class Event {
     private boolean verified;
 
     @OneToMany(mappedBy = "event")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<TravelGroup> travelGroups;
 
-    public Long getEventId() { return eventId; }
-    public EventType getEventType() { return eventType; }
-    public String getHostedBy() { return hostedBy; }
-    public String getDescription() { return description; }
-    public String getAddress() { return address; }
-    public boolean isVerified() { return verified; }
+    public Event(EventType eventType, String hostedBy, String description, String address) {
+        this.eventType = eventType;
+        this.hostedBy = hostedBy;
+        this.description = description;
+        this.address = address;
+        this.verified = false;
+    }
 
     public void verify() {
         this.verified = true;

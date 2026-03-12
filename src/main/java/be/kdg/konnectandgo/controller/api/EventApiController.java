@@ -1,0 +1,106 @@
+package be.kdg.konnectandgo.controller.api;
+
+import be.kdg.konnectandgo.controller.api.dto.*;
+import be.kdg.konnectandgo.service.EventService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+import static org.springframework.http.HttpStatus.CREATED;
+
+@RestController
+@RequestMapping("/api/events")
+public class EventApiController {
+
+    private final EventService eventService;
+    private final EventMapper eventMapper;
+
+    public EventApiController(EventService eventService, EventMapper eventMapper) {
+        this.eventService = eventService;
+        this.eventMapper = eventMapper;
+    }
+
+    @GetMapping("{eventId}")
+    public ResponseEntity<EventDto> getOneEvent(@PathVariable long eventId) {
+        var event = eventService.getEventById(eventId);
+
+        return event
+                .map(e -> ResponseEntity.ok(eventMapper.toEventDto(e)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping
+    public ResponseEntity<List<EventDto>> getAllEvents() {
+        var events = eventService.getAllEvents();
+
+        if (events.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(
+                events.stream()
+                        .map(eventMapper::toEventDto)
+                        .toList()
+        );
+    }
+
+    @PostMapping
+    public ResponseEntity<EventDto> createEvent(
+            @RequestBody @Valid NewEventDto dto) {
+
+        var createdEvent = eventService.createEvent(
+                dto.eventType(),
+                dto.hostedBy(),
+                dto.description(),
+                dto.address()
+        );
+
+        return new ResponseEntity<>(
+                eventMapper.toEventDto(createdEvent),
+                CREATED
+        );
+    }
+
+    @PatchMapping("{eventId}")
+    public ResponseEntity<Void> updateEvent(
+            @PathVariable long eventId,
+            @RequestBody @Valid UpdateEventDto dto) {
+
+        if (eventService.updateEvent(
+                eventId,
+                dto.eventType(),
+                dto.hostedBy(),
+                dto.description(),
+                dto.address())) {
+
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PatchMapping("{eventId}/verify")
+    public ResponseEntity<Void> verifyEvent(@PathVariable long eventId) {
+
+        if (eventService.updateEventVerification(eventId)) {
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("{eventId}")
+    public ResponseEntity<Void> deleteEvent(@PathVariable long eventId) {
+
+        var event = eventService.getEventById(eventId);
+
+        if (event.isPresent()) {
+            eventService.deleteEventById(eventId);
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+}
