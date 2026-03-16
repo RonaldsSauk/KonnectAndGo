@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Events – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/map.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content">
+    <h1 class="page-heading">Events</h1>
+
+    <div id="map"></div>
+
+    <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
+        <li th:each="event : ${events}">
+            <a href="#" class="map-btn">
+                <span class="map-icon" th:text="${event.eventType.emoji}"></span>
+                <span th:text="${event.description}"></span>
+            </a>
+        </li>
+    </ul>
+
+    <p class="no-events-msg" th:if="${#lists.isEmpty(events)}">No events available.</p>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/map.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+.page-heading {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 28px;
+    color: var(--color-text);
+}
+
+.where-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+.where-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--color-surface);
+    border-radius: 50px;
+    padding: 14px 20px;
+    width: 100%;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 1.05rem;
+    font-weight: 400;
+    transition: background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.where-btn:hover {
+    background: #454b54;
+    color: var(--color-text);
+}
+
+.where-btn:active {
+    background: #4d535d;
+}
+
+.where-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--color-bg);
+    border-radius: 50%;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
