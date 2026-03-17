@@ -2,6 +2,7 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
+import be.kdg.konnectandgo.repository.JoinRequestRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,14 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final JoinRequestRepository joinRequestRepository;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
-                            TravelGroupRepository travelGroupRepository) {
+                            TravelGroupRepository travelGroupRepository, JoinRequestRepository joinRequestRepository) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.joinRequestRepository = joinRequestRepository;
     }
 
     /**
@@ -212,5 +215,26 @@ public class TravelGroupService {
             case BICYCLE -> 0.0;   // Bicycle: 0g
             case WALK -> 0.0;      // Walking: 0g
         };
+    }
+
+    /**
+     * Cancel and disband a travel group.
+     * - Deletes all join requests associated with the group
+     * - Clears all members from the group
+     * - Deletes the group from the database
+     */
+    public void cancelGroup(Long groupId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+
+        // Delete all join requests first (to avoid foreign key constraint violations)
+        List<JoinRequest> joinRequests = joinRequestRepository.findByTravelGroup(group);
+        joinRequestRepository.deleteAll(joinRequests);
+
+        // Clear all members from the group
+        group.getMembers().clear();
+
+        // Delete the group from database
+        travelGroupRepository.delete(group);
     }
 }

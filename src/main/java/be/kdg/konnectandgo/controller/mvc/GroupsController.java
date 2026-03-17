@@ -273,6 +273,46 @@ public class GroupsController {
             return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
         }
     }
+
+    /**
+     * POST /groups/cancel?groupId=<id>
+     *
+     * Host cancels and disbands a travel group.
+     * - Verifies the user is the host
+     * - Removes all members from the group
+     * - Deletes the group from the database
+     * - Members get notified that the group is cancelled
+     */
+    @PostMapping("/cancel")
+    public String cancelGroup(
+            @RequestParam Long groupId,
+            @RequestParam(required = false) String startingLocation,
+            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) Long eventId,
+            @RequestParam String transport,
+            Authentication authentication) {
+
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        Long userId = userDetails.getUserId();
+
+        TravelGroup group = travelGroupService.getTravelGroupById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+
+        // Verify user is the host
+        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+            throw new IllegalArgumentException("You are not the host of this group");
+        }
+
+        // Cancel the group (this will remove all members and delete the group)
+        travelGroupService.cancelGroup(groupId);
+
+        // Redirect back to groups page
+        if (eventId != null) {
+            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
+        } else {
+            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
+        }
+    }
 }
 
 

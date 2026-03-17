@@ -197,7 +197,8 @@
 }
 
 .join-form,
-.leave-form {
+.leave-form,
+.cancel-form {
     flex: 1;
     min-width: 200px;
     margin: 0;
@@ -242,6 +243,20 @@
 
 .btn-secondary:hover {
     background: #545b62;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+}
+
+.btn-danger:active {
+    opacity: 0.8;
+    transform: scale(0.95);
 }
 
 .btn-info {
