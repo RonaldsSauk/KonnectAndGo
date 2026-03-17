@@ -1,9 +1,15 @@
 package be.kdg.konnectandgo.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "travel_group_members")
+@Getter
+@Setter
+@NoArgsConstructor
 public class TravelGroupMember {
 
     @Id
@@ -13,7 +19,7 @@ public class TravelGroupMember {
     private double latitude;
     private double longitude;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     private User user;
 
@@ -23,16 +29,5 @@ public class TravelGroupMember {
     public TravelGroupMember(User user, TravelGroup group) {
         this.user = user;
         this.travelGroup = group;
-    }
-
-    public TravelGroupMember() {
-    }
-
-    public TravelGroup getTravelGroup() {
-        return this.travelGroup;
-    }
-
-    public User getUser() {
-        return user;
     }
 }

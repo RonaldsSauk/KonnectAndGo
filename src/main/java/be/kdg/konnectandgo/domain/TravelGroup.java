@@ -1,13 +1,20 @@
 package be.kdg.konnectandgo.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "travel_groups")
+@Getter
+@Setter
+@NoArgsConstructor
 public class TravelGroup {
 
     @Id
@@ -21,12 +28,20 @@ public class TravelGroup {
     private String startAddress;
     private String endAddress;
 
+    private Integer availableSeats;
+    private String departureTime;
+    private String notes;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private Event event;
 
-    @OneToMany(mappedBy = "travelGroup")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "host_id")
+    private User host;  // The user who created this group
+
+    @OneToMany(mappedBy = "travelGroup", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private List<TravelGroupMember> members;
+    private List<TravelGroupMember> members = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY)
     private GroupChat groupChat;
@@ -40,9 +55,6 @@ public class TravelGroup {
         members.removeIf(m -> m.getUser().equals(user));
     }
 
-    public double getCo2Usage() {
-        return co2Usage;
-    }
 
     public double calculateGroupCO2(double distanceKm, int groupSize) {
         return co2Usage * distanceKm * groupSize;

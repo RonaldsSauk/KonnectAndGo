@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Host a Travel Group – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .create-group-page {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .page-content {
+            flex: 1;
+            padding: 20px 20px 120px 20px;
+            overflow-y: auto;
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            color: var(--color-text);
+        }
+
+        .create-group-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--color-text);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            padding: 12px 16px;
+            border: none;
+            background: var(--color-surface);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--color-text);
+            transition: background 0.15s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            background: #454b54;
+        }
+
+        .form-input::placeholder {
+            color: var(--color-muted);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--color-muted);
+            margin-top: 4px;
+        }
+
+        .seat-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: center;
+            padding: 12px;
+            background: var(--color-surface);
+            border-radius: 12px;
+        }
+
+        .seat-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 211, 105, 0.2);
+            color: var(--color-accent);
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .seat-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 211, 105, 0.3);
+        }
+
+        .seat-input {
+            width: 70px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            background: rgba(255, 211, 105, 0.15);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--color-accent);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 20px 20px 20px;
+            background: var(--color-bg);
+            max-width: 480px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 9999;
+            border-top: 1px solid var(--color-surface);
+        }
+
+        .btn {
+            padding: 14px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            flex: 1;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:active {
+            opacity: 0.8;
+            transform: scale(0.95);
+        }
+
+        .btn-success {
+            background: var(--color-accent);
+            color: var(--color-bg);
+            font-weight: 600;
+        }
+
+        .btn-success:active {
+            opacity: 0.8;
+            transform: scale(0.95);
+        }
+
+        .journey-visual {
+            background: var(--color-surface);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .journey-from,
+        .journey-to {
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            margin-bottom: 8px;
+        }
+
+        .journey-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-accent);
+            word-break: break-word;
+        }
+
+        .journey-arrow {
+            margin: 8px 0;
+            font-size: 1.2rem;
+            color: var(--color-accent);
+        }
+
+        @media (max-width: 480px) {
+            .page-content {
+                padding: 16px 16px 130px 16px;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+            }
+
+            .form-actions {
+                padding: 10px 16px 16px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
+        ←
+    </a>
+</header>
+
+<main class="page-content create-group-page">
+    <h1 class="form-title">Host a Travel Group</h1>
+
+    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form">
+        <!-- Transport (hidden) -->
+        <input type="hidden" name="transport" th:value="${transport}">
+
+        <!-- Starting Location (Editable) -->
+        <div class="form-group">
+            <label for="startingLocation">From:</label>
+            <input type="text" id="startingLocation" name="startingLocation"
+                   th:value="${startingLocation}" placeholder="Enter starting location"
+                   required class="form-input">
+            <span class="form-hint">Where you'll be departing from</span>
+        </div>
+
+        <!-- Destination Location (Editable) -->
+        <div class="form-group">
+            <label for="destination">To:</label>
+            <input type="text" id="destination" name="destination"
+                   th:value="${destination}" placeholder="Enter destination"
+                   required class="form-input">
+            <span class="form-hint">Where you're heading</span>
+        </div>
+
+        <!-- Journey Visual -->
+        <div class="journey-visual">
+            <div class="journey-from">From</div>
+            <div class="journey-value" th:text="${startingLocation} ?: 'Enter starting point'"></div>
+            <div class="journey-arrow">↓</div>
+            <div class="journey-to">To</div>
+            <div class="journey-value" th:text="${destination} ?: 'Enter destination'"></div>
+        </div>
+
+        <!-- Available Seats (only for cars) -->
+        <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="form-group">
+            <label for="availableSeats">Available Seats:</label>
+            <div class="seat-selector">
+                <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
+                <input type="number" id="availableSeats" name="availableSeats"
+                       min="1" max="7" value="3" readonly class="seat-input">
+                <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
+            </div>
+            <span class="form-hint">Total seats including driver</span>
+        </div>
+
+        <!-- Departure Time -->
+        <div class="form-group">
+            <label for="departureTime">Estimated Departure Time:</label>
+            <input type="time" id="departureTime" name="departureTime" required class="form-input">
+            <span class="form-hint">When you plan to leave</span>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="form-group">
+            <label for="notes">Notes (Optional):</label>
+            <textarea id="notes" name="notes"
+                      placeholder="E.g., Need to stop for gas, prefer quiet ride, music recommendations..."
+                      class="form-input"></textarea>
+            <span class="form-hint">Share any important details with potential members</span>
+        </div>
+    </form>
+</main>
+
+<!-- Action Buttons - OUTSIDE FORM, USING form ATTRIBUTE -->
+<div class="form-actions">
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+    <button type="submit" form="create-group-form" class="btn btn-success">Create Group</button>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script>
+    function incrementSeats() {
+        const input = document.getElementById('availableSeats');
+        const current = parseInt(input.value);
+        if (current < 7) {
+            input.value = current + 1;
+        }
+    }
+
+    function decrementSeats() {
+        const input = document.getElementById('availableSeats');
+        const current = parseInt(input.value);
+        if (current > 1) {
+            input.value = current - 1;
+        }
+    }
+
+    // Update journey visual when inputs change
+    document.getElementById('startingLocation')?.addEventListener('input', function() {
+        document.querySelector('.journey-value')?.replaceWith(
+            Object.assign(document.createElement('div'), {
+                className: 'journey-value',
+                textContent: this.value || 'Enter starting point'
+            })
+        );
+    });
+
+    document.getElementById('destination')?.addEventListener('input', function() {
+        const values = document.querySelectorAll('.journey-value');
+        if (values[1]) {
+            values[1].textContent = this.value || 'Enter destination';
+        }
+    });
+</script>
+
+</body>
+</html>
+

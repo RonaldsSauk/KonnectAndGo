@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Locale;
+import java.util.Optional;
 
 
 @Service
@@ -63,6 +64,10 @@ public class UserService {
         existingUser.setProgram(updatedUser.getProgram());
 
         return userRepository.save(existingUser);
+    }
+
+    public Optional<User> getUserById(Long id) {
+        return userRepository.findById(id);
     }
 
     public void deleteUser(Long id) {
