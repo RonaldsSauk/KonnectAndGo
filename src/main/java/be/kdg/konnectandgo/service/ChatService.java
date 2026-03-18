@@ -1,13 +1,17 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.GroupChat;
+import be.kdg.konnectandgo.domain.GroupChatMember;
 import be.kdg.konnectandgo.domain.Message;
+import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
+import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.MessageRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ChatService {
@@ -15,27 +19,77 @@ public class ChatService {
     private final MessageRepository messageRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final UserRepository userRepository;
+    private final GroupChatRepository groupChatRepository;
+    private final GroupChatMemberRepository groupChatMemberRepository;
 
-    public ChatService(MessageRepository messageRepository, TravelGroupRepository travelGroupRepository, UserRepository userRepository) {
+    public ChatService(MessageRepository messageRepository, TravelGroupRepository travelGroupRepository,
+                       UserRepository userRepository, GroupChatRepository groupChatRepository,
+                       GroupChatMemberRepository groupChatMemberRepository) {
         this.messageRepository = messageRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.userRepository = userRepository;
+        this.groupChatRepository = groupChatRepository;
+        this.groupChatMemberRepository = groupChatMemberRepository;
     }
 
-
-    public GroupChat createGroupChat(Long travelGroupId, String title) {
-        return null;
+    public GroupChat createGroupChat(String title) {
+        var groupChat = new GroupChat(title, null);
+        return groupChatRepository.save(groupChat);
     }
 
-    public Message sendMessage(Long groupChatId, Long userId, String content) {
-        return null;
+    public Optional<GroupChat> createGroupChatForTravelGroup(String title, Long travelGroupId) {
+        var travelGroup = travelGroupRepository.findById(travelGroupId);
+        if (travelGroup.isEmpty()) {
+            return Optional.empty();
+        }
+        var groupChat = new GroupChat(title, travelGroup.get());
+        return Optional.of(groupChatRepository.save(groupChat));
+    }
+
+    public Optional<Message> sendMessage(Long userId, Long groupChatId, String content) {
+        var groupChat = groupChatRepository.findById(groupChatId);
+        var sender = userRepository.findById(userId);
+        if (groupChat.isEmpty() || sender.isEmpty()) {
+            return Optional.empty();
+        }
+        var message = new Message(sender.get(), groupChat.get(), content);
+        return Optional.of(messageRepository.save(message));
     }
 
     public void deleteMessage(Long messageId) {
-
+        messageRepository.deleteById(messageId);
     }
 
     public List<Message> getMessages(Long groupChatId) {
-        return List.of();
+        return messageRepository.findByGroupChatId(groupChatId);
+    }
+
+    public List<GroupChat> getAllGroupChats() {
+        return groupChatRepository.findAll();
+    }
+
+    public List<GroupChat> getGroupChatsForUser(String email) {
+        return groupChatRepository.findByMembers_User_EmailIgnoreCase(email);
+    }
+
+    public Optional<GroupChat> getGroupChat(Long groupChatId) {
+        return groupChatRepository.findById(groupChatId);
+    }
+
+    public boolean isUserMemberOfChat(String email, Long groupChatId) {
+        return groupChatRepository.existsByGroupChatIdAndMembers_User_EmailIgnoreCase(groupChatId, email);
+    }
+
+    public boolean addMember(Long groupChatId, Long userId) {
+        if (groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(groupChatId, userId)) {
+            return false;
+        }
+        var groupChat = groupChatRepository.findById(groupChatId);
+        var user = userRepository.findById(userId);
+        if (groupChat.isEmpty() || user.isEmpty()) {
+            return false;
+        }
+        groupChatMemberRepository.save(new GroupChatMember(user.get(), groupChat.get()));
+        return true;
     }
 }

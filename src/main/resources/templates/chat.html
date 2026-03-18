@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${groupTitle} + ' - KonnectAndGo'">Chat</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/chat.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="chat-top-actions">
+        <button class="chat-icon-btn" id="addMemberBtn" title="Add member">👤+</button>
+        <a href="/menu" class="hamburger-btn" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </a>
+    </div>
+</header>
+
+<main class="chat-page">
+    <h1 class="chat-title" th:text="${groupTitle}">Group Chat</h1>
+
+    <div class="chat-messages" id="messageList">
+        <div th:each="msg : ${messages}"
+             th:class="${msg.senderId == currentUserId} ? 'message-wrapper mine' : 'message-wrapper other'">
+            <span class="message-sender"
+                  th:text="${msg.senderFirstName}"
+                  th:if="${msg.senderId != currentUserId}"></span>
+            <div class="message-bubble">
+                <span th:text="${msg.content}"></span>
+                <span class="message-time" th:text="${msg.sentAt}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input-bar">
+        <input id="messageInput" type="text" placeholder="Message..."/>
+        <button class="chat-send-btn" id="sendBtn">➤</button>
+    </div>
+</main>
+
+<div id="groupChatData"
+     th:data-group-chat-id="${groupChatId}"
+     th:data-current-user-id="${currentUserId}"
+     style="display:none;"></div>
+
+<!-- Add Member Modal (Bootstrap-free, simple overlay) -->
+<div id="addMemberOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; display:none; align-items:flex-end; justify-content:center;">
+    <div style="background:var(--color-surface); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.1rem;">Add Member</strong>
+            <button id="closeAddMember" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
+        </div>
+        <input id="memberSearchInput" type="text" placeholder="Search by email..."
+               style="background:var(--color-bg); border:none; border-radius:12px; padding:10px 14px; color:var(--color-text); font-family:inherit; font-size:0.9rem; outline:none;"/>
+        <ul id="userList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/chat.js}"></script>
+</body>
+</html>

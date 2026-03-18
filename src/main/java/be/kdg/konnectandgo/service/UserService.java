@@ -6,9 +6,10 @@ import be.kdg.konnectandgo.domain.UserRole;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 
 @Service
@@ -18,39 +19,35 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, TravelGroupRepository travelGroupRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, TravelGroupRepository travelGroupRepository) {
         this.userRepository = userRepository;
         this.travelGroupRepository = travelGroupRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
-
-    public User registerUser(RegisterUserRequest request) {
+    public void registerUser(RegisterUserRequest request) {
         String normalizedEmail = normalizeEmail(request.email());
 
-        if (!request.password().equals(request.confirmPassword())){
+        if (!request.password().equals(request.confirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
         }
-        if(!isAllowedStudentEmail(normalizedEmail)){
+        if (isAllowedStudentEmail(normalizedEmail)) {
             throw new IllegalArgumentException("Email must end with " + ALLOWED_EMAIL_DOMAIN);
         }
-        if(userRepository.existsByEmailIgnoreCase(normalizedEmail)){
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new IllegalArgumentException("Email is already in use");
         }
+
         User user = new User();
-//
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setBirthday(request.birthday());
         user.setEmail(normalizedEmail);
         user.setProgram(request.program());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordHash(request.password());
         user.setRole(UserRole.USER);
 
-
-        return userRepository.save(user);
+        userRepository.save(user);
     }
 
     public User updateuser(Long id, User updatedUser) {
@@ -65,8 +62,20 @@ public class UserService {
         return userRepository.save(existingUser);
     }
 
-    public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public Optional<User> getUserByEmail(String username) {
+        return userRepository.findByEmailIgnoreCase(username);
+    }
+
+    public Optional<User> getUserById(Long userId) {
+        return userRepository.findById(userId);
+    }
+
+    public void deleteUser(Long userId) {
+        userRepository.deleteById(userId);
     }
 
     public void suspendUser(Long userId) {
@@ -76,11 +85,11 @@ public class UserService {
         return 0;
     }
 
-    public boolean isAllowedStudentEmail(String email){
-        return email != null && email.toLowerCase(Locale.ROOT).endsWith(ALLOWED_EMAIL_DOMAIN);
+    public boolean isAllowedStudentEmail(String email) {
+        return email == null || !email.toLowerCase(Locale.ROOT).endsWith(ALLOWED_EMAIL_DOMAIN);
     }
 
-    private String normalizeEmail(String email){
+    private String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
