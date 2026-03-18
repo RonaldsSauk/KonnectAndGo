@@ -41,7 +41,7 @@ public class UserService {
             throw new IllegalArgumentException("Email is already in use");
         }
         User user = new User();
-//
+
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setBirthday(request.birthday());

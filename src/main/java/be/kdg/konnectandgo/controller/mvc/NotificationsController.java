@@ -33,10 +33,7 @@ public class NotificationsController {
         this.userService = userService;
     }
 
-    /**
-     * GET /notifications
-     * Show all pending join requests for groups hosted by the current user
-     */
+
     @GetMapping
     public String showNotifications(Authentication authentication, Model model) {
         AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
@@ -56,16 +53,12 @@ public class NotificationsController {
         return "notifications";
     }
 
-    /**
-     * POST /notifications/accept
-     * Accept a join request and add the user to the group
-     */
+
     @PostMapping("/accept")
     public String acceptRequest(@RequestParam Long requestId, Authentication authentication) {
         JoinRequest request = joinRequestRepository.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
 
-        // Verify the current user is the host
         AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
         Long userId = userDetails.getUserId();
 
@@ -74,21 +67,16 @@ public class NotificationsController {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
-        // Update request status
         request.setStatus(JoinRequestStatus.ACCEPTED);
         request.setRespondedAt(LocalDateTime.now());
         joinRequestRepository.save(request);
 
-        // Add user to group
         travelGroupService.joinGroup(group.getTravelGroupId(), request.getRequester().getUserId());
 
         return "redirect:/notifications";
     }
 
-    /**
-     * POST /notifications/reject
-     * Reject a join request
-     */
+
     @PostMapping("/reject")
     public String rejectRequest(@RequestParam Long requestId, Authentication authentication) {
         JoinRequest request = joinRequestRepository.findById(requestId)
@@ -111,10 +99,7 @@ public class NotificationsController {
         return "redirect:/notifications";
     }
 
-    /**
-     * GET /notifications/count
-     * Get count of pending requests (for badge/indicator)
-     */
+
     @GetMapping("/count")
     @ResponseBody
     public int getPendingRequestCount(Authentication authentication) {

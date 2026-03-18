@@ -37,7 +37,7 @@ public class TravelGroup {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "host_id")
-    private User host;  // The user who created this group
+    private User host;
 
     @OneToMany(mappedBy = "travelGroup", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)

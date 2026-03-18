@@ -93,27 +93,20 @@ public class AuthController {
         return "login";
     }
 
-    /**
-     * POST /logout
-     * Properly logout the user and invalidate the session
-     */
+
     @PostMapping("/logout")
     public String logout(HttpServletRequest request, HttpServletResponse response) {
-        // Get current authentication
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth != null) {
-            // Use Spring Security's logout handler
             new SecurityContextLogoutHandler().logout(request, response, auth);
         }
 
-        // Invalidate the session
         HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();
         }
 
-        // Clear security context
         SecurityContextHolder.clearContext();
 
         return "redirect:/login?logout=true";
