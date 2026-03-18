@@ -5,8 +5,8 @@ import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.domain.JoinRequest;
-import be.kdg.konnectandgo.repository.JoinRequestRepository;
 import be.kdg.konnectandgo.service.EventService;
+import be.kdg.konnectandgo.service.JoinRequestService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import be.kdg.konnectandgo.security.AppUserDetails;
@@ -25,13 +25,13 @@ public class GroupsController {
     private final TravelGroupService travelGroupService;
     private final EventService eventService;
     private final UserService userService;
-    private final JoinRequestRepository joinRequestRepository;
+    private final JoinRequestService joinRequestService;
 
-    public GroupsController(TravelGroupService travelGroupService, EventService eventService, UserService userService, JoinRequestRepository joinRequestRepository) {
+    public GroupsController(TravelGroupService travelGroupService, EventService eventService, UserService userService, JoinRequestService joinRequestService) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
-        this.joinRequestRepository = joinRequestRepository;
+        this.joinRequestService = joinRequestService;
     }
 
 
@@ -125,11 +125,10 @@ public class GroupsController {
             .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
         // Check if request already exists
-        var existingRequest = joinRequestRepository.findByTravelGroupAndRequester(group, requester);
+        var existingRequest = joinRequestService.findByTravelGroupAndRequester(group, requester);
         if (existingRequest.isEmpty()) {
             // Create new join request
-            JoinRequest request = new JoinRequest(group, requester);
-            joinRequestRepository.save(request);
+            joinRequestService.createJoinRequest(group, requester);
         }
 
         // Redirect back to groups page

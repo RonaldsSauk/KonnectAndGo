@@ -4,7 +4,7 @@ import be.kdg.konnectandgo.domain.JoinRequest;
 import be.kdg.konnectandgo.domain.JoinRequestStatus;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
-import be.kdg.konnectandgo.repository.JoinRequestRepository;
+import be.kdg.konnectandgo.service.JoinRequestService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import be.kdg.konnectandgo.security.AppUserDetails;
@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
 @RequestMapping("/notifications")
 public class NotificationsController {
 
-    private final JoinRequestRepository joinRequestRepository;
+    private final JoinRequestService joinRequestService;
     private final TravelGroupService travelGroupService;
     private final UserService userService;
 
-    public NotificationsController(JoinRequestRepository joinRequestRepository,
+    public NotificationsController(JoinRequestService joinRequestService,
                                    TravelGroupService travelGroupService,
                                    UserService userService) {
-        this.joinRequestRepository = joinRequestRepository;
+        this.joinRequestService = joinRequestService;
         this.travelGroupService = travelGroupService;
         this.userService = userService;
     }
@@ -44,7 +44,7 @@ public class NotificationsController {
 
         // Get all pending requests for these groups
         List<JoinRequest> pendingRequests = hostedGroups.stream()
-            .flatMap(group -> joinRequestRepository.findByTravelGroupAndStatus(group, JoinRequestStatus.PENDING).stream())
+            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
             .collect(Collectors.toList());
 
         model.addAttribute("pendingRequests", pendingRequests);
@@ -56,7 +56,7 @@ public class NotificationsController {
 
     @PostMapping("/accept")
     public String acceptRequest(@RequestParam Long requestId, Authentication authentication) {
-        JoinRequest request = joinRequestRepository.findById(requestId)
+        JoinRequest request = joinRequestService.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
 
         AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
@@ -67,10 +67,7 @@ public class NotificationsController {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
-        request.setStatus(JoinRequestStatus.ACCEPTED);
-        request.setRespondedAt(LocalDateTime.now());
-        joinRequestRepository.save(request);
-
+        joinRequestService.acceptRequest(request);
         travelGroupService.joinGroup(group.getTravelGroupId(), request.getRequester().getUserId());
 
         return "redirect:/notifications";
@@ -79,7 +76,7 @@ public class NotificationsController {
 
     @PostMapping("/reject")
     public String rejectRequest(@RequestParam Long requestId, Authentication authentication) {
-        JoinRequest request = joinRequestRepository.findById(requestId)
+        JoinRequest request = joinRequestService.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
 
         // Verify the current user is the host
@@ -92,9 +89,7 @@ public class NotificationsController {
         }
 
         // Update request status
-        request.setStatus(JoinRequestStatus.REJECTED);
-        request.setRespondedAt(LocalDateTime.now());
-        joinRequestRepository.save(request);
+        joinRequestService.rejectRequest(request);
 
         return "redirect:/notifications";
     }
@@ -109,7 +104,7 @@ public class NotificationsController {
         List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(userId);
 
         return (int) hostedGroups.stream()
-            .flatMap(group -> joinRequestRepository.findByTravelGroupAndStatus(group, JoinRequestStatus.PENDING).stream())
+            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
             .count();
     }
 }

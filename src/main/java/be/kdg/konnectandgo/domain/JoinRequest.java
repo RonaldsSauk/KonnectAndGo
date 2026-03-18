@@ -18,11 +18,11 @@ public class JoinRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long joinRequestId;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "travel_group_id")
     private TravelGroup travelGroup;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "requester_id")
     private User requester;
 

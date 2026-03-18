@@ -46,6 +46,7 @@ public class TravelGroup {
     @OneToOne(fetch = FetchType.LAZY)
     private GroupChat groupChat;
 
+
     public void addMember(User user) {
         TravelGroupMember member = new TravelGroupMember(user, this);
         members.add(member);

@@ -2,7 +2,6 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
-import be.kdg.konnectandgo.repository.JoinRequestRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -17,14 +16,14 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
-    private final JoinRequestRepository joinRequestRepository;
+    private final JoinRequestService joinRequestService;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
-                            TravelGroupRepository travelGroupRepository, JoinRequestRepository joinRequestRepository) {
+                            TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
-        this.joinRequestRepository = joinRequestRepository;
+        this.joinRequestService = joinRequestService;
     }
 
 
@@ -41,9 +40,6 @@ public class TravelGroupService {
 
 
     public List<TravelGroup> getGroupsHostedByUser(Long userId) {
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-
         List<TravelGroup> allGroups = travelGroupRepository.findAll();
         return allGroups.stream()
             .filter(group -> group.getHost() != null && group.getHost().getUserId().equals(userId))
@@ -178,8 +174,8 @@ public class TravelGroupService {
         TravelGroup group = travelGroupRepository.findById(groupId)
             .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
-        List<JoinRequest> joinRequests = joinRequestRepository.findByTravelGroup(group);
-        joinRequestRepository.deleteAll(joinRequests);
+        List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
+        joinRequestService.deleteAllByTravelGroup(joinRequests);
 
         group.getMembers().clear();
 
