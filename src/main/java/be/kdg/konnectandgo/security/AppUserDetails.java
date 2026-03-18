@@ -1,10 +1,12 @@
 package be.kdg.konnectandgo.security;
 
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
 import java.util.Collection;
 
+@Getter
 public class AppUserDetails extends User {
 
     private final String firstName;
@@ -14,7 +16,4 @@ public class AppUserDetails extends User {
         this.firstName = firstName;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
 }
