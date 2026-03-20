@@ -20,19 +20,14 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
-
     private String originalId;
-
     private String firstName;
     private String lastName;
     private LocalDate birthday;
+    private String program;
 
     @Column(nullable = false, unique = true)
     private String email;
-    private String program;
-
-    @Column(nullable = false)
-    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
@@ -44,22 +39,13 @@ public class User {
     @OneToMany(mappedBy = "sender")
     private List<Message> sentMessages;
 
-    public User(
-            String originalId,
-            String firstName,
-            String lastName,
-            LocalDate birthday,
-            String email,
-            String program,
-            String passwordHash
-    ) {
+    public User(String originalId, String firstName, String lastName, LocalDate birthday, String email, String program) {
         this.originalId = originalId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.birthday = birthday;
         this.email = email;
         this.program = program;
-        this.passwordHash = passwordHash;
         this.role = UserRole.USER;
     }
 }

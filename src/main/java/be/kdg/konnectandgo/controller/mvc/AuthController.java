@@ -1,81 +1,10 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-
-import be.kdg.konnectandgo.controller.api.dto.RegisterUserRequest;
-import be.kdg.konnectandgo.service.UserService;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.time.LocalDate;
 
 @Controller
 public class AuthController {
-    private final UserService userService;
-
-    public AuthController(UserService userService) {
-        this.userService = userService;
-    }
-
-    @GetMapping("/register")
-    public String showRegisterPage() {
-        return "register";
-    }
-
-    @PostMapping("/register")
-    public String register(
-            @RequestParam String firstName,
-            @RequestParam String lastName,
-            @RequestParam(required = false) LocalDate birthday,
-            @RequestParam String email,
-            @RequestParam(required = false) String program,
-            @RequestParam String password,
-            @RequestParam String confirmPassword,
-            HttpServletRequest request,
-            Model model
-    ) throws ServletException {
-
-        if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Passwords do not match.");
-            return "register";
-        }
-
-        if (userService.isAllowedStudentEmail(email)) {
-            model.addAttribute("error", "Email must end with @student.kdg.be");
-            return "register";
-        }
-
-        try {
-            RegisterUserRequest dto = new RegisterUserRequest(
-                    firstName,
-                    lastName,
-                    birthday,
-                    email,
-                    program,
-                    password,
-                    confirmPassword
-            );
-
-            userService.registerUser(dto);
-
-            if (request.getUserPrincipal() != null) {
-                request.logout();
-            }
-
-            request.login(email.trim().toLowerCase(), password);
-
-            return "redirect:/";
-
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
-            return "register";
-        }
-    }
-
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";

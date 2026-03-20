@@ -1,7 +1,7 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import be.kdg.konnectandgo.security.AppUserDetails;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     @GetMapping("/")
-    public String home(@AuthenticationPrincipal AppUserDetails userDetails, Model model) {
-        if (userDetails == null) {
+    public String home(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+        if (oidcUser == null) {
             return "redirect:/login";
         }
-        model.addAttribute("firstName", userDetails.getFirstName());
+        // Google stores the first name in "GivenName"
+        model.addAttribute("firstName", oidcUser.getGivenName());
         return "home";
     }
 }

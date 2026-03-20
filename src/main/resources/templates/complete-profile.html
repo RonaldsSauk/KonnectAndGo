@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Complete Your Profile</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<h1>Just one more step!</h1>
+<p>We need a little more information before you can join Konnect & Go.</p>
+
+<form th:action="@{/complete-profile}" method="post">
+
+    <div>
+        <label for="birthday">Birthday:</label>
+        <input type="date" id="birthday" name="birthday" required>
+    </div>
+
+    <div>
+        <label for="program">Study Program:</label>
+        <select id="program" name="program" required>
+            <option value="" disabled selected>Select your program</option>
+            <option value="Applied Computer Science">Applied Computer Science</option>
+            <option value="Business Management">International Business Management</option>
+            <option value="Business Management">Multimedia & Creative Technologies</option>
+            <option value="Nursing">Nursing</option>
+        </select>
+    </div>
+
+    <button type="submit">Complete Profile</button>
+</form>
+
+</body>
+</html>

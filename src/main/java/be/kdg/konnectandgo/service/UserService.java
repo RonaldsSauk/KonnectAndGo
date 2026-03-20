@@ -7,6 +7,7 @@ import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -25,34 +26,18 @@ public class UserService {
         this.travelGroupRepository = travelGroupRepository;
     }
 
-    public void registerUser(RegisterUserRequest request) {
-        String normalizedEmail = normalizeEmail(request.email());
+    public void completeUserProfile(String email, LocalDate birthday, String program) {
+        User user = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
 
-        if (!request.password().equals(request.confirmPassword())) {
-            throw new IllegalArgumentException("Passwords do not match");
-        }
-        if (isAllowedStudentEmail(normalizedEmail)) {
-            throw new IllegalArgumentException("Email must end with " + ALLOWED_EMAIL_DOMAIN);
-        }
-        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new IllegalArgumentException("Email is already in use");
-        }
-
-        User user = new User();
-        user.setFirstName(request.firstName());
-        user.setLastName(request.lastName());
-        user.setBirthday(request.birthday());
-        user.setEmail(normalizedEmail);
-        user.setProgram(request.program());
-        user.setPasswordHash(request.password());
-        user.setRole(UserRole.USER);
-
+        user.setBirthday(birthday);
+        user.setProgram(program);
         userRepository.save(user);
     }
 
     public User updateuser(Long id, User updatedUser) {
         User existingUser = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("No user found: "));
+                .orElseThrow(() -> new IllegalArgumentException("No user found with ID: " + id));
 
         existingUser.setFirstName(updatedUser.getFirstName());
         existingUser.setLastName(updatedUser.getLastName());
