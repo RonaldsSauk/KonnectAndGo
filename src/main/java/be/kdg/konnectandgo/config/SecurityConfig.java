@@ -62,6 +62,10 @@ public class SecurityConfig {
                                 new LoginUrlAuthenticationEntryPoint("/login"),
                                 request -> !request.getRequestURI().startsWith("/api/")
                         )
+                )
+                .headers(headers -> headers
+                        .cacheControl(cache -> cache.disable())
+                        .httpStrictTransportSecurity(hsts -> hsts.disable())
                 );
 
         return http.build();

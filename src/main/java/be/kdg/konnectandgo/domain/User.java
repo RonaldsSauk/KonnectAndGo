@@ -48,4 +48,12 @@ public class User {
         this.program = program;
         this.role = UserRole.USER;
     }
+
+    public void joinChat(GroupChat chat) {
+        chat.addMember(this);
+    }
+
+    public void leaveChat(GroupChat chat) {
+        chat.removeMember(this);
+    }
 }

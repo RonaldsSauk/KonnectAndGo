@@ -50,6 +50,7 @@ public class GroupChat {
 
         GroupChatMember member = new GroupChatMember(user, this);
         members.add(member);
+        user.getGroupMemberships().add(member);
     }
 
     public void removeMember(User user) {
@@ -59,5 +60,6 @@ public class GroupChat {
                 .orElseThrow(() -> new IllegalArgumentException("User not in chat"));
 
         members.remove(member);
+        user.getGroupMemberships().remove(member);
     }
 }

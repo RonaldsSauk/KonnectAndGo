@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Host a Travel Group – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/create-group-form.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
+        ←
+    </a>
+</header>
+
+<main class="page-content create-group-page">
+    <h1 class="form-title">Host a Travel Group</h1>
+
+    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form">
+        <!-- Transport (hidden) -->
+        <input type="hidden" name="transport" th:value="${transport}">
+
+        <!-- Starting Location (Editable) -->
+        <div class="form-group">
+            <label for="startingLocation">From:</label>
+            <input type="text" id="startingLocation" name="startingLocation"
+                   th:value="${startingLocation}" placeholder="Enter starting location"
+                   required class="form-input">
+            <span class="form-hint">Where you'll be departing from</span>
+        </div>
+
+        <!-- Destination Location (Editable) -->
+        <div class="form-group">
+            <label for="destination">To:</label>
+            <input type="text" id="destination" name="destination"
+                   th:value="${destination}" placeholder="Enter destination"
+                   required class="form-input">
+            <span class="form-hint">Where you're heading</span>
+        </div>
+
+        <!-- Journey Visual -->
+        <div class="journey-visual">
+            <div class="journey-from">From</div>
+            <div class="journey-value" th:text="${startingLocation} ?: 'Enter starting point'"></div>
+            <div class="journey-arrow">↓</div>
+            <div class="journey-to">To</div>
+            <div class="journey-value" th:text="${destination} ?: 'Enter destination'"></div>
+        </div>
+
+        <!-- Available Seats (only for cars) -->
+        <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="form-group">
+            <label for="availableSeats">Available Seats:</label>
+            <div class="seat-selector">
+                <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
+                <input type="number" id="availableSeats" name="availableSeats"
+                       min="1" max="7" value="3" readonly class="seat-input">
+                <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
+            </div>
+            <span class="form-hint">Total seats including driver</span>
+        </div>
+
+        <!-- Departure Time -->
+        <div class="form-group">
+            <label for="departureTime">Estimated Departure Time:</label>
+            <input type="time" id="departureTime" name="departureTime" required class="form-input">
+            <span class="form-hint">When you plan to leave</span>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="form-group">
+            <label for="notes">Notes (Optional):</label>
+            <textarea id="notes" name="notes"
+                      placeholder="E.g., Need to stop for gas, prefer quiet ride, music recommendations..."
+                      class="form-input"></textarea>
+            <span class="form-hint">Share any important details with potential members</span>
+        </div>
+    </form>
+</main>
+
+<!-- Action Buttons - OUTSIDE FORM, USING form ATTRIBUTE -->
+<div class="form-actions">
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+    <button type="submit" form="create-group-form" class="btn btn-success">Create Group</button>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script>
+    function incrementSeats() {
+        const input = document.getElementById('availableSeats');
+        const current = parseInt(input.value);
+        if (current < 7) {
+            input.value = current + 1;
+        }
+    }
+
+    function decrementSeats() {
+        const input = document.getElementById('availableSeats');
+        const current = parseInt(input.value);
+        if (current > 1) {
+            input.value = current - 1;
+        }
+    }
+
+    // Update journey visual when inputs change
+    document.getElementById('startingLocation')?.addEventListener('input', function() {
+        document.querySelector('.journey-value')?.replaceWith(
+            Object.assign(document.createElement('div'), {
+                className: 'journey-value',
+                textContent: this.value || 'Enter starting point'
+            })
+        );
+    });
+
+    document.getElementById('destination')?.addEventListener('input', function() {
+        const values = document.querySelectorAll('.journey-value');
+        if (values[1]) {
+            values[1].textContent = this.value || 'Enter destination';
+        }
+    });
+</script>
+
+</body>
+</html>
+
