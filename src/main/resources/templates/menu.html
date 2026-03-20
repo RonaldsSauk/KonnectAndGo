@@ -17,6 +17,10 @@
 
 <main class="page-content menu-content">
     <nav class="menu-nav">
+        <a href="/notifications" class="menu-link notifications-link">
+            Join Requests
+            <span class="notification-badge" id="notif-badge" style="display: none;">0</span>
+        </a>
         <a href="/profile" class="menu-link">My Profile</a>
         <a href="/privacy" class="menu-link">Privacy Disclosure</a>
         <a href="/settings" class="menu-link">Settings</a>
@@ -27,6 +31,20 @@
         </form>
     </nav>
 </main>
+
+<script>
+    // Load notification count on page load
+    fetch('/notifications/count')
+        .then(response => response.json())
+        .then(count => {
+            const badge = document.getElementById('notif-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'inline-block';
+            }
+        })
+        .catch(error => console.log('Could not load notification count'));
+</script>
 
 </body>
 </html>
