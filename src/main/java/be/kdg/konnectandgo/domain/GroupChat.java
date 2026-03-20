@@ -1,12 +1,20 @@
 package be.kdg.konnectandgo.domain;
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "group_chats")
+@Getter
+@Setter
+@NoArgsConstructor
 public class GroupChat {
 
     @Id
@@ -15,23 +23,41 @@ public class GroupChat {
 
     private String groupTitle;
 
-    @ManyToMany(mappedBy = "groupChats")
-    private List<User> members = new ArrayList<>();
+    @OneToMany(mappedBy = "groupChat")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<GroupChatMember> members;
 
     @OneToMany(mappedBy = "groupChat")
-    private List<Message> messages = new ArrayList<>();
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<Message> messages;
 
-    public List<User> getMembers() {
-        return members;
+    @OneToOne(fetch = FetchType.LAZY)
+    @Nullable
+    private TravelGroup travelGroup;
+
+    public GroupChat(String groupTitle, @Nullable TravelGroup travelGroup) {
+        this.groupTitle = groupTitle;
+        this.travelGroup = travelGroup;
     }
 
     public void addMember(User user) {
-        members.add(user);
-        user.getGroupChats().add(this);
+        boolean alreadyMember = members.stream()
+                .anyMatch(member -> member.getUser().equals(user));
+
+        if (alreadyMember) {
+            throw new IllegalStateException("User already in chat");
+        }
+
+        GroupChatMember member = new GroupChatMember(user, this);
+        members.add(member);
     }
 
     public void removeMember(User user) {
-        members.remove(user);
-        user.getGroupChats().remove(this);
+        GroupChatMember member = members.stream()
+                .filter(m -> m.getUser().equals(user))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not in chat"));
+
+        members.remove(member);
     }
 }
