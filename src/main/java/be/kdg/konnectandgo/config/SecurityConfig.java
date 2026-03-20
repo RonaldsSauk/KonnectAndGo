@@ -16,13 +16,13 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/login", "/register", "/event", "/events")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/js/**", "/css/**", "/webjars/**", "/favicon.ico")
+                        .requestMatchers(HttpMethod.GET, "/js/**", "/css/**", "/webjars/**", "/favicon.ico", "/images/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/")
                         .permitAll()
@@ -43,6 +43,10 @@ public class SecurityConfig {
                                 new LoginUrlAuthenticationEntryPoint("/login"),
                                 request -> !request.getRequestURI().startsWith("/api/")
                         )
+                )
+                .headers(headers -> headers
+                        .cacheControl(cache -> cache.disable())
+                        .httpStrictTransportSecurity(hsts -> hsts.disable())
                 );
 
         return http.build();
@@ -53,3 +57,7 @@ public class SecurityConfig {
         return NoOpPasswordEncoder.getInstance();
     }
 }
+
+
+
+

@@ -1,13 +1,14 @@
 package be.kdg.konnectandgo.service;
 
-import be.kdg.konnectandgo.domain.TransportType;
-import be.kdg.konnectandgo.domain.TravelGroup;
+import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class TravelGroupService {
@@ -15,39 +16,169 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final JoinRequestService joinRequestService;
 
-    public TravelGroupService(UserRepository userRepository, EventRepository eventRepository, TravelGroupRepository travelGroupRepository) {
+    public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
+                            TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.joinRequestService = joinRequestService;
     }
 
 
-    public TravelGroup createTravelGroup(Long eventId, TravelGroup group) {
-        return null;
+    public List<TravelGroup> getGroupsByAddressAndTransport(String address, TransportType transportType) {
+        return travelGroupRepository.findByEndAddressAndTransportType(address, transportType);
     }
+
+
+    public List<TravelGroup> getGroupsByEventAndTransport(Long eventId, TransportType transportType) {
+        Event event = eventRepository.findById(eventId)
+            .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
+        return travelGroupRepository.findByEventAndTransportType(event, transportType);
+    }
+
+
+    public List<TravelGroup> getGroupsHostedByUser(Long userId) {
+        List<TravelGroup> allGroups = travelGroupRepository.findAll();
+        return allGroups.stream()
+            .filter(group -> group.getHost() != null && group.getHost().getUserId().equals(userId))
+            .toList();
+    }
+
+
+    public Optional<TravelGroup> getTravelGroupById(Long groupId) {
+        return travelGroupRepository.findById(groupId);
+    }
+
+
+    public TravelGroup createTravelGroupForAddress(String startAddress, String endAddress,
+                                                   TransportType transportType, User creator) {
+        TravelGroup group = new TravelGroup();
+        group.setStartAddress(startAddress);
+        group.setEndAddress(endAddress);
+        group.setTransportType(transportType);
+        group.setCo2Usage(getCo2UsageForTransport(transportType));
+        group.setHost(creator);
+
+        TravelGroup savedGroup = travelGroupRepository.save(group);
+
+        savedGroup.addMember(creator);
+        return travelGroupRepository.save(savedGroup);
+    }
+
+
+    public TravelGroup createTravelGroupForEvent(Event event, TransportType transportType, User creator) {
+        TravelGroup group = new TravelGroup();
+        group.setEvent(event);
+        group.setEndAddress(event.getAddress());
+        group.setTransportType(transportType);
+        group.setCo2Usage(getCo2UsageForTransport(transportType));
+        group.setHost(creator);
+
+
+        TravelGroup savedGroup = travelGroupRepository.save(group);
+        savedGroup.addMember(creator);
+        return travelGroupRepository.save(savedGroup);
+    }
+
 
     public void joinGroup(Long groupId, Long userId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
+
+        group.addMember(user);
+
+
+        if (group.getGroupChat() != null) {
+            user.joinChat(group.getGroupChat());
+        }
+
+        travelGroupRepository.save(group);
+        userRepository.save(user);
     }
 
     public void leaveGroup(Long groupId, Long userId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
+        group.removeMember(user);
+
+        if (group.getGroupChat() != null) {
+            user.leaveChat(group.getGroupChat());
+        }
+
+        travelGroupRepository.save(group);
+        userRepository.save(user);
     }
+
 
     public Double calculateTripCO2(Long groupId, Double distanceKm) {
-        return 0.0;
+        TravelGroup group = travelGroupRepository.findById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+
+        int groupSize = group.getMembers().size();
+        return group.calculateGroupCO2(distanceKm, groupSize);
     }
+
 
     public Double getAverageGroupSize() {
-        return 0.0;
+        List<TravelGroup> allGroups = travelGroupRepository.findAll();
+        if (allGroups.isEmpty()) {
+            return 0.0;
+        }
+        return allGroups.stream()
+            .mapToInt(g -> g.getMembers().size())
+            .average()
+            .orElse(0.0);
     }
 
-    public TransportType getMostPopularTransport() {
-        return null;
+
+    public TravelGroup save(TravelGroup group) {
+        return travelGroupRepository.save(group);
     }
+
+
+    public TransportType getMostPopularTransport() {
+        List<TravelGroup> allGroups = travelGroupRepository.findAll();
+        return allGroups.stream()
+            .map(TravelGroup::getTransportType)
+            .reduce((a, b) -> a)
+            .orElse(null);
+    }
+
 
     public Map<String, Integer> getPeakTravelTimes() {
         return Map.of();
+    }
+
+
+    private double getCo2UsageForTransport(TransportType transportType) {
+        return switch(transportType) {
+            case CAR -> 0.25;
+            case TRAM -> 0.06;
+            case BUS -> 0.06;
+            case TRAIN -> 0.05;
+            case BICYCLE -> 0.0;
+            case WALK -> 0.0;
+        };
+    }
+
+
+    public void cancelGroup(Long groupId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+
+        List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
+        joinRequestService.deleteAllByTravelGroup(joinRequests);
+
+        group.getMembers().clear();
+
+        travelGroupRepository.delete(group);
     }
 }
