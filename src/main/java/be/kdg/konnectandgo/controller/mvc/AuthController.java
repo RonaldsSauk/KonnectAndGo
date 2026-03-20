@@ -63,7 +63,11 @@ public class AuthController {
             userService.registerUser(dto);
 
             if (request.getUserPrincipal() != null) {
-                request.logout();
+                // Properly logout the current user
+                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null) {
+                    new SecurityContextLogoutHandler().logout(request, null, auth);
+                }
             }
 
             request.login(email.trim().toLowerCase(), password);
@@ -79,5 +83,24 @@ public class AuthController {
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";
+    }
+
+
+    @PostMapping("/logout")
+    public String logout(HttpServletRequest request, HttpServletResponse response) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth != null) {
+            new SecurityContextLogoutHandler().logout(request, response, auth);
+        }
+
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+
+        SecurityContextHolder.clearContext();
+
+        return "redirect:/login?logout=true";
     }
 }

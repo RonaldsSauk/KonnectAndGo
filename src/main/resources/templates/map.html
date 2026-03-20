@@ -24,7 +24,7 @@
 
     <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
         <li th:each="event : ${events}">
-            <a href="#" class="map-btn">
+            <a th:href="@{/event-transport(eventId=${event.eventId})}" class="map-btn">
                 <span class="map-icon" th:text="${event.eventType.emoji}"></span>
                 <span th:text="${event.description}"></span>
             </a>

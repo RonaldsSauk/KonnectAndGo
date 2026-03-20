@@ -1,0 +1,111 @@
+package be.kdg.konnectandgo.controller.mvc;
+
+import be.kdg.konnectandgo.domain.JoinRequest;
+import be.kdg.konnectandgo.domain.JoinRequestStatus;
+import be.kdg.konnectandgo.domain.TravelGroup;
+import be.kdg.konnectandgo.domain.User;
+import be.kdg.konnectandgo.service.JoinRequestService;
+import be.kdg.konnectandgo.service.TravelGroupService;
+import be.kdg.konnectandgo.service.UserService;
+import be.kdg.konnectandgo.security.AppUserDetails;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Controller
+@RequestMapping("/notifications")
+public class NotificationsController {
+
+    private final JoinRequestService joinRequestService;
+    private final TravelGroupService travelGroupService;
+    private final UserService userService;
+
+    public NotificationsController(JoinRequestService joinRequestService,
+                                   TravelGroupService travelGroupService,
+                                   UserService userService) {
+        this.joinRequestService = joinRequestService;
+        this.travelGroupService = travelGroupService;
+        this.userService = userService;
+    }
+
+
+    @GetMapping
+    public String showNotifications(Authentication authentication, Model model) {
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        Long userId = userDetails.getUserId();
+
+        // Get all groups hosted by this user
+        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(userId);
+
+        // Get all pending requests for these groups
+        List<JoinRequest> pendingRequests = hostedGroups.stream()
+            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
+            .collect(Collectors.toList());
+
+        model.addAttribute("pendingRequests", pendingRequests);
+        model.addAttribute("requestCount", pendingRequests.size());
+
+        return "notifications";
+    }
+
+
+    @PostMapping("/accept")
+    public String acceptRequest(@RequestParam Long requestId, Authentication authentication) {
+        JoinRequest request = joinRequestService.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
+
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        Long userId = userDetails.getUserId();
+
+        TravelGroup group = request.getTravelGroup();
+        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+            throw new IllegalArgumentException("You are not the host of this group");
+        }
+
+        joinRequestService.acceptRequest(request);
+        travelGroupService.joinGroup(group.getTravelGroupId(), request.getRequester().getUserId());
+
+        return "redirect:/notifications";
+    }
+
+
+    @PostMapping("/reject")
+    public String rejectRequest(@RequestParam Long requestId, Authentication authentication) {
+        JoinRequest request = joinRequestService.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
+
+        // Verify the current user is the host
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        Long userId = userDetails.getUserId();
+
+        TravelGroup group = request.getTravelGroup();
+        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+            throw new IllegalArgumentException("You are not the host of this group");
+        }
+
+        // Update request status
+        joinRequestService.rejectRequest(request);
+
+        return "redirect:/notifications";
+    }
+
+
+    @GetMapping("/count")
+    @ResponseBody
+    public int getPendingRequestCount(Authentication authentication) {
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
+        Long userId = userDetails.getUserId();
+
+        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(userId);
+
+        return (int) hostedGroups.stream()
+            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
+            .count();
+    }
+}
+
