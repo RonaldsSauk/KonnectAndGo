@@ -3,7 +3,6 @@ package be.kdg.konnectandgo.controller.mvc;
 import be.kdg.konnectandgo.controller.api.dto.GroupChatDto;
 import be.kdg.konnectandgo.controller.api.dto.MessageDto;
 import be.kdg.konnectandgo.domain.GroupChat;
-import be.kdg.konnectandgo.security.AppUserDetails;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import be.kdg.konnectandgo.util.TimeFormatter;
@@ -12,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 @Controller
 public class ChatController {
@@ -25,9 +25,9 @@ public class ChatController {
     }
 
     @GetMapping("/chats")
-    public ModelAndView chatsPage(@AuthenticationPrincipal AppUserDetails userDetails) {
+    public ModelAndView chatsPage(@AuthenticationPrincipal OidcUser oidcUser) {
         var mav = new ModelAndView("chats");
-        var chats = chatService.getGroupChatsForUser(userDetails.getUsername()).stream()
+        var chats = chatService.getGroupChatsForUser(oidcUser.getGivenName()).stream()
                 .map(gc -> new GroupChatDto(gc.getGroupChatId(), gc.getGroupTitle()))
                 .toList();
         mav.addObject("chats", chats);
@@ -36,12 +36,12 @@ public class ChatController {
 
     @GetMapping("/chat/{groupChatId}")
     public ModelAndView chatPage(@PathVariable Long groupChatId,
-                                 @AuthenticationPrincipal AppUserDetails userDetails) {
-        if (!chatService.isUserMemberOfChat(userDetails.getUsername(), groupChatId)) {
+                                 @AuthenticationPrincipal OidcUser oidcUser) {
+        if (!chatService.isUserMemberOfChat(oidcUser.getGivenName(), groupChatId)) {
             return new ModelAndView("redirect:/chats");
         }
 
-        var currentUser = userService.getUserByEmail(userDetails.getUsername()).orElseThrow();
+        var currentUser = userService.getUserByEmail(oidcUser.getGivenName()).orElseThrow();
 
         var mav = new ModelAndView("chat");
 

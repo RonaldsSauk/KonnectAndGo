@@ -1,7 +1,6 @@
 package be.kdg.konnectandgo.controller.api;
 
 import be.kdg.konnectandgo.controller.api.dto.*;
-import be.kdg.konnectandgo.security.AppUserDetails;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import be.kdg.konnectandgo.util.TimeFormatter;
@@ -9,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 import java.util.List;
 
@@ -29,9 +29,9 @@ public class ChatApiController {
 
     @PostMapping
     public ResponseEntity<GroupChatDto> createGroupChat(@RequestBody @Valid NewGroupChatRequest request,
-                                                        @AuthenticationPrincipal AppUserDetails userDetails) {
+                                                        @AuthenticationPrincipal OidcUser oidcUser) {
         var groupChat = chatService.createGroupChat(request.title());
-        var user = userService.getUserByEmail(userDetails.getUsername());
+        var user = userService.getUserByEmail(oidcUser.getGivenName());
         user.ifPresent(value -> chatService.addMember(groupChat.getGroupChatId(), value.getUserId()));
         return new ResponseEntity<>(new GroupChatDto(groupChat.getGroupChatId(), groupChat.getGroupTitle()), CREATED);
     }
