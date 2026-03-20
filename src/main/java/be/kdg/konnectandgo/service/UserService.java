@@ -55,6 +55,10 @@ public class UserService {
         return userRepository.findByEmailIgnoreCase(username);
     }
 
+    public Optional<User> getUserByOriginalId(String originalId) {
+        return userRepository.findByOriginalId(originalId);
+    }
+
     public Optional<User> getUserById(Long userId) {
         return userRepository.findById(userId);
     }
@@ -71,7 +75,7 @@ public class UserService {
     }
 
     public boolean isAllowedStudentEmail(String email) {
-        return email == null || !email.toLowerCase(Locale.ROOT).endsWith(ALLOWED_EMAIL_DOMAIN);
+        return email != null && email.toLowerCase(Locale.ROOT).endsWith(ALLOWED_EMAIL_DOMAIN);
     }
 
     private String normalizeEmail(String email) {

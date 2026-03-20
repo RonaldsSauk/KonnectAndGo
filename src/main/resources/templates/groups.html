@@ -85,18 +85,11 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="group-actions">
-                    <!-- Check if user is already in group -->
-                    <th:block th:set="userInGroup = false">
-                        <th:block th:each="member : ${group.members}">
-                            <th:block th:if="${member.user.userId == currentUserId}">
-                                <th:block th:set="userInGroup = true"></th:block>
-                            </th:block>
-                        </th:block>
-                    </th:block>
+                <div class="group-actions"
+                     th:with="userInGroup=${not #lists.isEmpty(group.members.?[user.userId == currentUserId])}">
 
                     <!-- Join button (if user is not in group) -->
-                    <form th:if="!${userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">
+                    <form th:if="${!userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">
                         <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
                         <input type="hidden" name="startingLocation" th:value="${startingLocation}" th:if="${startingLocation}">
                         <input type="hidden" name="transport" th:value="${transportType}">
@@ -115,8 +108,9 @@
                         <button type="submit" class="btn btn-secondary">Leave Group</button>
                     </form>
 
-                    <!-- Chat button (if user is in group) -->
-                    <a th:if="${userInGroup}" th:href="@{/chat(groupId=${group.groupChat.groupChatId})}"
+                    <!-- Chat button (if user is in group and chat exists) -->
+                    <a th:if="${userInGroup and group.groupChat != null}"
+                       th:href="@{/chat/{id}(id=${group.groupChat.groupChatId})}"
                        class="btn btn-info">Chat</a>
                 </div>
             </div>

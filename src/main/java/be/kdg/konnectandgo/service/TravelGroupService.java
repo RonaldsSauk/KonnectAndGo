@@ -2,6 +2,7 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
+import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -17,13 +18,16 @@ public class TravelGroupService {
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final JoinRequestService joinRequestService;
+    private final GroupChatMemberRepository groupChatMemberRepository;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
-                            TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService) {
+                            TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
+                            GroupChatMemberRepository groupChatMemberRepository) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.joinRequestService = joinRequestService;
+        this.groupChatMemberRepository = groupChatMemberRepository;
     }
 
 
@@ -89,16 +93,16 @@ public class TravelGroupService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-
         group.addMember(user);
 
-
         if (group.getGroupChat() != null) {
-            user.joinChat(group.getGroupChat());
+            Long chatId = group.getGroupChat().getGroupChatId();
+            if (!groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(chatId, userId)) {
+                groupChatMemberRepository.save(new GroupChatMember(user, group.getGroupChat()));
+            }
         }
 
         travelGroupRepository.save(group);
-        userRepository.save(user);
     }
 
     public void leaveGroup(Long groupId, Long userId) {
@@ -110,11 +114,11 @@ public class TravelGroupService {
         group.removeMember(user);
 
         if (group.getGroupChat() != null) {
-            user.leaveChat(group.getGroupChat());
+            Long chatId = group.getGroupChat().getGroupChatId();
+            groupChatMemberRepository.deleteByGroupChat_GroupChatIdAndUser_UserId(chatId, userId);
         }
 
         travelGroupRepository.save(group);
-        userRepository.save(user);
     }
 
 

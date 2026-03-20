@@ -1,16 +1,17 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.domain.Event;
+import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
-import be.kdg.konnectandgo.domain.JoinRequest;
+import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.EventService;
 import be.kdg.konnectandgo.service.JoinRequestService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
-import be.kdg.konnectandgo.security.AppUserDetails;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -26,12 +27,16 @@ public class GroupsController {
     private final EventService eventService;
     private final UserService userService;
     private final JoinRequestService joinRequestService;
+    private final ChatService chatService;
 
-    public GroupsController(TravelGroupService travelGroupService, EventService eventService, UserService userService, JoinRequestService joinRequestService) {
+    public GroupsController(TravelGroupService travelGroupService, EventService eventService,
+                            UserService userService, JoinRequestService joinRequestService,
+                            ChatService chatService) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
         this.joinRequestService = joinRequestService;
+        this.chatService = chatService;
     }
 
 
@@ -42,30 +47,23 @@ public class GroupsController {
             @RequestParam(required = false) Long eventId,
             @RequestParam String transport,
             Model model,
-            Authentication authentication) {
+            @AuthenticationPrincipal OidcUser oidcUser) {
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
-
-        // Verify user exists in database
-        if (!userService.getUserById(userId).isPresent()) {
-            return "redirect:/login?error=user-not-found";
-        }
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = currentUser.getUserId();
 
         TransportType transportType = TransportType.valueOf(transport.toUpperCase());
         List<TravelGroup> groups;
         String displayDestination;
 
-        // Determine which type of search (address or event)
         if (eventId != null) {
-            // Event-based search
             groups = travelGroupService.getGroupsByEventAndTransport(eventId, transportType);
             Event event = eventService.getEventById(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
+                    .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
             displayDestination = event.getDescription();
             model.addAttribute("eventId", eventId);
         } else if (destination != null) {
-            // Address-based search
             groups = travelGroupService.getGroupsByAddressAndTransport(destination, transportType);
             displayDestination = destination;
             model.addAttribute("destination", destination);
@@ -73,14 +71,12 @@ public class GroupsController {
             throw new IllegalArgumentException("Either 'destination' or 'eventId' must be provided");
         }
 
-        // Add data to model for template rendering
         model.addAttribute("groups", groups);
         model.addAttribute("displayDestination", displayDestination);
         model.addAttribute("transportType", transportType);
         model.addAttribute("currentUserId", userId);
         model.addAttribute("startingLocation", startingLocation);
 
-        // Check if user is already hosting a group
         List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
         model.addAttribute("userIsHosting", !userHostedGroups.isEmpty());
         if (!userHostedGroups.isEmpty()) {
@@ -97,41 +93,29 @@ public class GroupsController {
             @RequestParam(required = false) String destination,
             @RequestParam(required = false) String transport,
             Model model) {
-        
+
         model.addAttribute("startingLocation", startingLocation);
         model.addAttribute("destination", destination);
         model.addAttribute("transport", transport);
-        
+
         return "create-group-form";
     }
 
 
     @PostMapping("/join")
-    public String requestJoinGroup(
+    public String joinGroup(
             @RequestParam Long groupId,
             @RequestParam(required = false) String startingLocation,
             @RequestParam(required = false) String destination,
             @RequestParam(required = false) Long eventId,
             @RequestParam String transport,
-            Authentication authentication) {
+            @AuthenticationPrincipal OidcUser oidcUser) {
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        TravelGroup group = travelGroupService.getTravelGroupById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+        travelGroupService.joinGroup(groupId, currentUser.getUserId());
 
-        User requester = userService.getUserById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-
-        // Check if request already exists
-        var existingRequest = joinRequestService.findByTravelGroupAndRequester(group, requester);
-        if (existingRequest.isEmpty()) {
-            // Create new join request
-            joinRequestService.createJoinRequest(group, requester);
-        }
-
-        // Redirect back to groups page
         if (eventId != null) {
             return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
         } else {
@@ -149,17 +133,13 @@ public class GroupsController {
             @RequestParam(required = false) Integer availableSeats,
             @RequestParam(required = false) String departureTime,
             @RequestParam(required = false) String notes,
-            Authentication authentication) {
+            @AuthenticationPrincipal OidcUser oidcUser) {
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User user = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = user.getUserId();
 
         TransportType transportType = TransportType.valueOf(transport.toUpperCase());
-
-        User user = userService.getUserById(userId)
-            .orElseThrow(() -> new IllegalArgumentException(
-                "User not found in database. User ID: " + userId +
-                ". Please log out and log back in. If the error persists, the user record may have been deleted."));
 
         List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
         if (!userHostedGroups.isEmpty()) {
@@ -171,27 +151,23 @@ public class GroupsController {
         }
 
         TravelGroup createdGroup;
+        String chatTitle;
         if (eventId != null) {
             Event event = eventService.getEventById(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
+                    .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
             createdGroup = travelGroupService.createTravelGroupForEvent(event, transportType, user);
+            chatTitle = transportType.name() + " group to " + event.getDescription();
         } else {
             String start = (startingLocation != null && !startingLocation.isEmpty()) ? startingLocation : destination;
             createdGroup = travelGroupService.createTravelGroupForAddress(start, destination, transportType, user);
+            chatTitle = transportType.name() + " group to " + destination;
         }
 
-        if (availableSeats != null) {
-            createdGroup.setAvailableSeats(availableSeats);
-        }
-        if (departureTime != null && !departureTime.isEmpty()) {
-            createdGroup.setDepartureTime(departureTime);
-        }
-        if (notes != null && !notes.isEmpty()) {
-            createdGroup.setNotes(notes);
-        }
-        travelGroupService.save(createdGroup);
+        GroupChat groupChat = chatService.createAndLinkGroupChat(
+                createdGroup.getTravelGroupId(), chatTitle, availableSeats, departureTime, notes)
+                .orElseThrow(() -> new IllegalStateException("Failed to create group chat"));
+        chatService.addMember(groupChat.getGroupChatId(), user.getUserId());
 
-        // Redirect back to groups page
         if (eventId != null) {
             return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
         } else {
@@ -207,14 +183,13 @@ public class GroupsController {
             @RequestParam(required = false) String destination,
             @RequestParam(required = false) Long eventId,
             @RequestParam String transport,
-            Authentication authentication) {
+            @AuthenticationPrincipal OidcUser oidcUser) {
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        travelGroupService.leaveGroup(groupId, userId);
+        travelGroupService.leaveGroup(groupId, currentUser.getUserId());
 
-        // Redirect back to groups page
         if (eventId != null) {
             return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
         } else {
@@ -222,15 +197,7 @@ public class GroupsController {
         }
     }
 
-    /**
-     * POST /groups/cancel?groupId=<id>
-     *
-     * Host cancels and disbands a travel group.
-     * - Verifies the user is the host
-     * - Removes all members from the group
-     * - Deletes the group from the database
-     * - Members get notified that the group is cancelled
-     */
+
     @PostMapping("/cancel")
     public String cancelGroup(
             @RequestParam Long groupId,
@@ -238,23 +205,20 @@ public class GroupsController {
             @RequestParam(required = false) String destination,
             @RequestParam(required = false) Long eventId,
             @RequestParam String transport,
-            Authentication authentication) {
+            @AuthenticationPrincipal OidcUser oidcUser) {
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         TravelGroup group = travelGroupService.getTravelGroupById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
-        // Verify user is the host
-        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
-        // Cancel the group (this will remove all members and delete the group)
         travelGroupService.cancelGroup(groupId);
 
-        // Redirect back to groups page
         if (eventId != null) {
             return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
         } else {
@@ -262,8 +226,3 @@ public class GroupsController {
         }
     }
 }
-
-
-
-
-

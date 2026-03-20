@@ -31,7 +31,7 @@ public class ChatApiController {
     public ResponseEntity<GroupChatDto> createGroupChat(@RequestBody @Valid NewGroupChatRequest request,
                                                         @AuthenticationPrincipal OidcUser oidcUser) {
         var groupChat = chatService.createGroupChat(request.title());
-        var user = userService.getUserByEmail(oidcUser.getGivenName());
+        var user = userService.getUserByEmail(oidcUser.getEmail());
         user.ifPresent(value -> chatService.addMember(groupChat.getGroupChatId(), value.getUserId()));
         return new ResponseEntity<>(new GroupChatDto(groupChat.getGroupChatId(), groupChat.getGroupTitle()), CREATED);
     }

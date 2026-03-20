@@ -8,19 +8,20 @@ let allUsers = [];
 function connect() {
     const socket = new SockJS('/gs-guide-websocket');
     stompClient = Stomp.over(socket);
-    stompClient.debug = null;
     stompClient.connect({}, function () {
         stompClient.subscribe(`/topic/chat/${groupChatId}`, function (frame) {
             showMessage(JSON.parse(frame.body));
         });
         scrollToBottom();
+    }, function (error) {
+        console.error('WebSocket connection error:', error);
     });
 }
 
 function sendMessage() {
     const input = document.getElementById('messageInput');
     const content = input.value.trim();
-    if (!content || !stompClient) return;
+    if (!content || !stompClient || !stompClient.connected) return;
     stompClient.send(`/app/chat/${groupChatId}`, {}, JSON.stringify({ content }));
     input.value = '';
 }

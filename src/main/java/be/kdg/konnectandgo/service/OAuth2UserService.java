@@ -23,24 +23,22 @@ public class OAuth2UserService extends OidcUserService {
         OidcUser oidcUser = super.loadUser(userRequest);
         String email = oidcUser.getEmail();
 
-        // Strict Domain Validation
         if (email == null || !email.toLowerCase().endsWith("@student.kdg.be")) {
             throw new OAuth2AuthenticationException("Unauthorized domain. Please use your @student.kdg.be email.");
         }
 
-        // Find or create the user in the database
-        userRepository.findByEmailIgnoreCase(email)
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseGet(() -> {
                     User newUser = new User();
                     newUser.setEmail(email);
-                    newUser.setOriginalId(oidcUser.getSubject());
-                    newUser.setFirstName(oidcUser.getGivenName());
-                    newUser.setLastName(oidcUser.getFamilyName());
                     newUser.setRole(UserRole.USER);
-                    return userRepository.save(newUser);
+                    return newUser;
                 });
+        user.setOriginalId(oidcUser.getSubject());
+        user.setFirstName(oidcUser.getGivenName());
+        user.setLastName(oidcUser.getFamilyName());
+        userRepository.save(user);
 
-        // Return the standard Google user
         return oidcUser;
     }
 }

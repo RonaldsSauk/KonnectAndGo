@@ -1,19 +1,17 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.domain.JoinRequest;
-import be.kdg.konnectandgo.domain.JoinRequestStatus;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.service.JoinRequestService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
-import be.kdg.konnectandgo.security.AppUserDetails;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,14 +33,12 @@ public class NotificationsController {
 
 
     @GetMapping
-    public String showNotifications(Authentication authentication, Model model) {
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+    public String showNotifications(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        // Get all groups hosted by this user
-        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(userId);
+        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.getUserId());
 
-        // Get all pending requests for these groups
         List<JoinRequest> pendingRequests = hostedGroups.stream()
             .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
             .collect(Collectors.toList());
@@ -55,15 +51,15 @@ public class NotificationsController {
 
 
     @PostMapping("/accept")
-    public String acceptRequest(@RequestParam Long requestId, Authentication authentication) {
+    public String acceptRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
         JoinRequest request = joinRequestService.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
 
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         TravelGroup group = request.getTravelGroup();
-        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
@@ -75,20 +71,18 @@ public class NotificationsController {
 
 
     @PostMapping("/reject")
-    public String rejectRequest(@RequestParam Long requestId, Authentication authentication) {
+    public String rejectRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
         JoinRequest request = joinRequestService.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
 
-        // Verify the current user is the host
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         TravelGroup group = request.getTravelGroup();
-        if (group.getHost() == null || !group.getHost().getUserId().equals(userId)) {
+        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
-        // Update request status
         joinRequestService.rejectRequest(request);
 
         return "redirect:/notifications";
@@ -97,15 +91,14 @@ public class NotificationsController {
 
     @GetMapping("/count")
     @ResponseBody
-    public int getPendingRequestCount(Authentication authentication) {
-        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
-        Long userId = userDetails.getUserId();
+    public int getPendingRequestCount(@AuthenticationPrincipal OidcUser oidcUser) {
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(userId);
+        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.getUserId());
 
         return (int) hostedGroups.stream()
             .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
             .count();
     }
 }
-

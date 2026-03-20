@@ -31,19 +31,15 @@ public class SecurityConfig {
                 new GoogleCloudOrganizationDomainAuthorizationRequestResolver(clientRegistrationRepository);
 
         http.authorizeHttpRequests(auth -> auth
-                        // REMOVED "/register" from here
                         .requestMatchers(HttpMethod.GET, "/login", "/event", "/events").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/js/**", "/css/**", "/webjars/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/").permitAll()
                         .requestMatchers(HttpMethod.GET, "/error").permitAll()
-                        // REMOVED POST "/register" matcher
+                        .requestMatchers("/gs-guide-websocket/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable())
-
-
-                // ONLY ALLOW SSO LOGIN
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
                         .authorizationEndpoint(authz -> authz

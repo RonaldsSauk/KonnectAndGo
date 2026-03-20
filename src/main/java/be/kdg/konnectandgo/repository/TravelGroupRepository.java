@@ -14,6 +14,7 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "LEFT JOIN FETCH g.members m " +
            "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.groupChat " +
            "WHERE g.endAddress = :endAddress AND g.transportType = :transportType")
     List<TravelGroup> findByEndAddressAndTransportType(@Param("endAddress") String endAddress,
                                                         @Param("transportType") TransportType transportType);
@@ -22,6 +23,7 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "LEFT JOIN FETCH g.members m " +
            "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.groupChat " +
            "WHERE g.event = :event AND g.transportType = :transportType")
     List<TravelGroup> findByEventAndTransportType(@Param("event") Event event,
                                                    @Param("transportType") TransportType transportType);
