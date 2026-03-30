@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class TravelGroup {
     private double co2Usage;
 
     private Integer availableSeats;
-    private String departureTime;
+    private LocalDateTime departureTime;
     private String notes;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -6,6 +6,7 @@ import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
 import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
+import be.kdg.konnectandgo.service.dto.ServiceTravelGroupDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,16 +23,20 @@ public class TravelGroupService {
     private final JoinRequestService joinRequestService;
     private final GroupChatMemberRepository groupChatMemberRepository;
     private final GroupChatRepository groupChatRepository;
+    private final EventService eventService;
+    private final ChatService chatService;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
-                            TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
-                            GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository) {
+                              TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
+                              GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository, EventService eventService, ChatService chatService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.joinRequestService = joinRequestService;
         this.groupChatMemberRepository = groupChatMemberRepository;
         this.groupChatRepository = groupChatRepository;
+        this.eventService = eventService;
+        this.chatService = chatService;
     }
 
 
@@ -56,36 +61,52 @@ public class TravelGroupService {
         return travelGroupRepository.findById(groupId);
     }
 
-
     @Transactional
-    public TravelGroup createTravelGroupForAddress(String startAddress, String endAddress,
-                                                   TransportType transportType, User creator) {
-        TravelGroup group = new TravelGroup();
-        group.setStartAddress(startAddress);
-        group.setEndAddress(endAddress);
-        group.setTransportType(transportType);
-        group.setCo2Usage(getCo2UsageForTransport(transportType));
-        group.setHost(creator);
+    public TravelGroup createTravelGroupForEvent(ServiceTravelGroupDto stgdto, Long userId) {
+        // double check if user exists (by id)
+        User creator = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        TravelGroup savedGroup = travelGroupRepository.save(group);
+        TravelGroup createdGroup = new TravelGroup();
+        // check if at least one event is given
+        var startEventOpt = eventService.getEventById(stgdto.startEventId());
+        var destEventOpt = eventService.getEventById(stgdto.destEventId());
 
-        savedGroup.addMember(creator);
-        return travelGroupRepository.save(savedGroup);
-    }
+        if (startEventOpt.isEmpty() && destEventOpt.isEmpty()) {
+            throw new IllegalArgumentException("At least one event must be provided");
+        }
+
+        // check if more groups are hosted for event/transport type
+        if (travelGroupRepository.existsTravelGroupByStartEventAndDestEventAndDepartureTimeAndTransportType(
+                startEventOpt.get(),
+                destEventOpt.get(),
+                stgdto.departureTime(),
+                stgdto.transport()
+        ))
+        {
+            throw new IllegalArgumentException("A group for this event and transport type already exists");
+        }
+
+        String chatTitle = stgdto.transport().toString();
+        if(!startEventOpt.isEmpty())
+            chatTitle+= " from " + startEventOpt.get().getDescription();
+        if(!destEventOpt.isEmpty())
+            chatTitle+= " to " + destEventOpt.get().getDescription();
+
+        GroupChat groupChat = chatService.createAndLinkGroupChat(
+                        createdGroup.getTravelGroupId(), chatTitle, stgdto.availableSeats(), stgdto.departureTime(), stgdto.notes())
+                .orElseThrow(() -> new IllegalStateException("Failed to create group chat"));
+        chatService.addMember(groupChat.getGroupChatId(), userId);
 
 
-    @Transactional
-    public TravelGroup createTravelGroupForEvent(Event event, TransportType transportType, User creator) {
-        TravelGroup group = new TravelGroup();
-        group.setEvent(event);
-        group.setEndAddress(event.getAddress());
-        group.setTransportType(transportType);
-        group.setCo2Usage(getCo2UsageForTransport(transportType));
-        group.setHost(creator);
+        createdGroup.setStartEvent(stgdto.startEventId() != null ? startEventOpt.get() : null);
+        createdGroup.setDestEvent(stgdto.destEventId() != null ? destEventOpt.get() : null);
+        createdGroup.setTransportType(stgdto.transport());
+        createdGroup.setCo2Usage(getCo2UsageForTransport(stgdto.transport()));
+        createdGroup.setHost(creator);
 
 
-        TravelGroup savedGroup = travelGroupRepository.save(group);
-        savedGroup.addMember(creator);
+        TravelGroup savedGroup = travelGroupRepository.save(createdGroup);
         return travelGroupRepository.save(savedGroup);
     }
 

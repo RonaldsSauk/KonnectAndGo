@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> {
@@ -34,4 +35,10 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.host " +
            "WHERE g.host.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);
+
+    List<TravelGroup> getTravelGroupsByStartEventAndTransportType(Event startEvent, TransportType transportType);
+
+    boolean existsTravelGroupByStartEventAndTransportType(Event startEvent, TransportType transportType);
+
+    boolean existsTravelGroupByStartEventAndDestEventAndDepartureTimeAndTransportType(Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
 }

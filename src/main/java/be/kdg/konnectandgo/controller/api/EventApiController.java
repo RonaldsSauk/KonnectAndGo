@@ -54,7 +54,7 @@ public class EventApiController {
                 dto.eventType(),
                 dto.hostedBy(),
                 dto.description(),
-                dto.address()
+                dto.location()
         );
 
         return new ResponseEntity<>(
@@ -73,7 +73,7 @@ public class EventApiController {
                 dto.eventType(),
                 dto.hostedBy(),
                 dto.description(),
-                dto.address())) {
+                dto.location())) {
 
             return ResponseEntity.noContent().build();
         } else {
