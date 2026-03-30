@@ -19,7 +19,7 @@ public class TravelGroupMember {
     private double latitude;
     private double longitude;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
