@@ -11,6 +11,7 @@ import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,13 +50,13 @@ public class ChatService {
 
     @Transactional
     public Optional<GroupChat> createAndLinkGroupChat(Long travelGroupId, String chatTitle,
-                                                      Integer availableSeats, String departureTime,
+                                                      Integer availableSeats, LocalDateTime departureTime,
                                                       String notes) {
         var travelGroup = travelGroupRepository.findById(travelGroupId).orElse(null);
         if (travelGroup == null) return Optional.empty();
 
         if (availableSeats != null) travelGroup.setAvailableSeats(availableSeats);
-        if (departureTime != null && !departureTime.isEmpty()) travelGroup.setDepartureTime(departureTime);
+        if (departureTime != null ) travelGroup.setDepartureTime(departureTime);
         if (notes != null && !notes.isEmpty()) travelGroup.setNotes(notes);
 
         var groupChat = new GroupChat(chatTitle, travelGroup);

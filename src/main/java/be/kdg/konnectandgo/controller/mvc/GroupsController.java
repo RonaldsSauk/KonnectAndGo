@@ -1,7 +1,8 @@
 package be.kdg.konnectandgo.controller.mvc;
 
+import be.kdg.konnectandgo.controller.api.dto.CreateGroupRequest;
+import be.kdg.konnectandgo.controller.mappers.WebToServiceGroupChatMapper;
 import be.kdg.konnectandgo.domain.Event;
-import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
@@ -33,15 +34,17 @@ public class GroupsController {
     private final UserService userService;
     private final JoinRequestService joinRequestService;
     private final ChatService chatService;
+    private final WebToServiceGroupChatMapper webToServiceGroupChatMapper;
 
     public GroupsController(TravelGroupService travelGroupService, EventService eventService,
                             UserService userService, JoinRequestService joinRequestService,
-                            ChatService chatService) {
+                            ChatService chatService, WebToServiceGroupChatMapper webToServiceGroupChatMapper) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
         this.joinRequestService = joinRequestService;
         this.chatService = chatService;
+        this.webToServiceGroupChatMapper = webToServiceGroupChatMapper;
     }
 
 
@@ -142,53 +145,23 @@ public class GroupsController {
 
     @PostMapping("/create")
     public String createGroup(
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
-            @RequestParam(required = false) Long eventId,
-            @RequestParam String transport,
-            @RequestParam(required = false) Integer availableSeats,
-            @RequestParam(required = false) String departureTime,
-            @RequestParam(required = false) String notes,
+            @RequestParam(required = true) CreateGroupRequest request,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
         User user = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         Long userId = user.getUserId();
 
-        TransportType transportType = TransportType.valueOf(transport.toUpperCase());
+        TravelGroup createdGroup=travelGroupService.createTravelGroupForEvent(
+                webToServiceGroupChatMapper.toServiceDto(request),
+                userId
+        );
 
-        List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
-        if (!userHostedGroups.isEmpty()) {
-            if (eventId != null) {
-                return "redirect:/groups?eventId=" + eventId + "&transport=" + transport + "&error=already-hosting";
-            } else {
-                return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport + "&error=already-hosting";
-            }
-        }
-
-        TravelGroup createdGroup;
-        String chatTitle;
-        if (eventId != null) {
-            Event event = eventService.getEventById(eventId)
-                    .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
-            createdGroup = travelGroupService.createTravelGroupForEvent(event, transportType, user);
-            chatTitle = transportType.name() + " group to " + event.getDescription();
-        } else {
-            String start = (startingLocation != null && !startingLocation.isEmpty()) ? startingLocation : destination;
-            createdGroup = travelGroupService.createTravelGroupForAddress(start, destination, transportType, user);
-            chatTitle = transportType.name() + " group to " + destination;
-        }
-
-        GroupChat groupChat = chatService.createAndLinkGroupChat(
-                createdGroup.getTravelGroupId(), chatTitle, availableSeats, departureTime, notes)
-                .orElseThrow(() -> new IllegalStateException("Failed to create group chat"));
-        chatService.addMember(groupChat.getGroupChatId(), user.getUserId());
-
-        if (eventId != null) {
-            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
-        } else {
-            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
-        }
+//        if (createdGroup != null) {
+//            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
+//        } else {
+//            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
+//        }
     }
 
 
