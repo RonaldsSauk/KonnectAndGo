@@ -11,13 +11,12 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class TravelGroupMember {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long travelGroupMemberId;
 
-    private double latitude;
-    private double longitude;
+    @Embedded
+    private Location location;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
