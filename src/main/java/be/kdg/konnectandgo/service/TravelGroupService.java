@@ -97,16 +97,27 @@ public class TravelGroupService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-        group.addMember(user);
-
-        if (group.getGroupChat() != null) {
-            Long chatId = group.getGroupChat().getGroupChatId();
-            if (!groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(chatId, userId)) {
-                groupChatMemberRepository.save(new GroupChatMember(user, group.getGroupChat()));
-            }
+        // If user is the host, directly add as member (they created the group)
+        if (group.getHost().getUserId().equals(userId)) {
+            group.addMember(user);
+            travelGroupRepository.save(group);
+            return;
         }
 
-        travelGroupRepository.save(group);
+        boolean isMember = group.getMembers().stream()
+            .anyMatch(m -> m.getUser().getUserId().equals(userId));
+
+        if (isMember) {
+            throw new IllegalArgumentException("User is already a member of this group");
+        }
+
+        joinRequestService.findByTravelGroupAndRequester(group, user)
+            .ifPresent(req -> {
+                throw new IllegalArgumentException("Join request already exists");
+            });
+
+        // Create a join request for host approval
+        joinRequestService.createJoinRequest(group, user);
     }
 
     @Transactional
@@ -186,7 +197,49 @@ public class TravelGroupService {
         List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
         joinRequestService.deleteAllByTravelGroup(joinRequests);
 
-        // GroupChat and members are automatically deleted due to cascade = CascadeType.ALL, orphanRemoval = true
         travelGroupRepository.delete(group);
+    }
+
+    @Transactional
+    public void acceptJoinRequest(Long requestId, Long hostUserId) {
+        JoinRequest request = joinRequestService.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException("Join request not found: " + requestId));
+
+        TravelGroup group = request.getTravelGroup();
+
+        if (!group.getHost().getUserId().equals(hostUserId)) {
+            throw new IllegalArgumentException("Only the group host can accept join requests");
+        }
+        group.addMember(request.getRequester());
+
+        // Add to group chat if it exists
+        if (group.getGroupChat() != null) {
+            Long chatId = group.getGroupChat().getGroupChatId();
+            if (!groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(chatId, request.getRequester().getUserId())) {
+                groupChatMemberRepository.save(new GroupChatMember(request.getRequester(), group.getGroupChat()));
+            }
+        }
+
+        // Mark request as accepted
+        joinRequestService.acceptRequest(request);
+
+        // Save group
+        travelGroupRepository.save(group);
+    }
+
+    @Transactional
+    public void rejectJoinRequest(Long requestId, Long hostUserId) {
+        JoinRequest request = joinRequestService.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException("Join request not found: " + requestId));
+
+        TravelGroup group = request.getTravelGroup();
+
+        // Verify the user rejecting is the host
+        if (!group.getHost().getUserId().equals(hostUserId)) {
+            throw new IllegalArgumentException("Only the group host can reject join requests");
+        }
+
+        // Mark request as rejected
+        joinRequestService.rejectRequest(request);
     }
 }
