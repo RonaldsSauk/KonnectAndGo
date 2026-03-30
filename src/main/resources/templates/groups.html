@@ -86,7 +86,7 @@
 
                 <!-- Action Buttons -->
                 <div class="group-actions"
-                     th:with="userInGroup=${not #lists.isEmpty(group.members.?[user.userId == currentUserId])}">
+                     th:with="userMemberIds=${group.members.![user.userId]},userInGroup=${#lists.contains(userMemberIds, currentUserId)}">
 
                     <!-- Join button (if user is not in group) -->
                     <form th:if="${!userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">

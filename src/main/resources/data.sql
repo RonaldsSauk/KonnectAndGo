@@ -64,3 +64,5 @@ VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraa
 -- VALUES (1, 2, 'User used inappropriate language', 'PENDING', 2),
 --        (3, 4, 'Spam message in chat', 'REVIEWED', 5),
 --        (8, 1, 'Off-topic discussion', 'RESOLVED', 8);
+
+
