@@ -52,19 +52,11 @@ public class NotificationsController {
 
     @PostMapping("/accept")
     public String acceptRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
-        JoinRequest request = joinRequestService.findById(requestId)
-            .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
-
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        TravelGroup group = request.getTravelGroup();
-        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
-            throw new IllegalArgumentException("You are not the host of this group");
-        }
-
-        joinRequestService.acceptRequest(request);
-        travelGroupService.joinGroup(group.getTravelGroupId(), request.getRequester().getUserId());
+        // Use TravelGroupService method that handles member addition and chat membership
+        travelGroupService.acceptJoinRequest(requestId, currentUser.getUserId());
 
         return "redirect:/notifications";
     }
@@ -72,18 +64,10 @@ public class NotificationsController {
 
     @PostMapping("/reject")
     public String rejectRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
-        JoinRequest request = joinRequestService.findById(requestId)
-            .orElseThrow(() -> new IllegalArgumentException("Request not found: " + requestId));
-
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        TravelGroup group = request.getTravelGroup();
-        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
-            throw new IllegalArgumentException("You are not the host of this group");
-        }
-
-        joinRequestService.rejectRequest(request);
+        travelGroupService.rejectJoinRequest(requestId, currentUser.getUserId());
 
         return "redirect:/notifications";
     }
