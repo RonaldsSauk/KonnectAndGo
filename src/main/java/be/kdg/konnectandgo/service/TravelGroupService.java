@@ -3,9 +3,11 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
 import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
+import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -19,15 +21,17 @@ public class TravelGroupService {
     private final TravelGroupRepository travelGroupRepository;
     private final JoinRequestService joinRequestService;
     private final GroupChatMemberRepository groupChatMemberRepository;
+    private final GroupChatRepository groupChatRepository;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
                             TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
-                            GroupChatMemberRepository groupChatMemberRepository) {
+                            GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.joinRequestService = joinRequestService;
         this.groupChatMemberRepository = groupChatMemberRepository;
+        this.groupChatRepository = groupChatRepository;
     }
 
 
@@ -44,10 +48,7 @@ public class TravelGroupService {
 
 
     public List<TravelGroup> getGroupsHostedByUser(Long userId) {
-        List<TravelGroup> allGroups = travelGroupRepository.findAll();
-        return allGroups.stream()
-            .filter(group -> group.getHost() != null && group.getHost().getUserId().equals(userId))
-            .toList();
+        return travelGroupRepository.findByHostUserId(userId);
     }
 
 
@@ -56,6 +57,7 @@ public class TravelGroupService {
     }
 
 
+    @Transactional
     public TravelGroup createTravelGroupForAddress(String startAddress, String endAddress,
                                                    TransportType transportType, User creator) {
         TravelGroup group = new TravelGroup();
@@ -72,6 +74,7 @@ public class TravelGroupService {
     }
 
 
+    @Transactional
     public TravelGroup createTravelGroupForEvent(Event event, TransportType transportType, User creator) {
         TravelGroup group = new TravelGroup();
         group.setEvent(event);
@@ -87,6 +90,7 @@ public class TravelGroupService {
     }
 
 
+    @Transactional
     public void joinGroup(Long groupId, Long userId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
             .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
@@ -105,6 +109,7 @@ public class TravelGroupService {
         travelGroupRepository.save(group);
     }
 
+    @Transactional
     public void leaveGroup(Long groupId, Long userId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
             .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
@@ -181,8 +186,7 @@ public class TravelGroupService {
         List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
         joinRequestService.deleteAllByTravelGroup(joinRequests);
 
-        group.getMembers().clear();
-
+        // GroupChat and members are automatically deleted due to cascade = CascadeType.ALL, orphanRemoval = true
         travelGroupRepository.delete(group);
     }
 }

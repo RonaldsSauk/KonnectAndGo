@@ -13,6 +13,7 @@ import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,6 +42,7 @@ public class GroupsController {
 
 
     @GetMapping
+    @Transactional
     public String showGroups(
             @RequestParam(required = false) String startingLocation,
             @RequestParam(required = false) String destination,
@@ -199,6 +201,7 @@ public class GroupsController {
 
 
     @PostMapping("/cancel")
+    @Transactional
     public String cancelGroup(
             @RequestParam Long groupId,
             @RequestParam(required = false) String startingLocation,
