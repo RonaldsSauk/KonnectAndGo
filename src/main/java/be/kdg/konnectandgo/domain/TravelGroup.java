@@ -27,15 +27,16 @@ public class TravelGroup {
     private TransportType transportType;
 
     private double co2Usage;
-    private String startAddress;
-    private String endAddress;
 
     private Integer availableSeats;
     private String departureTime;
     private String notes;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private Event event;
+    private Event startEvent;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Event destEvent;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "host_id")

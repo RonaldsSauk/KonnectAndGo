@@ -25,7 +25,9 @@ public class Event {
 
     private String hostedBy;
     private String description;
-    private String address;
+
+    @Embedded
+    private Location location;
 
     private boolean verified;
 
@@ -33,20 +35,20 @@ public class Event {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<TravelGroup> travelGroups;
 
-    public Event(EventType eventType, String hostedBy, String description, String address) {
+    public Event(EventType eventType, String hostedBy, String description, Location location) {
         this.eventType = eventType;
         this.hostedBy = hostedBy;
         this.description = description;
-        this.address = address;
         this.verified = false;
+        this.location = location;
     }
 
     public void verify() {
         this.verified = true;
     }
 
-    public void updateDetails(String description, String address) {
+    public void updateDetails(String description, Location location) {
         this.description = description;
-        this.address = address;
+        this.location = location;
     }
 }
