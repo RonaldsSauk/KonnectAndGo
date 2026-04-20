@@ -2,13 +2,10 @@ package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.controller.api.dto.CreateGroupRequest;
 import be.kdg.konnectandgo.controller.mappers.WebToServiceGroupChatMapper;
-import be.kdg.konnectandgo.domain.Event;
 import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
-import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.EventService;
-import be.kdg.konnectandgo.service.JoinRequestService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,11 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 
 @Controller
@@ -32,18 +25,13 @@ public class GroupsController {
     private final TravelGroupService travelGroupService;
     private final EventService eventService;
     private final UserService userService;
-    private final JoinRequestService joinRequestService;
-    private final ChatService chatService;
     private final WebToServiceGroupChatMapper webToServiceGroupChatMapper;
 
     public GroupsController(TravelGroupService travelGroupService, EventService eventService,
-                            UserService userService, JoinRequestService joinRequestService,
-                            ChatService chatService, WebToServiceGroupChatMapper webToServiceGroupChatMapper) {
+                            UserService userService, WebToServiceGroupChatMapper webToServiceGroupChatMapper) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
-        this.joinRequestService = joinRequestService;
-        this.chatService = chatService;
         this.webToServiceGroupChatMapper = webToServiceGroupChatMapper;
     }
 
@@ -51,10 +39,9 @@ public class GroupsController {
     @GetMapping
     @Transactional
     public String showGroups(
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
-            @RequestParam(required = false) Long eventId,
-            @RequestParam String transport,
+            @RequestParam(required = false) Long startEventId,
+            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String transport,
             Model model,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
@@ -62,39 +49,18 @@ public class GroupsController {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         Long userId = currentUser.getUserId();
 
-        TransportType transportType = TransportType.valueOf(transport.toUpperCase());
-        List<TravelGroup> groups;
-        String displayDestination;
+        TransportType transportType = transport != null
+                ? TransportType.valueOf(transport.toUpperCase())
+                : null;
 
-        if (eventId != null) {
-            groups = travelGroupService.getGroupsByEventAndTransport(eventId, transportType);
-            Event event = eventService.getEventById(eventId)
-                    .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
-            displayDestination = event.getDescription();
-            model.addAttribute("eventId", eventId);
-        } else if (destination != null) {
-            groups = travelGroupService.getGroupsByAddressAndTransport(destination, transportType);
-            displayDestination = destination;
-            model.addAttribute("destination", destination);
-        } else {
-            throw new IllegalArgumentException("Either 'destination' or 'eventId' must be provided");
-        }
-
-        // Compute user membership for each group
-        Map<Long, Boolean> userInGroupMap = new HashMap<>();
-        for (TravelGroup group : groups) {
-            Set<Long> memberIds = group.getMembers().stream()
-                    .map(member -> member.getUser().getUserId())
-                    .collect(Collectors.toSet());
-            userInGroupMap.put(group.getTravelGroupId(), memberIds.contains(userId));
-        }
+        List<TravelGroup> groups = travelGroupService.getFilteredGroups(startEventId, destEventId, transportType);
 
         model.addAttribute("groups", groups);
-        model.addAttribute("displayDestination", displayDestination);
         model.addAttribute("transportType", transportType);
         model.addAttribute("currentUserId", userId);
-        model.addAttribute("startingLocation", startingLocation);
-        model.addAttribute("userInGroupMap", userInGroupMap);
+        model.addAttribute("startEventId", startEventId);
+        model.addAttribute("destEventId", destEventId);
+        model.addAttribute("events", eventService.getAllEvents());
 
         List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
         model.addAttribute("userIsHosting", !userHostedGroups.isEmpty());
@@ -108,14 +74,15 @@ public class GroupsController {
 
     @GetMapping("/create-form")
     public String showCreateForm(
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) Long startEventId,
+            @RequestParam(required = false) Long destEventId,
             @RequestParam(required = false) String transport,
             Model model) {
 
-        model.addAttribute("startingLocation", startingLocation);
-        model.addAttribute("destination", destination);
+        model.addAttribute("startEventId", startEventId);
+        model.addAttribute("destEventId", destEventId);
         model.addAttribute("transport", transport);
+        model.addAttribute("events", eventService.getAllEvents());
 
         return "create-group-form";
     }
@@ -124,10 +91,9 @@ public class GroupsController {
     @PostMapping("/join")
     public String joinGroup(
             @RequestParam Long groupId,
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
-            @RequestParam(required = false) Long eventId,
-            @RequestParam String transport,
+            @RequestParam(required = false) Long startEventId,
+            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String transport,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
@@ -135,43 +101,33 @@ public class GroupsController {
 
         travelGroupService.joinGroup(groupId, currentUser.getUserId());
 
-        if (eventId != null) {
-            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
-        } else {
-            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
-        }
+        return "redirect:/groups";
     }
 
 
     @PostMapping("/create")
     public String createGroup(
-            @RequestParam(required = true) CreateGroupRequest request,
+            @ModelAttribute CreateGroupRequest request,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
         User user = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        Long userId = user.getUserId();
 
-        TravelGroup createdGroup=travelGroupService.createTravelGroupForEvent(
+        travelGroupService.createTravelGroupForEvent(
                 webToServiceGroupChatMapper.toServiceDto(request),
-                userId
+                user.getUserId()
         );
 
-//        if (createdGroup != null) {
-//            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
-//        } else {
-//            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
-//        }
+        return "redirect:/groups";
     }
 
 
     @PostMapping("/leave")
     public String leaveGroup(
             @RequestParam Long groupId,
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
-            @RequestParam(required = false) Long eventId,
-            @RequestParam String transport,
+            @RequestParam(required = false) Long startEventId,
+            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String transport,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
@@ -179,11 +135,7 @@ public class GroupsController {
 
         travelGroupService.leaveGroup(groupId, currentUser.getUserId());
 
-        if (eventId != null) {
-            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
-        } else {
-            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
-        }
+        return "redirect:/groups";
     }
 
 
@@ -191,10 +143,9 @@ public class GroupsController {
     @Transactional
     public String cancelGroup(
             @RequestParam Long groupId,
-            @RequestParam(required = false) String startingLocation,
-            @RequestParam(required = false) String destination,
-            @RequestParam(required = false) Long eventId,
-            @RequestParam String transport,
+            @RequestParam(required = false) Long startEventId,
+            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String transport,
             @AuthenticationPrincipal OidcUser oidcUser) {
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
@@ -209,10 +160,6 @@ public class GroupsController {
 
         travelGroupService.cancelGroup(groupId);
 
-        if (eventId != null) {
-            return "redirect:/groups?eventId=" + eventId + "&transport=" + transport;
-        } else {
-            return "redirect:/groups?startingLocation=" + startingLocation + "&destination=" + destination + "&transport=" + transport;
-        }
+        return "redirect:/groups";
     }
 }

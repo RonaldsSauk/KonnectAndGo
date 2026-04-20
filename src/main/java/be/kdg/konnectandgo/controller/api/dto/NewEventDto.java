@@ -9,6 +9,6 @@ public record NewEventDto(
         @NotNull EventType eventType,
         @NotBlank String hostedBy,
         @NotBlank String description,
-        @NotBlank Location location
+        @NotNull Location location
 ) {
 }

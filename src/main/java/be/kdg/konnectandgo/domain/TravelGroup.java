@@ -18,6 +18,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+//TODO: consider making car group a subclass of travel group
 public class TravelGroup {
 
     @Id

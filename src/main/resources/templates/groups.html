@@ -22,8 +22,8 @@
 <main class="page-content groups-page">
     <!-- Page Title -->
     <div class="groups-header">
-        <h1 class="page-heading">Groups to <span th:text="${displayDestination}"></span></h1>
-        <p class="transport-mode" th:text="${'Going by ' + transportType.name().toLowerCase()}"></p>
+        <h1 class="page-heading">Travel Groups</h1>
+        <p th:if="${transportType != null}" class="transport-mode" th:text="${'Going by ' + transportType.name().toLowerCase()}"></p>
     </div>
 
     <!-- Case 1: Groups exist - Display all matching groups -->
@@ -43,13 +43,13 @@
 
                 <!-- Group location details -->
                 <div class="location-info">
-                    <p class="location">
+                    <p th:if="${group.startEvent != null}" class="location">
                         <span class="location-icon">📍</span>
-                        <span th:text="${'From: ' + group.startAddress}"></span>
+                        <span th:text="${'From: ' + group.startEvent.location.address}"></span>
                     </p>
-                    <p class="location">
+                    <p th:if="${group.destEvent != null}" class="location">
                         <span class="location-icon">🎯</span>
-                        <span th:text="${'To: ' + group.endAddress}"></span>
+                        <span th:text="${'To: ' + group.destEvent.location.address}"></span>
                     </p>
                 </div>
 
@@ -93,20 +93,18 @@
                     <!-- Join button (if user is not in group) -->
                     <form th:if="${!userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">
                         <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
-                        <input type="hidden" name="startingLocation" th:value="${startingLocation}" th:if="${startingLocation}">
-                        <input type="hidden" name="transport" th:value="${transportType}">
-                        <input type="hidden" name="destination" th:value="${destination}" th:if="${destination}">
-                        <input type="hidden" name="eventId" th:value="${eventId}" th:if="${eventId}">
+                        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
+                        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
+                        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
                         <button type="submit" class="btn btn-primary">Join Group</button>
                     </form>
 
                     <!-- Leave button (if user is in group) -->
                     <form th:if="${userInGroup}" method="post" th:action="@{/groups/leave}" class="leave-form">
                         <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
-                        <input type="hidden" name="startingLocation" th:value="${startingLocation}" th:if="${startingLocation}">
-                        <input type="hidden" name="transport" th:value="${transportType}">
-                        <input type="hidden" name="destination" th:value="${destination}" th:if="${destination}">
-                        <input type="hidden" name="eventId" th:value="${eventId}" th:if="${eventId}">
+                        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
+                        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
+                        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
                         <button type="submit" class="btn btn-secondary">Leave Group</button>
                     </form>
 
@@ -131,7 +129,7 @@
 <!-- Bottom Action Button -->
 <div class="bottom-action-bar">
     <a th:if="!${userIsHosting}"
-       th:href="@{/groups/create-form(startingLocation=${startingLocation},destination=${destination},transport=${transportType})}"
+       th:href="@{/groups/create-form(startEventId=${startEventId},destEventId=${destEventId},transport=${transportType})}"
        class="btn btn-success btn-large btn-full">
         Host a Travel Group
     </a>
@@ -139,10 +137,9 @@
     <!-- Cancel Ride button (if user is hosting) -->
     <form th:if="${userIsHosting}" method="post" th:action="@{/groups/cancel}" class="btn-full">
         <input type="hidden" name="groupId" th:value="${hostingGroupId}">
-        <input type="hidden" name="startingLocation" th:value="${startingLocation}" th:if="${startingLocation}">
-        <input type="hidden" name="transport" th:value="${transportType}">
-        <input type="hidden" name="destination" th:value="${destination}" th:if="${destination}">
-        <input type="hidden" name="eventId" th:value="${eventId}" th:if="${eventId}">
+        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
+        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
+        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
         <button type="submit" class="btn btn-danger btn-large btn-full">
             Cancel Ride
         </button>
