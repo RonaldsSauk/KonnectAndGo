@@ -4,7 +4,6 @@ import be.kdg.konnectandgo.controller.api.dto.MessageDto;
 import be.kdg.konnectandgo.controller.api.dto.SendMessageRequest;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
-import be.kdg.konnectandgo.util.TimeFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -47,13 +46,7 @@ public class ChatWebSocketController {
 
         chatService.sendMessage(user.getUserId(), groupChatId, request.content())
                 .ifPresentOrElse(message -> {
-                    var dto = new MessageDto(
-                            message.getMessageId(),
-                            message.getSender().getUserId(),
-                            message.getSender().getFirstName(),
-                            message.getContent(),
-                            TimeFormatter.format(message.getSentAt())
-                    );
+                    var dto = MessageDto.from(message);
                     log.debug("Broadcasting message {} to /topic/chat/{}", message.getMessageId(), groupChatId);
                     messagingTemplate.convertAndSend("/topic/chat/" + groupChatId, dto);
                 }, () -> log.warn("sendMessage returned empty for userId={}, groupChatId={}", user.getUserId(), groupChatId));

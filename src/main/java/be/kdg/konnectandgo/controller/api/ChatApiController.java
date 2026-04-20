@@ -3,7 +3,6 @@ package be.kdg.konnectandgo.controller.api;
 import be.kdg.konnectandgo.controller.api.dto.*;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
-import be.kdg.konnectandgo.util.TimeFormatter;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -57,13 +56,7 @@ public class ChatApiController {
         }
 
         var messageDtoList = messages.stream()
-                .map(m -> new MessageDto(
-                        m.getMessageId(),
-                        m.getSender().getUserId(),
-                        m.getSender().getFirstName(),
-                        m.getContent(),
-                        TimeFormatter.format(m.getSentAt())
-                ))
+                .map(MessageDto::from)
                 .toList();
 
         return ResponseEntity.ok(messageDtoList);
