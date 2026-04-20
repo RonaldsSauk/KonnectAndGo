@@ -34,15 +34,30 @@
                   th:text="${msg.senderFirstName}"
                   th:if="${msg.senderId != currentUserId}"></span>
             <div class="message-bubble">
-                <span th:text="${msg.content}"></span>
+                <span th:if="${msg.messageType == 'TEXT'}" th:text="${msg.content}"></span>
+                <a th:if="${msg.messageType == 'LOCATION'}"
+                   th:href="|https://www.google.com/maps?q=${msg.latitude},${msg.longitude}|"
+                   target="_blank" rel="noopener"
+                   class="location-link">📍 Shared location</a>
                 <span class="message-time" th:text="${msg.sentAt}"></span>
             </div>
         </div>
     </div>
 
+    <div id="liveLocationTray" class="live-tray" style="display:none;"></div>
+
     <div class="chat-input-bar">
+        <button class="chat-icon-btn" id="locationBtn" title="Share location" type="button">📍</button>
         <input id="messageInput" type="text" placeholder="Message..."/>
         <button class="chat-send-btn" id="sendBtn">➤</button>
+    </div>
+
+    <div id="locationMenu" class="location-menu" style="display:none;">
+        <button type="button" data-action="send-static">Send current location</button>
+        <button type="button" data-action="live-15">Share live · 15 min</button>
+        <button type="button" data-action="live-60">Share live · 1 hour</button>
+        <button type="button" data-action="live-480">Share live · 8 hours</button>
+        <button type="button" data-action="cancel" class="location-menu-cancel">Cancel</button>
     </div>
 </main>
 

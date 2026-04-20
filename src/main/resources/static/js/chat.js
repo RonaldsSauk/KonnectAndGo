@@ -5,14 +5,27 @@ const currentUserId = parseInt(dataEl.dataset.currentUserId);
 let stompClient = null;
 let allUsers = [];
 
+// activeLiveSessions: sessionId -> { sessionId, userId, senderFirstName, endTime (Date), latitude, longitude, mine }
+const activeLiveSessions = new Map();
+let liveWatch = null;
+let liveSessionId = null;
+let lastSentAt = 0;
+const LIVE_MIN_INTERVAL_MS = 4000;
+
 function connect() {
     const socket = new SockJS('/gs-guide-websocket');
     stompClient = Stomp.over(socket);
     stompClient.connect({}, function () {
         stompClient.subscribe(`/topic/chat/${groupChatId}`, function (frame) {
-            showMessage(JSON.parse(frame.body));
+            const payload = JSON.parse(frame.body);
+            if (payload.eventType && payload.sessionId !== undefined) {
+                handleLiveEvent(payload);
+            } else {
+                showMessage(payload);
+            }
         });
         scrollToBottom();
+        loadActiveLiveSessions();
     }, function (error) {
         console.error('WebSocket connection error:', error);
     });
@@ -43,9 +56,19 @@ function showMessage(msg) {
     const bubble = document.createElement('div');
     bubble.className = 'message-bubble';
 
-    const text = document.createElement('span');
-    text.textContent = msg.content;
-    bubble.appendChild(text);
+    if (msg.messageType === 'LOCATION') {
+        const link = document.createElement('a');
+        link.className = 'location-link';
+        link.href = `https://www.google.com/maps?q=${msg.latitude},${msg.longitude}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '📍 Shared location';
+        bubble.appendChild(link);
+    } else {
+        const text = document.createElement('span');
+        text.textContent = msg.content;
+        bubble.appendChild(text);
+    }
 
     const time = document.createElement('span');
     time.className = 'message-time';
@@ -53,7 +76,6 @@ function showMessage(msg) {
     bubble.appendChild(time);
 
     wrapper.appendChild(bubble);
-
     list.appendChild(wrapper);
     scrollToBottom();
 }
@@ -62,6 +84,250 @@ function scrollToBottom() {
     const list = document.getElementById('messageList');
     list.scrollTop = list.scrollHeight;
 }
+
+// ---------------- Location sharing ----------------
+
+const locationBtn = document.getElementById('locationBtn');
+const locationMenu = document.getElementById('locationMenu');
+const liveTray = document.getElementById('liveLocationTray');
+
+locationBtn.addEventListener('click', () => {
+    locationMenu.style.display = 'flex';
+});
+
+locationMenu.addEventListener('click', (e) => {
+    if (e.target === locationMenu) {
+        locationMenu.style.display = 'none';
+        return;
+    }
+    const action = e.target.dataset.action;
+    if (!action) return;
+    locationMenu.style.display = 'none';
+
+    if (action === 'send-static') sendStaticLocation();
+    else if (action === 'live-15') startLiveLocation('FIFTEEN_MINUTES');
+    else if (action === 'live-60') startLiveLocation('ONE_HOUR');
+    else if (action === 'live-480') startLiveLocation('EIGHT_HOURS');
+});
+
+function sendStaticLocation() {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+            const res = await fetch('/api/location/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chatId: Number(groupChatId),
+                    latitude: pos.coords.latitude,
+                    longitude: pos.coords.longitude
+                })
+            });
+            if (!res.ok) alert('Failed to send location.');
+        } catch (err) {
+            console.error('sendStaticLocation error', err);
+            alert('Failed to send location.');
+        }
+    }, handleGeoError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+}
+
+async function startLiveLocation(duration) {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+    }
+    if (liveWatch !== null) {
+        alert('You are already sharing your live location.');
+        return;
+    }
+    try {
+        const res = await fetch('/api/live/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chatId: Number(groupChatId), duration })
+        });
+        if (!res.ok) { alert('Failed to start live location.'); return; }
+        const session = await res.json();
+        liveSessionId = session.sessionId;
+        lastSentAt = 0;
+
+        liveWatch = navigator.geolocation.watchPosition((pos) => {
+            const now = Date.now();
+            if (now - lastSentAt < LIVE_MIN_INTERVAL_MS) return;
+            lastSentAt = now;
+            fetch('/api/live/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    sessionId: liveSessionId,
+                    latitude: pos.coords.latitude,
+                    longitude: pos.coords.longitude
+                })
+            }).catch((err) => console.error('live update failed', err));
+        }, handleGeoError, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    } catch (err) {
+        console.error('startLiveLocation error', err);
+        alert('Failed to start live location.');
+    }
+}
+
+async function stopLiveLocation(sessionId) {
+    const id = sessionId ?? liveSessionId;
+    if (id == null) return;
+    clearOwnWatcher();
+    try {
+        await fetch(`/api/live/stop/${id}`, { method: 'POST' });
+    } catch (err) {
+        console.error('stopLiveLocation error', err);
+    }
+}
+
+function clearOwnWatcher() {
+    if (liveWatch !== null) {
+        navigator.geolocation.clearWatch(liveWatch);
+        liveWatch = null;
+    }
+    liveSessionId = null;
+}
+
+function handleGeoError(err) {
+    if (err.code === err.PERMISSION_DENIED) {
+        alert('Location permission denied. Enable it in your browser settings to share your location.');
+    } else if (err.code === err.POSITION_UNAVAILABLE) {
+        alert('Location unavailable right now. Please try again.');
+    } else if (err.code === err.TIMEOUT) {
+        alert('Location request timed out.');
+    } else {
+        alert('Could not get your location.');
+    }
+    if (liveWatch !== null && liveSessionId !== null) {
+        stopLiveLocation(liveSessionId);
+    }
+}
+
+async function loadActiveLiveSessions() {
+    try {
+        const res = await fetch(`/api/live/active/${groupChatId}`);
+        if (!res.ok) return;
+        const sessions = await res.json();
+        sessions.forEach((s) => upsertLiveSession({
+            eventType: 'LIVE_LOCATION_START',
+            sessionId: s.sessionId,
+            userId: s.userId,
+            senderFirstName: s.senderFirstName,
+            latitude: s.latitude,
+            longitude: s.longitude,
+            startTime: s.startTime,
+            endTime: s.endTime
+        }));
+    } catch (err) {
+        console.error('loadActiveLiveSessions error', err);
+    }
+}
+
+function handleLiveEvent(evt) {
+    if (evt.eventType === 'LIVE_LOCATION_STOP') {
+        activeLiveSessions.delete(evt.sessionId);
+        if (liveSessionId === evt.sessionId) clearOwnWatcher();
+        renderLiveTray();
+        return;
+    }
+    upsertLiveSession(evt);
+}
+
+function upsertLiveSession(evt) {
+    const endTimeDate = evt.endTime ? new Date(evt.endTime) : null;
+    activeLiveSessions.set(evt.sessionId, {
+        sessionId: evt.sessionId,
+        userId: evt.userId,
+        senderFirstName: evt.senderFirstName,
+        latitude: evt.latitude,
+        longitude: evt.longitude,
+        endTime: endTimeDate,
+        mine: evt.userId === currentUserId
+    });
+    renderLiveTray();
+}
+
+function renderLiveTray() {
+    liveTray.innerHTML = '';
+    if (activeLiveSessions.size === 0) {
+        liveTray.style.display = 'none';
+        return;
+    }
+    liveTray.style.display = 'flex';
+
+    for (const s of activeLiveSessions.values()) {
+        const pill = document.createElement('div');
+        pill.className = 'live-pill';
+
+        const dot = document.createElement('span');
+        dot.className = 'live-dot';
+        pill.appendChild(dot);
+
+        const label = document.createElement('span');
+        const remaining = formatRemaining(s.endTime);
+        label.textContent = `${s.mine ? 'You' : s.senderFirstName} · live · ${remaining}`;
+        pill.appendChild(label);
+
+        if (s.latitude != null && s.longitude != null) {
+            const view = document.createElement('a');
+            view.className = 'live-view';
+            view.href = `https://www.google.com/maps?q=${s.latitude},${s.longitude}`;
+            view.target = '_blank';
+            view.rel = 'noopener';
+            view.textContent = 'view';
+            pill.appendChild(view);
+        }
+
+        if (s.mine) {
+            const stopBtn = document.createElement('button');
+            stopBtn.className = 'live-stop';
+            stopBtn.textContent = 'Stop';
+            stopBtn.addEventListener('click', () => stopLiveLocation(s.sessionId));
+            pill.appendChild(stopBtn);
+        }
+
+        liveTray.appendChild(pill);
+    }
+}
+
+function formatRemaining(endTime) {
+    if (!endTime) return 'live';
+    const ms = endTime.getTime() - Date.now();
+    if (ms <= 0) return 'expired';
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return `${h}h ${m}m left`;
+    if (m > 0) return `${m}m ${s.toString().padStart(2, '0')}s left`;
+    return `${s}s left`;
+}
+
+setInterval(() => {
+    if (activeLiveSessions.size === 0) return;
+    const now = Date.now();
+    for (const [id, s] of activeLiveSessions) {
+        if (s.endTime && s.endTime.getTime() <= now) {
+            activeLiveSessions.delete(id);
+            if (liveSessionId === id) clearOwnWatcher();
+        }
+    }
+    renderLiveTray();
+}, 1000);
+
+window.addEventListener('beforeunload', () => {
+    if (liveSessionId !== null) {
+        const id = liveSessionId;
+        navigator.sendBeacon?.(`/api/live/stop/${id}`);
+    }
+});
+
+// ---------------- Existing member management ----------------
 
 const overlay = document.getElementById('addMemberOverlay');
 

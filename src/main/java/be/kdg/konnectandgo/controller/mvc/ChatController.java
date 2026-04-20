@@ -5,7 +5,6 @@ import be.kdg.konnectandgo.controller.api.dto.MessageDto;
 import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
-import be.kdg.konnectandgo.util.TimeFormatter;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,13 +45,7 @@ public class ChatController {
         var mav = new ModelAndView("chat");
 
         var messages = chatService.getMessages(groupChatId).stream()
-                .map(m -> new MessageDto(
-                        m.getMessageId(),
-                        m.getSender().getUserId(),
-                        m.getSender().getFirstName(),
-                        m.getContent(),
-                        TimeFormatter.format(m.getSentAt())
-                ))
+                .map(MessageDto::from)
                 .toList();
 
         var groupTitle = chatService.getGroupChat(groupChatId)
