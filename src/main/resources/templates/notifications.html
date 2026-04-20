@@ -45,7 +45,8 @@
                         <span th:text="${'Group - ' + request.travelGroup.transportType.name()}"></span>
                     </p>
                     <p class="group-route">
-                        <span th:text="${'From ' + request.travelGroup.startAddress + ' to ' + request.travelGroup.endAddress}"></span>
+                        <span th:if="${request.travelGroup.startEvent != null}" th:text="${'From ' + request.travelGroup.startEvent.location.address}"></span>
+                        <span th:if="${request.travelGroup.destEvent != null}" th:text="${' to ' + request.travelGroup.destEvent.location.address}"></span>
                     </p>
                 </div>
 

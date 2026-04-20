@@ -17,28 +17,29 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH m.user " +
            "LEFT JOIN FETCH g.host " +
            "LEFT JOIN FETCH g.groupChat " +
-           "WHERE g.endAddress = :endAddress AND g.transportType = :transportType")
-    List<TravelGroup> findByEndAddressAndTransportType(@Param("endAddress") String endAddress,
-                                                        @Param("transportType") TransportType transportType);
-
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE (:transportType IS NULL OR g.transportType = :transportType) " +
+           "AND (:startEvent IS NULL OR g.startEvent = :startEvent) " +
+           "AND (:destEvent IS NULL OR g.destEvent = :destEvent)")
+    List<TravelGroup> findFiltered(@Param("startEvent") Event startEvent,
+                                   @Param("destEvent") Event destEvent,
+                                   @Param("transportType") TransportType transportType);
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "LEFT JOIN FETCH g.members m " +
            "LEFT JOIN FETCH m.user " +
            "LEFT JOIN FETCH g.host " +
            "LEFT JOIN FETCH g.groupChat " +
-           "WHERE g.event = :event AND g.transportType = :transportType")
-    List<TravelGroup> findByEventAndTransportType(@Param("event") Event event,
-                                                   @Param("transportType") TransportType transportType);
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent")
+    List<TravelGroup> findAllWithDetails();
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "LEFT JOIN FETCH g.host " +
            "WHERE g.host.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);
 
-    List<TravelGroup> getTravelGroupsByStartEventAndTransportType(Event startEvent, TransportType transportType);
-
-    boolean existsTravelGroupByStartEventAndTransportType(Event startEvent, TransportType transportType);
-
-    boolean existsTravelGroupByStartEventAndDestEventAndDepartureTimeAndTransportType(Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
+    boolean existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
+            Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
 }

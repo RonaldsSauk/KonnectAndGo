@@ -1,12 +1,12 @@
 package be.kdg.konnectandgo.domain;
-import jakarta.persistence.*;
+
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Embeddable
+@Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Location {

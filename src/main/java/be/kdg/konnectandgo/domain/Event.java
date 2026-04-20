@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -31,9 +32,13 @@ public class Event {
 
     private boolean verified;
 
-    @OneToMany(mappedBy = "event")
+    @OneToMany(mappedBy = "startEvent")
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private List<TravelGroup> travelGroups;
+    private List<TravelGroup> travelGroupsAsStart = new ArrayList<>();
+
+    @OneToMany(mappedBy = "destEvent")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<TravelGroup> travelGroupsAsDest = new ArrayList<>();
 
     public Event(EventType eventType, String hostedBy, String description, Location location) {
         this.eventType = eventType;

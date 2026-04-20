@@ -4,7 +4,7 @@ import be.kdg.konnectandgo.domain.Event;
 import be.kdg.konnectandgo.domain.EventType;
 import be.kdg.konnectandgo.domain.Location;
 import be.kdg.konnectandgo.repository.EventRepository;
-import com.nimbusds.openid.connect.sdk.claims.Address;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
