@@ -1,4 +1,14 @@
-const createChatModal = new bootstrap.Modal(document.getElementById('createChatModal'));
+const modal = document.getElementById('createChatModal');
+
+document.getElementById('openCreateChat').addEventListener('click', () => modal.classList.add('open'));
+
+function closeModal() {
+    modal.classList.remove('open');
+    document.getElementById('chatTitleInput').value = '';
+}
+
+document.getElementById('cancelCreateChat').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
 document.getElementById('confirmCreateChat').addEventListener('click', async () => {
     const titleInput = document.getElementById('chatTitleInput');
@@ -13,18 +23,15 @@ document.getElementById('confirmCreateChat').addEventListener('click', async () 
 
     if (response.status === 201) {
         const chat = await response.json();
-        const tbody = document.querySelector('#chatTable tbody');
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${chat.groupChatId}</td>
-            <td>${chat.groupTitle}</td>
-            <td><a class="btn btn-sm btn-primary" href="/chat/${chat.groupChatId}">
-                <i class="bi bi-chat-dots"></i> Open Chat
-            </a></td>
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <a class="chat-list-item" href="/chat/${chat.groupChatId}">
+                <span class="chat-list-icon">💬</span>
+                <span>${chat.groupTitle}</span>
+            </a>
         `;
-        tbody.appendChild(tr);
-        titleInput.value = '';
-        createChatModal.hide();
+        document.getElementById('chatList').appendChild(li);
+        closeModal();
     } else {
         alert('Failed to create chat');
     }
