@@ -83,83 +83,64 @@ public class GroupsController {
         model.addAttribute("destEventId", destEventId);
         model.addAttribute("transport", transport);
         model.addAttribute("events", eventService.getAllEvents());
+        model.addAttribute("transportTypes", TransportType.values());
 
         return "create-group-form";
     }
 
 
-    @PostMapping("/join")
-    public String joinGroup(
-            @RequestParam Long groupId,
-            @RequestParam(required = false) Long startEventId,
-            @RequestParam(required = false) Long destEventId,
-            @RequestParam(required = false) String transport,
-            @AuthenticationPrincipal OidcUser oidcUser) {
-
+    @PostMapping("/{groupId}/join")
+    public String joinGroup(@PathVariable Long groupId,
+                            @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         travelGroupService.joinGroup(groupId, currentUser.getUserId());
-
         return "redirect:/groups";
     }
 
 
     @PostMapping("/create")
-    public String createGroup(
-            @ModelAttribute CreateGroupRequest request,
-            @AuthenticationPrincipal OidcUser oidcUser) {
-
+    public String createGroup(@ModelAttribute CreateGroupRequest request,
+                              @AuthenticationPrincipal OidcUser oidcUser) {
         User user = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        travelGroupService.createTravelGroupForEvent(
+        travelGroupService.createTravelGroup(
                 webToServiceGroupChatMapper.toServiceDto(request),
                 user.getUserId()
         );
-
         return "redirect:/groups";
     }
 
 
-    @PostMapping("/leave")
-    public String leaveGroup(
-            @RequestParam Long groupId,
-            @RequestParam(required = false) Long startEventId,
-            @RequestParam(required = false) Long destEventId,
-            @RequestParam(required = false) String transport,
-            @AuthenticationPrincipal OidcUser oidcUser) {
-
+    @PostMapping("/{groupId}/leave")
+    public String leaveGroup(@PathVariable Long groupId,
+                             @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         travelGroupService.leaveGroup(groupId, currentUser.getUserId());
-
         return "redirect:/groups";
     }
 
 
-    @PostMapping("/cancel")
+    @PostMapping("/{groupId}/cancel")
     @Transactional
-    public String cancelGroup(
-            @RequestParam Long groupId,
-            @RequestParam(required = false) Long startEventId,
-            @RequestParam(required = false) Long destEventId,
-            @RequestParam(required = false) String transport,
-            @AuthenticationPrincipal OidcUser oidcUser) {
-
+    public String cancelGroup(@PathVariable Long groupId,
+                              @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         TravelGroup group = travelGroupService.getTravelGroupById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
-        if (group.getHost() == null || !group.getHost().getUser().getUserId().equals(currentUser.getUserId())) {
+        if (group.getHost() == null
+                || !group.getHost().getUser().getUserId().equals(currentUser.getUserId())) {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
         travelGroupService.cancelGroup(groupId);
-
         return "redirect:/groups";
     }
 }

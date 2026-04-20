@@ -29,4 +29,10 @@ public class TravelGroupMember {
         this.user = user;
         this.travelGroup = group;
     }
+
+    public TravelGroupMember(User user, TravelGroup group, Location location) {
+        this.user = user;
+        this.travelGroup = group;
+        this.location = location;
+    }
 }

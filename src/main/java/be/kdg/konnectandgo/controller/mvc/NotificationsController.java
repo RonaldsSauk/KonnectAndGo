@@ -50,20 +50,19 @@ public class NotificationsController {
     }
 
 
-    @PostMapping("/accept")
-    public String acceptRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
+    @PostMapping("/{requestId}/accept")
+    public String acceptRequest(@PathVariable Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        // Use TravelGroupService method that handles member addition and chat membership
         travelGroupService.acceptJoinRequest(requestId, currentUser.getUserId());
 
         return "redirect:/notifications";
     }
 
 
-    @PostMapping("/reject")
-    public String rejectRequest(@RequestParam Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
+    @PostMapping("/{requestId}/reject")
+    public String rejectRequest(@PathVariable Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
