@@ -22,6 +22,13 @@ public class Message {
     private LocalDateTime sentAt;
     private boolean deleted;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MessageType messageType = MessageType.TEXT;
+
+    private Double latitude;
+    private Double longitude;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sender_id")
     private User sender;
@@ -34,6 +41,17 @@ public class Message {
         this.groupChat = groupChat;
         this.content = content;
         this.sentAt = LocalDateTime.now();
+        this.messageType = MessageType.TEXT;
+    }
+
+    public Message(User sender, GroupChat groupChat, double latitude, double longitude) {
+        this.sender = sender;
+        this.groupChat = groupChat;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.sentAt = LocalDateTime.now();
+        this.messageType = MessageType.LOCATION;
+        this.content = null;
     }
 
     public void edit(String newMessage) {
@@ -43,6 +61,10 @@ public class Message {
 
         if (this.deleted) {
             throw new IllegalStateException("Deleted messages cannot be edited");
+        }
+
+        if (this.messageType != MessageType.TEXT) {
+            throw new IllegalStateException("Only text messages can be edited");
         }
 
         this.content = newMessage;
