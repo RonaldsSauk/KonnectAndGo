@@ -67,20 +67,28 @@ public class TravelGroupService {
 
 
     @Transactional
-    public TravelGroup createTravelGroupForEvent(ServiceTravelGroupDto dto, Long userId) {
+    public TravelGroup createTravelGroup(ServiceTravelGroupDto dto, Long userId) {
         User creator = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
+        if (dto.startEventId() == null && dto.destEventId() == null) {
+            throw new IllegalArgumentException("At least one event (start or destination) must be selected");
+        }
+        if (dto.startEventId() == null) {
+            requireResolvedAddress(dto.startAddress(), dto.startLatitude(), dto.startLongitude(), "start");
+        }
+        if (dto.destEventId() == null) {
+            requireResolvedAddress(dto.destAddress(), dto.destLatitude(), dto.destLongitude(), "destination");
+        }
+
         Event startEvent = dto.startEventId() != null
-                ? eventService.getEventById(dto.startEventId()).orElse(null)
+                ? eventService.getEventById(dto.startEventId())
+                    .orElseThrow(() -> new IllegalArgumentException("Start event not found"))
                 : null;
         Event destEvent = dto.destEventId() != null
-                ? eventService.getEventById(dto.destEventId()).orElse(null)
+                ? eventService.getEventById(dto.destEventId())
+                    .orElseThrow(() -> new IllegalArgumentException("Destination event not found"))
                 : null;
-
-        if (startEvent == null && destEvent == null) {
-            throw new IllegalArgumentException("At least one event must be provided");
-        }
 
         if (startEvent != null && destEvent != null
                 && travelGroupRepository.existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
@@ -93,17 +101,30 @@ public class TravelGroupService {
         group.setDestEvent(destEvent);
         group.setTransportType(dto.transport());
         group.setCo2Usage(getCo2UsageForTransport(dto.transport()));
-        group.setHost(creator);
-        group.setAvailableSeats(dto.availableSeats());
+        group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
         group.setDepartureTime(dto.departureTime());
         group.setNotes(dto.notes());
-        group.addMember(creator);
 
         TravelGroup savedGroup = travelGroupRepository.save(group);
 
+        Location hostLocation = startEvent == null
+                ? new Location(dto.startAddress(), dto.startLatitude(), dto.startLongitude())
+                : destEvent == null
+                    ? new Location(dto.destAddress(), dto.destLatitude(), dto.destLongitude())
+                    : null;
+
+        TravelGroupMember hostMember = hostLocation != null
+                ? new TravelGroupMember(creator, savedGroup, hostLocation)
+                : new TravelGroupMember(creator, savedGroup);
+        savedGroup.getMembers().add(hostMember);
+        savedGroup.setHost(hostMember);
+        savedGroup = travelGroupRepository.save(savedGroup);
+
         String chatTitle = dto.transport().name();
         if (startEvent != null) chatTitle += " from " + startEvent.getDescription();
+        else chatTitle += " from " + dto.startAddress();
         if (destEvent != null) chatTitle += " to " + destEvent.getDescription();
+        else chatTitle += " to " + dto.destAddress();
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(
                 savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())
@@ -111,6 +132,15 @@ public class TravelGroupService {
         chatService.addMember(groupChat.getGroupChatId(), userId);
 
         return savedGroup;
+    }
+
+    private static void requireResolvedAddress(String address, Double lat, Double lng, String label) {
+        if (address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Custom " + label + " address is required when no event is selected");
+        }
+        if (lat == null || lng == null) {
+            throw new IllegalArgumentException("Custom " + label + " address must be validated before submission");
+        }
     }
 
 
@@ -121,7 +151,7 @@ public class TravelGroupService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-        if (group.getHost().getUserId().equals(userId)) {
+        if (group.getHost().getUser().getUserId().equals(userId)) {
             group.addMember(user);
             travelGroupRepository.save(group);
             return;
@@ -229,7 +259,7 @@ public class TravelGroupService {
 
         TravelGroup group = request.getTravelGroup();
 
-        if (!group.getHost().getUserId().equals(hostUserId)) {
+        if (!group.getHost().getUser().getUserId().equals(hostUserId)) {
             throw new IllegalArgumentException("Only the group host can accept join requests");
         }
         group.addMember(request.getRequester());
@@ -252,7 +282,7 @@ public class TravelGroupService {
 
         TravelGroup group = request.getTravelGroup();
 
-        if (!group.getHost().getUserId().equals(hostUserId)) {
+        if (!group.getHost().getUser().getUserId().equals(hostUserId)) {
             throw new IllegalArgumentException("Only the group host can reject join requests");
         }
 

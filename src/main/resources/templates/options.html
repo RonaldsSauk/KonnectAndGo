@@ -21,12 +21,12 @@
     <h1 class="page-heading">How would you like to travel?</h1>
 
     <ul class="options-list">
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span>Bus</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span>Bike</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span>Walking</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span>Train</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span>Tram</span></a></li>
+        <li><a th:href="@{/groups(transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
+        <li><a th:href="@{/groups(transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span>Bus</span></a></li>
+        <li><a th:href="@{/groups(transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span>Bike</span></a></li>
+        <li><a th:href="@{/groups(transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span>Walking</span></a></li>
+        <li><a th:href="@{/groups(transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span>Train</span></a></li>
+        <li><a th:href="@{/groups(transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span>Tram</span></a></li>
     </ul>
 </main>
 

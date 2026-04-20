@@ -36,8 +36,9 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     List<TravelGroup> findAllWithDetails();
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
-           "LEFT JOIN FETCH g.host " +
-           "WHERE g.host.userId = :userId")
+           "LEFT JOIN FETCH g.host h " +
+           "LEFT JOIN FETCH h.user " +
+           "WHERE h.user.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);
 
     boolean existsByStartEventAndDestEventAndDepartureTimeAndTransportType(

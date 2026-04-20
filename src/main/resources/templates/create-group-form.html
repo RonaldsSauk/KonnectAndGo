@@ -10,119 +10,246 @@
 <body>
 
 <header class="top-bar">
-    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
-        ←
-    </a>
+    <a href="javascript:history.back()" class="back-btn" aria-label="Back">←</a>
 </header>
 
 <main class="page-content create-group-page">
     <h1 class="form-title">Host a Travel Group</h1>
 
-    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form">
-        <!-- Transport (hidden) -->
-        <input type="hidden" name="transport" th:value="${transport}">
+    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form" novalidate>
 
-        <!-- Starting Location (Editable) -->
-        <div class="form-group">
-            <label for="startingLocation">From:</label>
-            <input type="text" id="startingLocation" name="startingLocation"
-                   th:value="${startingLocation}" placeholder="Enter starting location"
-                   required class="form-input">
-            <span class="form-hint">Where you'll be departing from</span>
-        </div>
+        <fieldset class="endpoint" data-role="start">
+            <legend>Starting point</legend>
 
-        <!-- Destination Location (Editable) -->
-        <div class="form-group">
-            <label for="destination">To:</label>
-            <input type="text" id="destination" name="destination"
-                   th:value="${destination}" placeholder="Enter destination"
-                   required class="form-input">
-            <span class="form-hint">Where you're heading</span>
-        </div>
-
-        <!-- Journey Visual -->
-        <div class="journey-visual">
-            <div class="journey-from">From</div>
-            <div class="journey-value" th:text="${startingLocation} ?: 'Enter starting point'"></div>
-            <div class="journey-arrow">↓</div>
-            <div class="journey-to">To</div>
-            <div class="journey-value" th:text="${destination} ?: 'Enter destination'"></div>
-        </div>
-
-        <!-- Available Seats (only for cars) -->
-        <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="form-group">
-            <label for="availableSeats">Available Seats:</label>
-            <div class="seat-selector">
-                <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
-                <input type="number" id="availableSeats" name="availableSeats"
-                       min="1" max="7" value="3" readonly class="seat-input">
-                <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
+            <div class="mode-toggle">
+                <label><input type="radio" name="startMode" value="event" checked> Event</label>
+                <label><input type="radio" name="startMode" value="custom"> Custom address</label>
             </div>
+
+            <div class="mode-panel mode-event">
+                <select name="startEventId" class="form-input">
+                    <option value="">— select an event —</option>
+                    <option th:each="e : ${events}"
+                            th:value="${e.eventId}"
+                            th:text="${e.description}"
+                            th:selected="${startEventId != null and startEventId == e.eventId}"></option>
+                </select>
+            </div>
+
+            <div class="mode-panel mode-custom" hidden>
+                <div class="address-row">
+                    <input type="text" name="startAddress" class="form-input address-input"
+                           placeholder="Enter starting address" autocomplete="off">
+                    <button type="button" class="btn btn-secondary validate-btn">Validate</button>
+                </div>
+                <p class="address-feedback" aria-live="polite"></p>
+                <input type="hidden" name="startLatitude">
+                <input type="hidden" name="startLongitude">
+            </div>
+        </fieldset>
+
+        <fieldset class="endpoint" data-role="dest">
+            <legend>Destination</legend>
+
+            <div class="mode-toggle">
+                <label><input type="radio" name="destMode" value="event" checked> Event</label>
+                <label><input type="radio" name="destMode" value="custom"> Custom address</label>
+            </div>
+
+            <div class="mode-panel mode-event">
+                <select name="destEventId" class="form-input">
+                    <option value="">— select an event —</option>
+                    <option th:each="e : ${events}"
+                            th:value="${e.eventId}"
+                            th:text="${e.description}"
+                            th:selected="${destEventId != null and destEventId == e.eventId}"></option>
+                </select>
+            </div>
+
+            <div class="mode-panel mode-custom" hidden>
+                <div class="address-row">
+                    <input type="text" name="destAddress" class="form-input address-input"
+                           placeholder="Enter destination address" autocomplete="off">
+                    <button type="button" class="btn btn-secondary validate-btn">Validate</button>
+                </div>
+                <p class="address-feedback" aria-live="polite"></p>
+                <input type="hidden" name="destLatitude">
+                <input type="hidden" name="destLongitude">
+            </div>
+        </fieldset>
+
+        <div class="form-group">
+            <label for="transport-select">Transport:</label>
+            <select id="transport-select" name="transport" class="form-input" required>
+                <option th:each="t : ${transportTypes}"
+                        th:value="${t}"
+                        th:text="${t.emoji() + ' ' + t.name()}"
+                        th:selected="${transport != null and transport.toUpperCase() == t.name()}"></option>
+            </select>
+        </div>
+
+        <div id="seats-group" class="form-group" hidden>
+            <label for="availableSeats">Available Seats:</label>
+            <input type="number" id="availableSeats" name="availableSeats"
+                   min="1" max="7" value="3" class="form-input">
             <span class="form-hint">Total seats including driver</span>
         </div>
 
-        <!-- Departure Time -->
         <div class="form-group">
             <label for="departureTime">Estimated Departure Time:</label>
-            <input type="time" id="departureTime" name="departureTime" required class="form-input">
-            <span class="form-hint">When you plan to leave</span>
+            <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
         </div>
 
-        <!-- Additional Notes -->
         <div class="form-group">
             <label for="notes">Notes (Optional):</label>
-            <textarea id="notes" name="notes"
-                      placeholder="E.g., Need to stop for gas, prefer quiet ride, music recommendations..."
-                      class="form-input"></textarea>
-            <span class="form-hint">Share any important details with potential members</span>
+            <textarea id="notes" name="notes" class="form-input"
+                      placeholder="E.g., Need to stop for gas, prefer quiet ride…"></textarea>
         </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
     </form>
 </main>
 
-<!-- Action Buttons - OUTSIDE FORM, USING form ATTRIBUTE -->
 <div class="form-actions">
     <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
     <button type="submit" form="create-group-form" class="btn btn-success">Create Group</button>
 </div>
 
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
-<script>
-    function incrementSeats() {
-        const input = document.getElementById('availableSeats');
-        const current = parseInt(input.value);
-        if (current < 7) {
-            input.value = current + 1;
+<script th:inline="javascript">
+(function () {
+    const form = document.getElementById('create-group-form');
+    const formError = document.getElementById('form-error');
+    const transportSelect = document.getElementById('transport-select');
+    const seatsGroup = document.getElementById('seats-group');
+    const seatsInput = document.getElementById('availableSeats');
+
+    function syncSeatsVisibility() {
+        const isCar = transportSelect.value === 'CAR';
+        seatsGroup.hidden = !isCar;
+        seatsInput.required = isCar;
+        if (!isCar) seatsInput.value = '';
+        else if (!seatsInput.value) seatsInput.value = '3';
+    }
+    transportSelect.addEventListener('change', syncSeatsVisibility);
+    syncSeatsVisibility();
+
+    form.querySelectorAll('.endpoint').forEach(setupEndpoint);
+
+    function setupEndpoint(fieldset) {
+        const role = fieldset.dataset.role;
+        const radios = fieldset.querySelectorAll(`input[name="${role}Mode"]`);
+        const eventPanel = fieldset.querySelector('.mode-event');
+        const customPanel = fieldset.querySelector('.mode-custom');
+        const eventSelect = eventPanel.querySelector('select');
+        const addressInput = customPanel.querySelector('.address-input');
+        const latInput = customPanel.querySelector(`input[name="${role}Latitude"]`);
+        const lngInput = customPanel.querySelector(`input[name="${role}Longitude"]`);
+        const validateBtn = customPanel.querySelector('.validate-btn');
+        const feedback = customPanel.querySelector('.address-feedback');
+
+        function applyMode() {
+            const mode = fieldset.querySelector(`input[name="${role}Mode"]:checked`).value;
+            const isEvent = mode === 'event';
+            eventPanel.hidden = !isEvent;
+            customPanel.hidden = isEvent;
+
+            eventSelect.disabled = !isEvent;
+            addressInput.disabled = isEvent;
+            validateBtn.disabled = isEvent;
+
+            if (isEvent) {
+                addressInput.value = '';
+                latInput.value = '';
+                lngInput.value = '';
+                clearFeedback();
+            } else {
+                eventSelect.value = '';
+            }
         }
+
+        function clearFeedback() {
+            feedback.textContent = '';
+            feedback.className = 'address-feedback';
+        }
+
+        function setFeedback(ok, text) {
+            feedback.textContent = text;
+            feedback.className = 'address-feedback ' + (ok ? 'ok' : 'err');
+        }
+
+        radios.forEach(r => r.addEventListener('change', applyMode));
+        applyMode();
+
+        addressInput.addEventListener('input', () => {
+            latInput.value = '';
+            lngInput.value = '';
+            clearFeedback();
+        });
+
+        validateBtn.addEventListener('click', async () => {
+            const addr = addressInput.value.trim();
+            if (!addr) {
+                setFeedback(false, 'Enter an address first');
+                return;
+            }
+            validateBtn.disabled = true;
+            setFeedback(true, 'Validating…');
+            try {
+                const res = await fetch(`/api/geocode?address=${encodeURIComponent(addr)}`);
+                const data = await res.json();
+                if (data.valid) {
+                    addressInput.value = data.address;
+                    latInput.value = data.latitude;
+                    lngInput.value = data.longitude;
+                    setFeedback(true, `✓ ${data.address} (${data.latitude.toFixed(5)}, ${data.longitude.toFixed(5)})`);
+                } else {
+                    latInput.value = '';
+                    lngInput.value = '';
+                    setFeedback(false, `✗ ${data.message}`);
+                }
+            } catch (e) {
+                setFeedback(false, '✗ Could not reach geocoding service');
+            } finally {
+                validateBtn.disabled = false;
+            }
+        });
     }
 
-    function decrementSeats() {
-        const input = document.getElementById('availableSeats');
-        const current = parseInt(input.value);
-        if (current > 1) {
-            input.value = current - 1;
+    form.addEventListener('submit', (e) => {
+        formError.hidden = true;
+        formError.textContent = '';
+
+        const startMode = form.querySelector('input[name="startMode"]:checked').value;
+        const destMode = form.querySelector('input[name="destMode"]:checked').value;
+
+        if (startMode === 'custom' && destMode === 'custom') {
+            return reject(e, 'At least one endpoint must be an event.');
         }
+
+        for (const role of ['start', 'dest']) {
+            const mode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
+            if (mode === 'event') {
+                const sel = form.querySelector(`select[name="${role}EventId"]`);
+                if (!sel.value) return reject(e, `Please select a ${role === 'start' ? 'starting' : 'destination'} event.`);
+            } else {
+                const addr = form.querySelector(`input[name="${role}Address"]`).value.trim();
+                const lat = form.querySelector(`input[name="${role}Latitude"]`).value;
+                if (!addr) return reject(e, `Please enter a ${role === 'start' ? 'starting' : 'destination'} address.`);
+                if (!lat) return reject(e, `Please validate the ${role === 'start' ? 'starting' : 'destination'} address before submitting.`);
+            }
+        }
+    });
+
+    function reject(e, msg) {
+        e.preventDefault();
+        formError.textContent = msg;
+        formError.hidden = false;
+        formError.scrollIntoView({behavior: 'smooth', block: 'center'});
     }
-
-    // Update journey visual when inputs change
-    document.getElementById('startingLocation')?.addEventListener('input', function() {
-        document.querySelector('.journey-value')?.replaceWith(
-            Object.assign(document.createElement('div'), {
-                className: 'journey-value',
-                textContent: this.value || 'Enter starting point'
-            })
-        );
-    });
-
-    document.getElementById('destination')?.addEventListener('input', function() {
-        const values = document.querySelectorAll('.journey-value');
-        if (values[1]) {
-            values[1].textContent = this.value || 'Enter destination';
-        }
-    });
+})();
 </script>
 
 </body>
 </html>
-

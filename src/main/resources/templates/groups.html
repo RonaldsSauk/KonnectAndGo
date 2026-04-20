@@ -40,15 +40,12 @@
                 </div>
 
                 <!-- Group location details -->
-                <div class="location-info">
-                    <p th:if="${group.startEvent != null}" class="location">
-                        <span class="location-icon">📍</span>
-                        <span th:text="${'From: ' + group.startEvent.location.address}"></span>
-                    </p>
-                    <p th:if="${group.destEvent != null}" class="location">
-                        <span class="location-icon">🎯</span>
-                        <span th:text="${'To: ' + group.destEvent.location.address}"></span>
-                    </p>
+                <div class="location-info waypoints">
+                    <span class="waypoint-from">From:</span>
+                    <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'start')}"></span>
+                    <span class="waypoint-arrow">→</span>
+                    <span class="waypoint-to">To:</span>
+                    <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'dest')}"></span>
                 </div>
 
                 <!-- Departure Time -->
@@ -68,9 +65,10 @@
                 </div>
 
                 <!-- HOST SECTION - Display the host name -->
-                <div th:if="${group.host != null}" class="host-section">
+                <div th:if="${group.host != null and group.host.user != null}" class="host-section">
                     <p class="host-label">HOST:</p>
-                    <p class="host-username" th:text="${group.host.firstName} + ' ' + ${group.host.lastName}"></p>
+                    <p class="host-username"
+                       th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></p>
                 </div>
 
                 <!-- MEMBERS SECTION - Display all members in the group -->
@@ -86,27 +84,20 @@
 
                 <!-- Action Buttons -->
                 <div class="group-actions"
-                     th:with="userMemberIds=${group.members.![user.userId]},userInGroup=${#lists.contains(userMemberIds, currentUserId)}">
+                     th:with="userMemberIds=${group.members.![user.userId]},
+                              userInGroup=${#lists.contains(userMemberIds, currentUserId)},
+                              isHost=${group.host != null and group.host.user.userId == currentUserId}">
 
-                    <!-- Join button (if user is not in group) -->
-                    <form th:if="${!userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">
-                        <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
-                        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
-                        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
-                        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
+                    <form th:if="${!userInGroup and !isHost}" method="post"
+                          th:action="@{/groups/{id}/join(id=${group.travelGroupId})}" class="join-form">
                         <button type="submit" class="btn btn-primary">Join Group</button>
                     </form>
 
-                    <!-- Leave button (if user is in group) -->
-                    <form th:if="${userInGroup}" method="post" th:action="@{/groups/leave}" class="leave-form">
-                        <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
-                        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
-                        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
-                        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
+                    <form th:if="${userInGroup and !isHost}" method="post"
+                          th:action="@{/groups/{id}/leave(id=${group.travelGroupId})}" class="leave-form">
                         <button type="submit" class="btn btn-secondary">Leave Group</button>
                     </form>
 
-                    <!-- Chat button (if user is in group and chat exists) -->
                     <a th:if="${userInGroup and group.groupChat != null}"
                        th:href="@{/chat/{id}(id=${group.groupChat.groupChatId})}"
                        class="btn btn-info">Chat</a>
@@ -133,11 +124,8 @@
     </a>
 
     <!-- Cancel Ride button (if user is hosting) -->
-    <form th:if="${userIsHosting}" method="post" th:action="@{/groups/cancel}" class="btn-full">
-        <input type="hidden" name="groupId" th:value="${hostingGroupId}">
-        <input type="hidden" name="startEventId" th:value="${startEventId}" th:if="${startEventId}">
-        <input type="hidden" name="destEventId" th:value="${destEventId}" th:if="${destEventId}">
-        <input type="hidden" name="transport" th:value="${transportType}" th:if="${transportType}">
+    <form th:if="${userIsHosting}" method="post"
+          th:action="@{/groups/{id}/cancel(id=${hostingGroupId})}" class="btn-full">
         <button type="submit" class="btn btn-danger btn-large btn-full">
             Cancel Ride
         </button>
