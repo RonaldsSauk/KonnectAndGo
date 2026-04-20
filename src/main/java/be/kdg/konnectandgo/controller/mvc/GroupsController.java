@@ -154,7 +154,7 @@ public class GroupsController {
         TravelGroup group = travelGroupService.getTravelGroupById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
-        if (group.getHost() == null || !group.getHost().getUserId().equals(currentUser.getUserId())) {
+        if (group.getHost() == null || !group.getHost().getUser().getUserId().equals(currentUser.getUserId())) {
             throw new IllegalArgumentException("You are not the host of this group");
         }
 
