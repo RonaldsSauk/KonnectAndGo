@@ -196,6 +196,98 @@ textarea.form-input {
     color: var(--color-accent);
 }
 
+/* De Lijn Route Suggestions */
+.delijn-stop-header {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    margin-bottom: 10px;
+}
+
+.delijn-departure-card {
+    background: var(--color-surface);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.delijn-departure-left {
+    flex-shrink: 0;
+}
+
+.delijn-line-badge {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    min-width: 64px;
+    white-space: nowrap;
+}
+
+.delijn-departure-right {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.delijn-departure-time {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1;
+}
+
+.delijn-departure-dest {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.delijn-departure-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+.delijn-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.delijn-badge--direct {
+    background: rgba(72, 199, 116, 0.15);
+    color: #48c774;
+}
+
+.delijn-badge--transfer {
+    background: rgba(255, 211, 105, 0.15);
+    color: var(--color-accent);
+}
+
+.delijn-badge--delayed {
+    background: rgba(232, 168, 56, 0.15);
+    color: #e8a838;
+}
+
+.delijn-interruptions {
+    font-size: 0.8rem;
+    color: #e8a838;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
 /* Responsive Design */
 @media (max-width: 480px) {
     .page-content {

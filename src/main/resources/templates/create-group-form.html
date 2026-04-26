@@ -49,6 +49,12 @@
             <div class="journey-value" th:text="${destination} ?: 'Enter destination'"></div>
         </div>
 
+        <!-- De Lijn Stop Info -->
+        <div id="delijn-suggestions" class="form-group" style="display:none;">
+            <label>De Lijn Info near Destination:</label>
+            <div id="delijn-suggestions-list"></div>
+        </div>
+
         <!-- Available Seats (only for cars) -->
         <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="form-group">
             <label for="availableSeats">Available Seats:</label>
@@ -121,6 +127,92 @@
             values[1].textContent = this.value || 'Enter destination';
         }
     });
+
+    (function initDeLijn() {
+        const transport = document.querySelector('input[name="transport"]')?.value;
+        if (!['BUS', 'TRAM'].includes((transport || '').toUpperCase())) return;
+
+        const section = document.getElementById('delijn-suggestions');
+        const list = document.getElementById('delijn-suggestions-list');
+        let debounceTimer = null;
+
+        async function fetchDeLijnSummary(destination) {
+            if (!destination || !destination.trim()) { section.style.display = 'none'; return; }
+
+            const departureTime = document.getElementById('departureTime')?.value || '';
+
+            section.style.display = 'block';
+            list.innerHTML = '<span class="form-hint">Loading De Lijn info…</span>';
+
+            try {
+                const startingLocation = document.getElementById('startingLocation')?.value || '';
+                const url = `/api/delijn/summary?destination=${encodeURIComponent(destination)}&transport=${encodeURIComponent(transport)}`
+                    + (departureTime ? `&departureTime=${encodeURIComponent(departureTime)}` : '')
+                    + (startingLocation ? `&startingLocation=${encodeURIComponent(startingLocation)}` : '');
+                const res = await fetch(url);
+                if (res.status === 204 || !res.ok) { section.style.display = 'none'; return; }
+
+                const data = await res.json();
+                list.innerHTML = '';
+
+                const stopHeader = document.createElement('div');
+                stopHeader.className = 'delijn-stop-header';
+                stopHeader.innerHTML = `📍 <strong>${data.stopName ?? 'Nearest stop'}</strong> <span class="form-hint">${data.distanceMeters ?? '?'}m away</span>`;
+                list.appendChild(stopHeader);
+
+                const departures = data.nextDepartures ?? [];
+                if (departures.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'form-hint';
+                    empty.textContent = 'No upcoming departures found.';
+                    list.appendChild(empty);
+                } else {
+                    departures.forEach(d => {
+                        const time = (d.realTime ?? d.scheduledTime ?? '').substring(11, 16) || '--:--';
+                        const scheduledTime = (d.scheduledTime ?? '').substring(11, 16) || '--:--';
+                        const delayBadge = d.delayed ? `<span class="delijn-badge delijn-badge--delayed">⚠ Delayed (sched. ${scheduledTime})</span>` : '';
+                        const routeBadge = d.direct
+                            ? `<span class="delijn-badge delijn-badge--direct">🟢 Direct</span>`
+                            : `<span class="delijn-badge delijn-badge--transfer">🔄 Transfer</span>`;
+
+                        const card = document.createElement('div');
+                        card.className = 'delijn-departure-card';
+                        card.innerHTML = `
+                            <div class="delijn-departure-left">
+                                <div class="delijn-line-badge">Line ${d.lineNumber ?? '?'}</div>
+                            </div>
+                            <div class="delijn-departure-right">
+                                <div class="delijn-departure-time">${time}</div>
+                                <div class="delijn-departure-dest">${d.destination ?? ''}</div>
+                                <div class="delijn-departure-badges">${routeBadge}${delayBadge}</div>
+                            </div>`;
+                        list.appendChild(card);
+                    });
+                }
+
+                const interruptionsHtml = (data.interruptions ?? []).length > 0
+                    ? '<div class="delijn-interruptions">' +
+                      (data.interruptions ?? []).map(i => `⚠️ ${i}`).join('<br>') +
+                      '</div>'
+                    : '';
+                if (interruptionsHtml) list.insertAdjacentHTML('beforeend', interruptionsHtml);
+            } catch (_) {
+                section.style.display = 'none';
+            }
+        }
+
+        // Fetch when user types in destination field (debounced)
+        document.getElementById('destination')?.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchDeLijnSummary(this.value), 800);
+        });
+
+        // Re-fetch when departure time changes
+        document.getElementById('departureTime')?.addEventListener('change', function () {
+            const destination = document.getElementById('destination')?.value;
+            if (destination && destination.trim()) fetchDeLijnSummary(destination);
+        });
+    })();
 </script>
 
 </body>
