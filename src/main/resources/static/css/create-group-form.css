@@ -18,102 +18,175 @@ body {
     overflow-y: auto;
 }
 
-.form-title {
-    font-size: 1.75rem;
-    font-weight: 500;
-    margin-bottom: 24px;
-    color: var(--color-text);
-}
-
 .create-group-form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+/* ── Route Input Card ───────────────────────────────── */
 
-.form-group label {
-    font-weight: 500;
-    color: var(--color-text);
-    font-size: 0.9rem;
-}
-
-.form-input {
-    padding: 12px 16px;
-    border: none;
+.route-input-card {
     background: var(--color-surface);
-    border-radius: 12px;
-    font-size: 1rem;
-    font-family: 'Inter', sans-serif;
+    border-radius: 16px;
+    padding: 6px 16px;
+}
+
+.route-input-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+}
+
+.route-separator {
+    padding-left: 4px;
+}
+
+.route-connector-line {
+    width: 2px;
+    height: 18px;
+    background: var(--color-muted);
+    opacity: 0.25;
+    border-radius: 1px;
+}
+
+.route-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.route-dot--origin {
+    background: var(--color-accent);
+}
+
+.route-dot--dest {
+    background: var(--color-muted);
+}
+
+.route-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-size: 0.97rem;
     color: var(--color-text);
-    transition: background 0.15s ease;
+    font-family: 'Inter', sans-serif;
+    padding: 0;
 }
 
-.form-input:focus {
+.route-input:focus {
     outline: none;
-    background: #454b54;
 }
 
-.form-input::placeholder {
+.route-input::placeholder {
     color: var(--color-muted);
 }
 
-textarea.form-input {
-    resize: vertical;
-    min-height: 80px;
+/* ── Trip Details Card ──────────────────────────────── */
+
+.trip-details-card {
+    background: var(--color-surface);
+    border-radius: 16px;
+    overflow: hidden;
 }
 
-.form-hint {
-    font-size: 0.8rem;
-    color: var(--color-muted);
-    margin-top: 4px;
+.trip-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
 }
+
+.trip-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+.trip-detail-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 0 16px;
+}
+
+.time-input {
+    background: transparent;
+    border: none;
+    color: var(--color-text);
+    font-size: 0.97rem;
+    font-family: 'Inter', sans-serif;
+    text-align: right;
+    -webkit-appearance: none;
+}
+
+.time-input:focus {
+    outline: none;
+}
+
+/* ── Seats Selector ─────────────────────────────────── */
 
 .seat-selector {
     display: flex;
     align-items: center;
-    gap: 12px;
-    justify-content: center;
-    padding: 12px;
-    background: var(--color-surface);
-    border-radius: 12px;
+    gap: 10px;
 }
 
 .seat-btn {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
     border: none;
-    background: rgba(255, 211, 105, 0.2);
+    background: rgba(255, 211, 105, 0.15);
     color: var(--color-accent);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: bold;
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background 0.15s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
 .seat-btn:active {
-    transform: scale(0.95);
-    background: rgba(255, 211, 105, 0.3);
+    background: rgba(255, 211, 105, 0.28);
 }
 
 .seat-input {
-    width: 70px;
+    width: 32px;
     text-align: center;
-    font-size: 1.1rem;
-    font-weight: bold;
+    font-size: 1rem;
+    font-weight: 700;
     border: none;
-    background: rgba(255, 211, 105, 0.15);
-    padding: 8px 12px;
-    border-radius: 8px;
+    background: transparent;
     color: var(--color-accent);
     font-family: 'Inter', sans-serif;
+}
+
+/* ── Notes ──────────────────────────────────────────── */
+
+.notes-input {
+    padding: 14px 16px;
+    border: none;
+    background: var(--color-surface);
+    border-radius: 16px;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--color-text);
+    resize: none;
+    min-height: 72px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.notes-input:focus {
+    outline: none;
+    background: #454b54;
+}
+
+.notes-input::placeholder {
+    color: var(--color-muted);
 }
 
 .form-actions {
@@ -168,32 +241,27 @@ textarea.form-input {
     transform: scale(0.95);
 }
 
-.journey-visual {
+/* ── Car Route Map (edge-to-edge hero) ──────────────── */
+
+.car-map {
+    width: calc(100% + 40px);
+    height: 300px;
+    margin: -20px -20px 0 -20px;
+    display: none;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.car-map .leaflet-container {
+    background: var(--color-bg);
+}
+
+.car-stats {
+    display: none;
+    width: calc(100% + 40px);
+    margin: 0 -20px 6px -20px;
     background: var(--color-surface);
-    padding: 16px;
-    border-radius: 12px;
-    margin-bottom: 4px;
-    text-align: center;
-}
-
-.journey-from,
-.journey-to {
-    font-size: 0.85rem;
-    color: var(--color-muted);
-    margin-bottom: 8px;
-}
-
-.journey-value {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--color-accent);
-    word-break: break-word;
-}
-
-.journey-arrow {
-    margin: 8px 0;
-    font-size: 1.2rem;
-    color: var(--color-accent);
+    border-radius: 0;
 }
 
 /* De Lijn Route Suggestions */
@@ -286,6 +354,115 @@ textarea.form-input {
     color: #e8a838;
     margin-top: 6px;
     line-height: 1.5;
+}
+
+.delijn-map {
+    width: 100%;
+    height: 260px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 10px 0 0;
+    display: none;
+}
+
+.delijn-map .leaflet-container {
+    background: var(--color-bg);
+    border-radius: 14px;
+}
+
+.delijn-map-marker {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--color-bg);
+}
+
+.delijn-map-marker--origin {
+    background: var(--color-accent);
+}
+
+.delijn-map-marker--board {
+    background: #48c774;
+}
+
+.delijn-map-marker--exit {
+    background: #e05252;
+}
+
+.delijn-map-marker--dest {
+    background: var(--color-muted);
+}
+
+/* tone down default Leaflet popup to match dark theme */
+.leaflet-popup-content-wrapper {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    font-size: 0.8rem;
+}
+
+.leaflet-popup-tip {
+    background: var(--color-surface);
+}
+
+.leaflet-popup-close-button {
+    color: var(--color-muted) !important;
+}
+
+.delijn-map-stats {
+    display: none;
+    gap: 0;
+    background: var(--color-surface);
+    border-radius: 0 0 14px 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.delijn-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 6px;
+    gap: 2px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.delijn-stat:last-child {
+    border-right: none;
+}
+
+.delijn-stat-icon {
+    font-size: 1rem;
+}
+
+.delijn-stat-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-accent);
+}
+
+.delijn-stat-label {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+}
+
+.car-route-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.car-route-badge--primary {
+    background: rgba(255, 211, 105, 0.15);
+    color: var(--color-accent);
+}
+
+.car-route-badge--alt {
+    background: rgba(150, 150, 150, 0.15);
+    color: var(--color-muted);
 }
 
 /* Responsive Design */

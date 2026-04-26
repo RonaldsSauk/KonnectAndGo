@@ -53,22 +53,45 @@ public class DeLijnService {
         int distance = nearestStop.path("afstand").asInt(0);
         String realTimeUrl = extractLinkUrl(nearestStop, "real-time");
 
-        Set<Integer> directLines = resolveDirectLines(startingLocation, stopId);
+        double stopLat = nearestStop.path("geoCoordinaat").path("latitude").asDouble(0);
+        double stopLon = nearestStop.path("geoCoordinaat").path("longitude").asDouble(0);
+        if (stopLat == 0 || stopLon == 0) {
+            stopLat = destCoords[0];
+            stopLon = destCoords[1];
+        }
+
+        double[] originCoords = (startingLocation != null && !startingLocation.isBlank())
+                ? geocodeAddress(startingLocation) : null;
+
+        JsonNode originStop = originCoords != null ? getNearestStop(originCoords[0], originCoords[1]) : null;
+
+        Double originStopLat = null, originStopLon = null;
+        String originStopName = null;
+        if (originStop != null) {
+            originStopLat = originStop.path("geoCoordinaat").path("latitude").asDouble(0);
+            originStopLon = originStop.path("geoCoordinaat").path("longitude").asDouble(0);
+            if (originStopLat == 0 || originStopLon == 0) {
+                originStopLat = originCoords[0];
+                originStopLon = originCoords[1];
+            }
+            originStopName = originStop.path("naam").asText("Origin stop");
+        }
+
+        Set<Integer> directLines = resolveDirectLines(originStop, stopId);
         List<DeLijnDepartureDto> departures = getRealTimeDepartures(realTimeUrl, departureTime, directLines);
         List<String> interruptions = getInterruptions(stopId);
 
-        return new DeLijnStopSummaryDto(stopName, distance, departures, interruptions);
+        Double originLat = originCoords != null ? originCoords[0] : null;
+        Double originLon = originCoords != null ? originCoords[1] : null;
+
+        return new DeLijnStopSummaryDto(stopName, distance, departures, interruptions,
+                stopLat, stopLon, destCoords[0], destCoords[1],
+                originLat, originLon, originStopLat, originStopLon, originStopName);
     }
 
-    private Set<Integer> resolveDirectLines(String startingLocation, String destinationStopId) {
-        if (startingLocation == null || startingLocation.isBlank()) return Collections.emptySet();
+    private Set<Integer> resolveDirectLines(JsonNode originStop, String destinationStopId) {
+        if (originStop == null) return Collections.emptySet();
         try {
-            double[] originCoords = geocodeAddress(startingLocation);
-            if (originCoords == null) return Collections.emptySet();
-
-            JsonNode originStop = getNearestStop(originCoords[0], originCoords[1]);
-            if (originStop == null) return Collections.emptySet();
-
             String originStopId = originStop.path("id").asText();
             Set<Integer> common = new java.util.HashSet<>(getLinesForStop(originStopId));
             common.retainAll(getLinesForStop(destinationStopId));

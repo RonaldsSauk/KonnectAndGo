@@ -6,6 +6,15 @@ public record DeLijnStopSummaryDto(
         String stopName,
         int distanceMeters,
         List<DeLijnDepartureDto> nextDepartures,
-        List<String> interruptions
+        List<String> interruptions,
+        double stopLat,
+        double stopLon,
+        double destLat,
+        double destLon,
+        Double originLat,
+        Double originLon,
+        Double originStopLat,
+        Double originStopLon,
+        String originStopName
 ) {
 }
