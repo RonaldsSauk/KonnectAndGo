@@ -5,6 +5,7 @@ import be.kdg.konnectandgo.domain.JoinRequestStatus;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -38,5 +39,9 @@ public interface JoinRequestRepository extends JpaRepository<JoinRequest, Long> 
            "LEFT JOIN FETCH jr.requester " +
            "WHERE jr.joinRequestId = :id")
     Optional<JoinRequest> findById(@Param("id") Long id);
+
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM JoinRequest jr WHERE jr.requester.userId = :userId")
+    void deleteByRequesterUserId(@Param("userId") Long userId);
 }
 
