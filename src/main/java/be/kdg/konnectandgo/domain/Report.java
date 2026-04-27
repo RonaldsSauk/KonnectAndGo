@@ -1,7 +1,9 @@
 package be.kdg.konnectandgo.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
+@Getter
 @Entity
 @Table(name = "reports")
 public class Report {
@@ -44,4 +46,5 @@ public class Report {
     public void reject() {
         this.status = ReportStatus.REJECTED;
     }
+
 }

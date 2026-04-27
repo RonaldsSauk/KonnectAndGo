@@ -84,6 +84,10 @@ public class ChatService {
         return messageRepository.findByGroupChatId(groupChatId);
     }
 
+    public Optional<Message> getMessageById(Long messageId) {
+        return messageRepository.findById(messageId);
+    }
+
     public List<GroupChat> getAllGroupChats() {
         return groupChatRepository.findAll();
     }
