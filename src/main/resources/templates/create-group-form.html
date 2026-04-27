@@ -6,6 +6,8 @@
     <title>Host a Travel Group – KonnectAndGo</title>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/create-group-form.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 
@@ -16,66 +18,70 @@
 </header>
 
 <main class="page-content create-group-page">
-    <h1 class="form-title">Host a Travel Group</h1>
-
     <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form">
-        <!-- Transport (hidden) -->
         <input type="hidden" name="transport" th:value="${transport}">
 
-        <!-- Starting Location (Editable) -->
-        <div class="form-group">
-            <label for="startingLocation">From:</label>
-            <input type="text" id="startingLocation" name="startingLocation"
-                   th:value="${startingLocation}" placeholder="Enter starting location"
-                   required class="form-input">
-            <span class="form-hint">Where you'll be departing from</span>
+        <!-- Car Route Map — edge-to-edge hero, first in flow for CAR -->
+        <div id="car-route-section" style="display:none;">
+            <div id="car-map" class="car-map"></div>
+            <div id="car-stats" class="car-stats" style="display:none;"></div>
         </div>
 
-        <!-- Destination Location (Editable) -->
-        <div class="form-group">
-            <label for="destination">To:</label>
-            <input type="text" id="destination" name="destination"
-                   th:value="${destination}" placeholder="Enter destination"
-                   required class="form-input">
-            <span class="form-hint">Where you're heading</span>
-        </div>
-
-        <!-- Journey Visual -->
-        <div class="journey-visual">
-            <div class="journey-from">From</div>
-            <div class="journey-value" th:text="${startingLocation} ?: 'Enter starting point'"></div>
-            <div class="journey-arrow">↓</div>
-            <div class="journey-to">To</div>
-            <div class="journey-value" th:text="${destination} ?: 'Enter destination'"></div>
-        </div>
-
-        <!-- Available Seats (only for cars) -->
-        <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="form-group">
-            <label for="availableSeats">Available Seats:</label>
-            <div class="seat-selector">
-                <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
-                <input type="number" id="availableSeats" name="availableSeats"
-                       min="1" max="7" value="3" readonly class="seat-input">
-                <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
+        <!-- Route Input Card -->
+        <div class="route-input-card">
+            <div class="route-input-row">
+                <span class="route-dot route-dot--origin"></span>
+                <input type="text" id="startingLocation" name="startingLocation"
+                       th:value="${startingLocation}" placeholder="Starting location"
+                       required class="route-input">
             </div>
-            <span class="form-hint">Total seats including driver</span>
+            <div class="route-separator">
+                <div class="route-connector-line"></div>
+            </div>
+            <div class="route-input-row">
+                <span class="route-dot route-dot--dest"></span>
+                <input type="text" id="destination" name="destination"
+                       th:value="${destination}" placeholder="Destination"
+                       required class="route-input">
+            </div>
         </div>
 
-        <!-- Departure Time -->
-        <div class="form-group">
-            <label for="departureTime">Estimated Departure Time:</label>
-            <input type="time" id="departureTime" name="departureTime" required class="form-input">
-            <span class="form-hint">When you plan to leave</span>
+        <!-- De Lijn Stop Info (BUS / TRAM) -->
+        <div id="delijn-suggestions" style="display:none;">
+            <div id="delijn-map" class="delijn-map"></div>
+            <div id="delijn-map-stats" class="delijn-map-stats" style="display:none;"></div>
+            <div id="delijn-suggestions-list"></div>
         </div>
 
-        <!-- Additional Notes -->
-        <div class="form-group">
-            <label for="notes">Notes (Optional):</label>
-            <textarea id="notes" name="notes"
-                      placeholder="E.g., Need to stop for gas, prefer quiet ride, music recommendations..."
-                      class="form-input"></textarea>
-            <span class="form-hint">Share any important details with potential members</span>
+        <!-- Trip Details Card -->
+        <div class="trip-details-card">
+            <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="trip-detail-row">
+                <div class="trip-detail-label">
+                    <span>💺</span>
+                    <span>Seats</span>
+                </div>
+                <div class="seat-selector">
+                    <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
+                    <input type="number" id="availableSeats" name="availableSeats"
+                           min="1" max="7" value="3" readonly class="seat-input">
+                    <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
+                </div>
+            </div>
+            <div class="trip-detail-divider" th:if="${transport != null && transport.toUpperCase() == 'CAR'}"></div>
+            <div class="trip-detail-row">
+                <div class="trip-detail-label">
+                    <span>⏰</span>
+                    <span>Departure</span>
+                </div>
+                <input type="time" id="departureTime" name="departureTime" required class="time-input">
+            </div>
         </div>
+
+        <!-- Notes -->
+        <textarea id="notes" name="notes"
+                  placeholder="Notes (optional) — e.g. need to stop for gas, prefer a quiet ride…"
+                  class="form-input notes-input"></textarea>
+
     </form>
 </main>
 
@@ -105,22 +111,426 @@
         }
     }
 
-    // Update journey visual when inputs change
-    document.getElementById('startingLocation')?.addEventListener('input', function() {
-        document.querySelector('.journey-value')?.replaceWith(
-            Object.assign(document.createElement('div'), {
-                className: 'journey-value',
-                textContent: this.value || 'Enter starting point'
-            })
-        );
-    });
 
-    document.getElementById('destination')?.addEventListener('input', function() {
-        const values = document.querySelectorAll('.journey-value');
-        if (values[1]) {
-            values[1].textContent = this.value || 'Enter destination';
+    (function initDeLijn() {
+        const transport = document.querySelector('input[name="transport"]')?.value;
+        if (!['BUS', 'TRAM'].includes((transport || '').toUpperCase())) return;
+
+        const section = document.getElementById('delijn-suggestions');
+        const list    = document.getElementById('delijn-suggestions-list');
+        const mapEl   = document.getElementById('delijn-map');
+        const statsEl = document.getElementById('delijn-map-stats');
+        let debounceTimer = null;
+        let leafletMap = null;
+
+        // Antwerp-area fallback coordinates for known neighbourhoods
+        const ANTWERP_FALLBACKS = {
+            'zuid':             [51.1975, 4.3978],
+            'hoboken':          [51.1769, 4.3457],
+            'centraal station': [51.2172, 4.4210],
+            'central station':  [51.2172, 4.4210],
+            'berchem':          [51.1989, 4.4307],
+            'merksem':          [51.2490, 4.4227],
+            'deurne':           [51.2197, 4.4621],
+            'mortsel':          [51.1667, 4.4500],
+        };
+
+        function fallbackCoords(text) {
+            const key = (text || '').toLowerCase().trim();
+            for (const [place, coords] of Object.entries(ANTWERP_FALLBACKS)) {
+                if (key.includes(place)) return coords;
+            }
+            return null;
         }
-    });
+
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function renderStats(originStopLat, originStopLon, destStopLat, destStopLon, distanceMeters) {
+            const km = haversineKm(originStopLat, originStopLon, destStopLat, destStopLon);
+            const avgSpeedKmh = transport.toUpperCase() === 'TRAM' ? 18 : 25;
+            const minutes = Math.round((km / avgSpeedKmh) * 60);
+            const distDisplay = km >= 1 ? km.toFixed(1) + ' km' : Math.round(km * 1000) + ' m';
+
+            statsEl.innerHTML = `
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">📏</span>
+                    <span class="delijn-stat-value">${distDisplay}</span>
+                    <span class="delijn-stat-label">route distance</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">⏱</span>
+                    <span class="delijn-stat-value">~${minutes} min</span>
+                    <span class="delijn-stat-label">travel time</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">🚶</span>
+                    <span class="delijn-stat-value">${distanceMeters} m</span>
+                    <span class="delijn-stat-label">walk to stop</span>
+                </div>`;
+            statsEl.style.display = 'flex';
+        }
+
+        function renderMap(originLat, originLon, destLat, destLon,
+                           boardLat, boardLon, boardName,
+                           exitLat, exitLon, exitName) {
+            if (leafletMap) {
+                leafletMap.remove();
+                leafletMap = null;
+            }
+
+            mapEl.style.display = 'block';
+            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(leafletMap);
+
+            function makeIcon(cls) {
+                return L.divIcon({
+                    className: '',
+                    html: `<div class="delijn-map-marker ${cls}"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+            }
+
+            const originPoint = [originLat, originLon];
+            const destPoint   = [destLat,   destLon];
+            const boardPoint  = [boardLat,  boardLon];
+            const exitPoint   = [exitLat,   exitLon];
+
+            // Faint journey context line
+            L.polyline([originPoint, destPoint], {
+                color: '#aaaaaa',
+                weight: 1.5,
+                opacity: 0.35,
+                dashArray: '4 6'
+            }).addTo(leafletMap);
+
+            // Main transit segment line
+            L.polyline([boardPoint, exitPoint], {
+                color: '#FFD369',
+                weight: 4,
+                opacity: 0.9
+            }).addTo(leafletMap);
+
+            // Origin address dot
+            L.marker(originPoint, { icon: makeIcon('delijn-map-marker--origin') })
+                .bindPopup('Your starting point')
+                .addTo(leafletMap);
+
+            // Board-here stop
+            L.marker(boardPoint, { icon: makeIcon('delijn-map-marker--board') })
+                .bindPopup(`<strong>${boardName}</strong><br>🟢 Board here`)
+                .addTo(leafletMap);
+
+            // Exit-here stop
+            L.marker(exitPoint, { icon: makeIcon('delijn-map-marker--exit') })
+                .bindPopup(`<strong>${exitName}</strong><br>🔴 Exit here`)
+                .addTo(leafletMap);
+
+            // Destination address dot
+            L.marker(destPoint, { icon: makeIcon('delijn-map-marker--dest') })
+                .bindPopup('Your destination')
+                .addTo(leafletMap);
+
+            leafletMap.fitBounds(L.latLngBounds(originPoint, destPoint), { padding: [36, 36] });
+        }
+
+        async function fetchDeLijnSummary(destination) {
+            if (!destination || !destination.trim()) {
+                section.style.display = 'none';
+                return;
+            }
+
+            const departureTime = document.getElementById('departureTime')?.value || '';
+
+            section.style.display = 'block';
+            list.innerHTML = '<span class="form-hint">Loading De Lijn info…</span>';
+            mapEl.style.display = 'none';
+            statsEl.style.display = 'none';
+
+            try {
+                const startingLocation = document.getElementById('startingLocation')?.value || '';
+                const url = `/api/delijn/summary?destination=${encodeURIComponent(destination)}&transport=${encodeURIComponent(transport)}`
+                    + (departureTime ? `&departureTime=${encodeURIComponent(departureTime)}` : '')
+                    + (startingLocation ? `&startingLocation=${encodeURIComponent(startingLocation)}` : '');
+                const res = await fetch(url);
+                if (res.status === 204 || !res.ok) { section.style.display = 'none'; return; }
+
+                const data = await res.json();
+                list.innerHTML = '';
+
+                const stopHeader = document.createElement('div');
+                stopHeader.className = 'delijn-stop-header';
+                stopHeader.innerHTML = `📍 <strong>${data.stopName ?? 'Nearest stop'}</strong> <span class="form-hint">${data.distanceMeters ?? '?'}m away</span>`;
+                list.appendChild(stopHeader);
+
+                // Origin address coords
+                let originLat = data.originLat;
+                let originLon = data.originLon;
+                if (!originLat || !originLon) {
+                    const fb = fallbackCoords(startingLocation);
+                    if (fb) { originLat = fb[0]; originLon = fb[1]; }
+                }
+
+                // Destination address coords
+                let destLat = data.destLat;
+                let destLon = data.destLon;
+                if (!destLat || !destLon) {
+                    const fb = fallbackCoords(destination);
+                    if (fb) { destLat = fb[0]; destLon = fb[1]; }
+                }
+
+                // Board-here stop (near origin)
+                let boardLat = data.originStopLat;
+                let boardLon = data.originStopLon;
+                const boardName = data.originStopName || 'Board here';
+                if (!boardLat || !boardLon) { boardLat = originLat; boardLon = originLon; }
+
+                // Exit-here stop (near destination)
+                const exitLat  = data.stopLat  || destLat;
+                const exitLon  = data.stopLon  || destLon;
+                const exitName = data.stopName || 'Exit here';
+
+                if (originLat && originLon && destLat && destLon) {
+                    renderMap(originLat, originLon, destLat, destLon,
+                              boardLat, boardLon, boardName,
+                              exitLat, exitLon, exitName);
+                    if (boardLat && boardLon && exitLat && exitLon) {
+                        renderStats(boardLat, boardLon, exitLat, exitLon, data.distanceMeters ?? 0);
+                    }
+                }
+
+                const departures = data.nextDepartures ?? [];
+                if (departures.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'form-hint';
+                    empty.textContent = 'No upcoming departures found.';
+                    list.appendChild(empty);
+                } else {
+                    departures.forEach(d => {
+                        const time = (d.realTime ?? d.scheduledTime ?? '').substring(11, 16) || '--:--';
+                        const scheduledTime = (d.scheduledTime ?? '').substring(11, 16) || '--:--';
+                        const delayBadge = d.delayed ? `<span class="delijn-badge delijn-badge--delayed">⚠ Delayed (sched. ${scheduledTime})</span>` : '';
+                        const routeBadge = d.direct
+                            ? `<span class="delijn-badge delijn-badge--direct">🟢 Direct</span>`
+                            : `<span class="delijn-badge delijn-badge--transfer">🔄 Transfer</span>`;
+
+                        const card = document.createElement('div');
+                        card.className = 'delijn-departure-card';
+                        card.innerHTML = `
+                            <div class="delijn-departure-left">
+                                <div class="delijn-line-badge">Line ${d.lineNumber ?? '?'}</div>
+                            </div>
+                            <div class="delijn-departure-right">
+                                <div class="delijn-departure-time">${time}</div>
+                                <div class="delijn-departure-dest">${d.destination ?? ''}</div>
+                                <div class="delijn-departure-badges">${routeBadge}${delayBadge}</div>
+                            </div>`;
+                        list.appendChild(card);
+                    });
+                }
+
+                const interruptionsHtml = (data.interruptions ?? []).length > 0
+                    ? '<div class="delijn-interruptions">' +
+                      (data.interruptions ?? []).map(i => `⚠️ ${i}`).join('<br>') +
+                      '</div>'
+                    : '';
+                if (interruptionsHtml) list.insertAdjacentHTML('beforeend', interruptionsHtml);
+            } catch (_) {
+                section.style.display = 'none';
+            }
+        }
+
+        // Fetch when user types in destination field (debounced)
+        document.getElementById('destination')?.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchDeLijnSummary(this.value), 800);
+        });
+
+        // Re-fetch when departure time changes
+        document.getElementById('departureTime')?.addEventListener('change', function () {
+            const destination = document.getElementById('destination')?.value;
+            if (destination && destination.trim()) fetchDeLijnSummary(destination);
+        });
+    })();
+
+    (function initCarRouting() {
+        const transport = document.querySelector('input[name="transport"]')?.value;
+        if ((transport || '').toUpperCase() !== 'CAR') return;
+
+        const section = document.getElementById('car-route-section');
+        const mapEl   = document.getElementById('car-map');
+        const statsEl = document.getElementById('car-stats');
+        let leafletMap = null;
+
+        const STYLE_SELECTED = { color: '#FFD369', weight: 5, opacity: 0.95, dashArray: null };
+        const STYLE_ALT      = { color: '#666666', weight: 3, opacity: 0.5,  dashArray: '8 6' };
+
+        function formatStats(distanceM, durationS) {
+            const km  = (distanceM / 1000).toFixed(1);
+            const min = Math.round(durationS / 60);
+            const timeLabel = min >= 60
+                ? Math.floor(min / 60) + 'h ' + (min % 60) + 'min'
+                : min + ' min';
+            const avgSpeed = Math.round(distanceM / durationS * 3.6);
+            return { km, timeLabel, avgSpeed };
+        }
+
+        function renderCarStats(distanceM, durationS, isAlternative) {
+            const { km, timeLabel, avgSpeed } = formatStats(distanceM, durationS);
+            const badge = isAlternative
+                ? '<span class="car-route-badge car-route-badge--alt">Alternative</span>'
+                : '<span class="car-route-badge car-route-badge--primary">Primary</span>';
+
+            statsEl.innerHTML = `
+                <div class="delijn-stat" style="flex:none;align-self:center;padding-left:12px;">${badge}</div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">📏</span>
+                    <span class="delijn-stat-value">${km} km</span>
+                    <span class="delijn-stat-label">distance</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">⏱</span>
+                    <span class="delijn-stat-value">${timeLabel}</span>
+                    <span class="delijn-stat-label">drive time</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">🚗</span>
+                    <span class="delijn-stat-value">${avgSpeed} km/h</span>
+                    <span class="delijn-stat-label">avg speed</span>
+                </div>`;
+            statsEl.style.display = 'flex';
+        }
+
+        function renderCarMap(startLat, startLon, endLat, endLon, routes) {
+            if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+
+            mapEl.style.display = 'block';
+            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(leafletMap);
+
+            function makeIcon(cls) {
+                return L.divIcon({
+                    className: '',
+                    html: `<div class="delijn-map-marker ${cls}"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+            }
+
+            const startPoint = [startLat, startLon];
+            const endPoint   = [endLat,   endLon];
+            const hasAlt     = routes.length > 1;
+
+            // Track which layer is currently selected
+            let primaryLayer = null;
+            let altLayer     = null;
+            let selectedIdx  = 0;  // 0 = primary selected
+
+            function selectRoute(idx) {
+                selectedIdx = idx;
+                if (primaryLayer) primaryLayer.setStyle(idx === 0 ? STYLE_SELECTED : STYLE_ALT);
+                if (altLayer)     altLayer.setStyle(idx === 1 ? STYLE_SELECTED : STYLE_ALT);
+                // bring selected to front
+                if (idx === 0 && primaryLayer) primaryLayer.bringToFront();
+                if (idx === 1 && altLayer)     altLayer.bringToFront();
+                renderCarStats(routes[idx].distance, routes[idx].duration, idx === 1);
+            }
+
+            // Draw alternative first so primary renders on top initially
+            if (hasAlt) {
+                altLayer = L.geoJSON(routes[1].geometry, { style: STYLE_ALT })
+                    .on('click', () => selectRoute(1))
+                    .addTo(leafletMap);
+                altLayer.getContainer && (altLayer.getContainer().style.cursor = 'pointer');
+            }
+
+            primaryLayer = L.geoJSON(routes[0].geometry, { style: STYLE_SELECTED })
+                .on('click', () => selectRoute(0))
+                .addTo(leafletMap);
+
+            // Make lines show pointer cursor on hover
+            [primaryLayer, altLayer].forEach(layer => {
+                if (!layer) return;
+                layer.on('mouseover', () => mapEl.style.cursor = 'pointer');
+                layer.on('mouseout',  () => mapEl.style.cursor = '');
+            });
+
+            // Markers on top of both lines
+            L.marker(startPoint, { icon: makeIcon('delijn-map-marker--origin') })
+                .bindPopup('Starting point')
+                .addTo(leafletMap);
+
+            L.marker(endPoint, { icon: makeIcon('delijn-map-marker--dest') })
+                .bindPopup('Destination')
+                .addTo(leafletMap);
+
+            leafletMap.fitBounds(L.latLngBounds(startPoint, endPoint), { padding: [36, 36] });
+
+            // Show stats for the initially selected (primary) route
+            renderCarStats(routes[0].distance, routes[0].duration, false);
+        }
+
+        async function fetchCarRoute() {
+            const startingLocation = document.getElementById('startingLocation')?.value?.trim() || '';
+            const destination      = document.getElementById('destination')?.value?.trim()      || '';
+
+            if (!startingLocation || !destination) {
+                section.style.display = 'none';
+                statsEl.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            mapEl.style.display   = 'none';
+            statsEl.style.display = 'none';
+
+            try {
+                const coordsRes = await fetch(
+                    `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`
+                );
+                if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
+
+                const coords = await coordsRes.json();
+
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/` +
+                    `${coords.startLon},${coords.startLat};${coords.endLon},${coords.endLat}` +
+                    `?overview=full&geometries=geojson&alternatives=true`;
+                const osrmRes = await fetch(osrmUrl);
+                if (!osrmRes.ok) { section.style.display = 'none'; return; }
+
+                const osrm = await osrmRes.json();
+                if (!osrm.routes || osrm.routes.length === 0) { section.style.display = 'none'; return; }
+
+                renderCarMap(coords.startLat, coords.startLon, coords.endLat, coords.endLon, osrm.routes);
+
+            } catch (_) {
+                section.style.display = 'none';
+            }
+        }
+
+        let inputDebounce = null;
+        function onInput() {
+            clearTimeout(inputDebounce);
+            inputDebounce = setTimeout(fetchCarRoute, 800);
+        }
+
+        document.getElementById('startingLocation')?.addEventListener('input', onInput);
+        document.getElementById('destination')?.addEventListener('input', onInput);
+    })();
 </script>
 
 </body>
