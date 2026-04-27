@@ -21,6 +21,17 @@
     <h1 class="page-heading">Where are you?</h1>
 
     <section class="travel-section">
+        <ul class="travel-list">
+            <li>
+                <button type="button" id="my-location-btn" class="travel-btn" onclick="useMyLocation()">
+                    <span class="travel-icon">🎯</span>
+                    <span>My location</span>
+                </button>
+            </li>
+        </ul>
+    </section>
+
+    <section class="travel-section">
         <h2 class="section-label">KdG Campuses</h2>
         <ul class="travel-list">
             <li><a th:href="@{/option(startingLocation=Groenplaats)}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
@@ -46,6 +57,29 @@
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<script>
+    function useMyLocation() {
+        const btn = document.getElementById('my-location-btn');
+        const label = btn.querySelector('span:last-child');
+        btn.disabled = true;
+        label.textContent = 'Getting location\u2026';
+
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                sessionStorage.setItem('myLocationLat', pos.coords.latitude);
+                sessionStorage.setItem('myLocationLon', pos.coords.longitude);
+                window.location.href = '/option?startingLocation=My+location';
+            },
+            function() {
+                btn.disabled = false;
+                label.textContent = 'My location';
+                alert('Could not get your location. Please allow location access and try again.');
+            },
+            { timeout: 10000 }
+        );
+    }
+</script>
 
 </body>
 </html>

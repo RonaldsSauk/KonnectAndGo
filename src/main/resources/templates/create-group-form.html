@@ -95,6 +95,13 @@
 <div th:replace="~{fragments/footer :: footer}"></div>
 
 <script>
+    const MY_LOC_LAT = sessionStorage.getItem('myLocationLat');
+    const MY_LOC_LON = sessionStorage.getItem('myLocationLon');
+    function isMyLocation() {
+        const val = document.getElementById('startingLocation')?.value?.trim();
+        return val === 'My location' && MY_LOC_LAT && MY_LOC_LON;
+    }
+
     function incrementSeats() {
         const input = document.getElementById('availableSeats');
         const current = parseInt(input.value);
@@ -180,7 +187,8 @@
 
         function renderMap(originLat, originLon, destLat, destLon,
                            boardLat, boardLon, boardName,
-                           exitLat, exitLon, exitName) {
+                           exitLat, exitLon, exitName,
+                           primaryRouteStops, secondaryRouteStops, hasTransfer) {
             if (leafletMap) {
                 leafletMap.remove();
                 leafletMap = null;
@@ -215,12 +223,49 @@
                 dashArray: '4 6'
             }).addTo(leafletMap);
 
-            // Main transit segment line
-            L.polyline([boardPoint, exitPoint], {
+            // Build route polyline points from actual stops, or fall back to board→exit
+            const primaryPoints = (primaryRouteStops && primaryRouteStops.length >= 2)
+                ? primaryRouteStops.map(s => [s.lat, s.lon])
+                : [boardPoint, exitPoint];
+
+            L.polyline(primaryPoints, {
                 color: '#FFD369',
                 weight: 4,
                 opacity: 0.9
             }).addTo(leafletMap);
+
+            // Draw secondary route (different line option) if available
+            if (secondaryRouteStops && secondaryRouteStops.length >= 2) {
+                const secondaryPoints = secondaryRouteStops.map(s => [s.lat, s.lon]);
+                L.polyline(secondaryPoints, {
+                    color: '#88BFFF',
+                    weight: 3,
+                    opacity: 0.65,
+                    dashArray: '6 4'
+                }).addTo(leafletMap);
+
+                // Find and mark common stops between the two routes
+                const primaryIdSet = new Set((primaryRouteStops || []).map(s => s.id).filter(Boolean));
+                const commonStops = secondaryRouteStops.filter(s => s.id && primaryIdSet.has(s.id));
+                commonStops.forEach(s => {
+                    L.marker([s.lat, s.lon], { icon: makeIcon('delijn-map-marker--common') })
+                        .bindPopup(`<strong>${s.name}</strong><br>🔄 Shared stop`)
+                        .addTo(leafletMap);
+                });
+            }
+
+            // Small dots for intermediate stops on the primary route
+            if (primaryRouteStops && primaryRouteStops.length > 2) {
+                primaryRouteStops.slice(1, -1).forEach(s => {
+                    L.circleMarker([s.lat, s.lon], {
+                        radius: 3,
+                        color: '#FFD369',
+                        fillColor: '#FFD369',
+                        fillOpacity: 0.8,
+                        weight: 1
+                    }).bindPopup(`<strong>${s.name}</strong>`).addTo(leafletMap);
+                });
+            }
 
             // Origin address dot
             L.marker(originPoint, { icon: makeIcon('delijn-map-marker--origin') })
@@ -243,6 +288,16 @@
                 .addTo(leafletMap);
 
             leafletMap.fitBounds(L.latLngBounds(originPoint, destPoint), { padding: [36, 36] });
+
+            const usedStraightLine = !primaryRouteStops || primaryRouteStops.length < 2;
+            if (usedStraightLine && hasTransfer) {
+                const overlay = document.createElement('div');
+                overlay.className = 'delijn-map-transfer-overlay';
+                overlay.innerHTML =
+                    '<div class="delijn-map-transfer-title">This route has a transfer.</div>' +
+                    '<div class="delijn-map-transfer-subtitle">(We are working on it. Coming soon!)</div>';
+                mapEl.appendChild(overlay);
+            }
         }
 
         async function fetchDeLijnSummary(destination) {
@@ -260,9 +315,10 @@
 
             try {
                 const startingLocation = document.getElementById('startingLocation')?.value || '';
-                const url = `/api/delijn/summary?destination=${encodeURIComponent(destination)}&transport=${encodeURIComponent(transport)}`
+                let url = `/api/delijn/summary?destination=${encodeURIComponent(destination)}&transport=${encodeURIComponent(transport)}`
                     + (departureTime ? `&departureTime=${encodeURIComponent(departureTime)}` : '')
                     + (startingLocation ? `&startingLocation=${encodeURIComponent(startingLocation)}` : '');
+                if (isMyLocation()) url += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
                 const res = await fetch(url);
                 if (res.status === 204 || !res.ok) { section.style.display = 'none'; return; }
 
@@ -301,10 +357,13 @@
                 const exitLon  = data.stopLon  || destLon;
                 const exitName = data.stopName || 'Exit here';
 
+                const hasTransfer = (data.nextDepartures ?? []).some(d => d.direct === false);
+
                 if (originLat && originLon && destLat && destLon) {
                     renderMap(originLat, originLon, destLat, destLon,
                               boardLat, boardLon, boardName,
-                              exitLat, exitLon, exitName);
+                              exitLat, exitLon, exitName,
+                              data.primaryRouteStops, data.secondaryRouteStops, hasTransfer);
                     if (boardLat && boardLon && exitLat && exitLon) {
                         renderStats(boardLat, boardLon, exitLat, exitLon, data.distanceMeters ?? 0);
                     }
@@ -499,9 +558,9 @@
             statsEl.style.display = 'none';
 
             try {
-                const coordsRes = await fetch(
-                    `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`
-                );
+                let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`;
+                if (isMyLocation()) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
+                const coordsRes = await fetch(coordsUrl);
                 if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
 
                 const coords = await coordsRes.json();

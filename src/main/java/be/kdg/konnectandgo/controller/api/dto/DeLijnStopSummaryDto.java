@@ -15,6 +15,8 @@ public record DeLijnStopSummaryDto(
         Double originLon,
         Double originStopLat,
         Double originStopLon,
-        String originStopName
+        String originStopName,
+        List<RouteStopDto> primaryRouteStops,
+        List<RouteStopDto> secondaryRouteStops
 ) {
 }
