@@ -33,6 +33,12 @@
             <div id="walk-stats" class="walk-stats" style="display:none;"></div>
         </div>
 
+        <!-- Cycle Route Map — edge-to-edge hero, first in flow for BICYCLE -->
+        <div id="cycle-route-section" style="display:none;">
+            <div id="cycle-map" class="cycle-map"></div>
+            <div id="cycle-stats" class="cycle-stats" style="display:none;"></div>
+        </div>
+
         <!-- Route Input Card -->
         <div class="route-input-card">
             <div class="route-input-row">
@@ -747,6 +753,133 @@
         function onInput() {
             clearTimeout(inputDebounce);
             inputDebounce = setTimeout(fetchWalkRoute, 800);
+        }
+
+        document.getElementById('startingLocation')?.addEventListener('input', onInput);
+        document.getElementById('destination')?.addEventListener('input', onInput);
+    })();
+
+    (function initCycleRouting() {
+        const transport = document.querySelector('input[name="transport"]')?.value;
+        if ((transport || '').toUpperCase() !== 'BICYCLE') return;
+
+        const section = document.getElementById('cycle-route-section');
+        const mapEl   = document.getElementById('cycle-map');
+        const statsEl = document.getElementById('cycle-stats');
+        let leafletMap = null;
+
+        function renderCycleStats(distanceM, durationS) {
+            const km    = (distanceM / 1000).toFixed(1);
+            const min   = Math.round(durationS / 60);
+            const timeLabel = min >= 60
+                ? Math.floor(min / 60) + 'h ' + (min % 60) + 'min'
+                : min + ' min';
+            const calories = Math.round(distanceM / 1000 * 35);
+
+            statsEl.innerHTML = `
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">📏</span>
+                    <span class="delijn-stat-value">${km} km</span>
+                    <span class="delijn-stat-label">distance</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">⏱</span>
+                    <span class="delijn-stat-value">${timeLabel}</span>
+                    <span class="delijn-stat-label">ride time</span>
+                </div>
+                <div class="delijn-stat">
+                    <span class="delijn-stat-icon">🔥</span>
+                    <span class="delijn-stat-value">~${calories} kcal</span>
+                    <span class="delijn-stat-label">calories</span>
+                </div>`;
+            statsEl.style.display = 'flex';
+        }
+
+        function renderCycleMap(startLat, startLon, endLat, endLon, geojson, distanceM, durationS) {
+            if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+
+            mapEl.style.display = 'block';
+            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(leafletMap);
+
+            function makeIcon(cls) {
+                return L.divIcon({
+                    className: '',
+                    html: `<div class="delijn-map-marker ${cls}"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+            }
+
+            L.geoJSON(geojson, {
+                style: { color: '#61afef', weight: 5, opacity: 0.9 }
+            }).addTo(leafletMap);
+
+            L.marker([startLat, startLon], { icon: makeIcon('delijn-map-marker--origin') })
+                .bindPopup('Starting point').addTo(leafletMap);
+
+            L.marker([endLat, endLon], { icon: makeIcon('delijn-map-marker--dest') })
+                .bindPopup('Destination').addTo(leafletMap);
+
+            leafletMap.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [36, 36] });
+
+            renderCycleStats(distanceM, durationS);
+        }
+
+        async function fetchCycleRoute() {
+            const startingLocation = document.getElementById('startingLocation')?.value?.trim() || '';
+            const destination      = document.getElementById('destination')?.value?.trim()      || '';
+
+            if (!startingLocation || !destination) {
+                section.style.display = 'none';
+                statsEl.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            mapEl.style.display   = 'none';
+            statsEl.style.display = 'none';
+
+            try {
+                let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`;
+                if (isMyLocation()) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
+                const coordsRes = await fetch(coordsUrl);
+                if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
+
+                const coords = await coordsRes.json();
+
+                // BRouter: purpose-built cycling router using OSM bike infrastructure data
+                const brouterUrl = `https://brouter.de/brouter` +
+                    `?lonlats=${coords.startLon},${coords.startLat}|${coords.endLon},${coords.endLat}` +
+                    `&profile=trekking&alternativeidx=0&format=geojson`;
+                const brouterRes = await fetch(brouterUrl);
+                if (!brouterRes.ok) { section.style.display = 'none'; return; }
+
+                const geojson = await brouterRes.json();
+                const feature = geojson?.features?.[0];
+                if (!feature) { section.style.display = 'none'; return; }
+
+                const distanceM = parseInt(feature.properties['track-length'] ?? '0', 10);
+                const durationS = parseInt(feature.properties['total-time']   ?? '0', 10);
+
+                renderCycleMap(
+                    coords.startLat, coords.startLon,
+                    coords.endLat,   coords.endLon,
+                    feature.geometry, distanceM, durationS
+                );
+
+            } catch (_) {
+                section.style.display = 'none';
+            }
+        }
+
+        let inputDebounce = null;
+        function onInput() {
+            clearTimeout(inputDebounce);
+            inputDebounce = setTimeout(fetchCycleRoute, 800);
         }
 
         document.getElementById('startingLocation')?.addEventListener('input', onInput);

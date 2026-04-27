@@ -287,6 +287,29 @@ body {
     border-radius: 0;
 }
 
+/* ── Cycle Route Map (edge-to-edge hero) ────────────── */
+
+.cycle-map {
+    width: calc(100% + 40px);
+    height: 300px;
+    margin: -20px -20px 0 -20px;
+    display: none;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.cycle-map .leaflet-container {
+    background: var(--color-bg);
+}
+
+.cycle-stats {
+    display: none;
+    width: calc(100% + 40px);
+    margin: 0 -20px 6px -20px;
+    background: var(--color-surface);
+    border-radius: 0;
+}
+
 /* De Lijn Route Suggestions */
 .delijn-stop-header {
     font-size: 0.9rem;
