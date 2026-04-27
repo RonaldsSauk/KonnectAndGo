@@ -1,0 +1,109 @@
+.stats-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ── shared card styles ─────────────────────────────────────────────────── */
+.stats-title-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-light);
+    border-radius: 50px;
+    padding: 18px 24px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.admin-title {
+    margin-top: 12px;
+}
+
+.stats-info-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-light);
+    border-radius: 18px;
+    padding: 20px 22px;
+    line-height: 1.9;
+    font-size: 0.98rem;
+}
+
+.stats-info-card p { margin: 0; }
+
+.stats-chart-card {
+    background: var(--color-surface);
+    border-radius: 18px;
+    padding: 18px 16px;
+}
+
+.chart-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.chart-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+/* ── period toggle buttons ──────────────────────────────────────────────── */
+.period-btns {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+.period-btn {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-muted);
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.period-btn.active,
+.period-btn:hover {
+    background: #1A6FBD;
+    border-color: #1A6FBD;
+    color: #fff;
+}
+
+/* ── average group size card ────────────────────────────────────────────── */
+.group-size-card {
+    text-align: center;
+}
+
+.group-size-number {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 8px 0;
+}
+
+.people-icons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.person-icon {
+    font-size: 1.5rem;
+}
+
+/* ── admin section layouts ──────────────────────────────────────────────── */
+.admin-section-1,
+.admin-section-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

@@ -31,7 +31,24 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
                                                    @Param("transportType") TransportType transportType);
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
            "LEFT JOIN FETCH g.host " +
            "WHERE g.host.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "JOIN g.members m " +
+           "LEFT JOIN FETCH g.members m2 " +
+           "LEFT JOIN FETCH m2.user " +
+           "LEFT JOIN FETCH g.host " +
+           "WHERE m.user.userId = :userId AND g.host.userId <> :userId")
+    List<TravelGroup> findJoinedByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.event")
+    List<TravelGroup> findAllWithDetails();
 }

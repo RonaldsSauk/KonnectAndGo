@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Statistics</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/statistics.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content stats-page">
+
+    <div class="stats-title-card">KonnectAndGo User Dashboard</div>
+
+    <section class="stats-info-card">
+        <p><strong>Username:</strong> <span th:text="${username}">user</span></p>
+        <p><strong>Email:</strong> <span th:text="${email}">email</span></p>
+        <p><strong>Total Number of Trips:</strong> <span th:text="${stats.totalTrips()}">0</span></p>
+        <p><strong>Account age:</strong> <span th:text="${stats.accountAgeDays()} + ' days'">0 days</span></p>
+        <p><strong>Total CO2 saved (estimate):</strong>
+            <span th:text="${#numbers.formatDecimal(stats.totalCo2Saved(), 1, 2)} + ' kg'">0 kg</span>
+        </p>
+    </section>
+
+    <section class="stats-chart-card">
+        <h2 class="chart-title">Total Number of Trips</h2>
+        <canvas id="tripsChart"></canvas>
+    </section>
+
+    <section class="stats-chart-card">
+        <h2 class="chart-title">CO2 saved per month (estimate)</h2>
+        <p class="chart-subtitle">In the last 6 months</p>
+        <canvas id="co2Chart"></canvas>
+    </section>
+
+    <div class="stats-title-card admin-title">KonnectAndGo Admin Dashboard</div>
+
+    <div class="admin-section-1">
+        <section class="stats-chart-card">
+            <h2 class="chart-title">CO2 saved (estimate)</h2>
+            <p class="chart-subtitle">All users</p>
+            <div class="period-btns">
+                <button class="period-btn active" data-period="month">Month</button>
+                <button class="period-btn"         data-period="day">Day</button>
+                <button class="period-btn"         data-period="quarter">Quarterly</button>
+            </div>
+            <canvas id="adminCo2Chart"></canvas>
+        </section>
+
+        <section class="stats-chart-card group-size-card">
+            <h2 class="chart-title">Average Group Size</h2>
+            <p class="group-size-number" th:text="${#numbers.formatDecimal(adminStats.averageGroupSize(), 1, 1)}">0.0</p>
+            <div class="people-icons" id="peopleIcons"></div>
+        </section>
+    </div>
+
+    <div class="admin-section-2">
+        <section class="stats-chart-card">
+            <h2 class="chart-title">Transport Mode Usage</h2>
+            <canvas id="transportChart"></canvas>
+        </section>
+
+        <section class="stats-chart-card">
+            <h2 class="chart-title">Activity Popularity</h2>
+            <p class="chart-subtitle">By number of people joined</p>
+            <canvas id="activityChart"></canvas>
+        </section>
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:inline="javascript">
+    const STATS = {
+        tripsCreated:  /*[[${stats.tripsCreated()}]]*/ 0,
+        tripsTaken:    /*[[${stats.tripsTaken()}]]*/ 0,
+        userCo2Labels: /*[[${stats.co2ByMonth().keySet()}]]*/ [],
+        userCo2Values: /*[[${stats.co2ByMonth().values()}]]*/ []
+    };
+    const ADMIN = {
+        co2Month:       { labels: /*[[${adminStats.co2ByMonth().keySet()}]]*/ [],
+                          data:   /*[[${adminStats.co2ByMonth().values()}]]*/ [] },
+        co2Day:         { labels: /*[[${adminStats.co2ByDay().keySet()}]]*/ [],
+                          data:   /*[[${adminStats.co2ByDay().values()}]]*/ [] },
+        co2Quarter:     { labels: /*[[${adminStats.co2ByQuarter().keySet()}]]*/ [],
+                          data:   /*[[${adminStats.co2ByQuarter().values()}]]*/ [] },
+        transportLabels: /*[[${adminStats.transportDistribution().keySet()}]]*/ [],
+        transportValues: /*[[${adminStats.transportDistribution().values()}]]*/ [],
+        activityNames:   /*[[${adminStats.activityPopularity().![name]}]]*/ [],
+        activityCounts:  /*[[${adminStats.activityPopularity().![memberCount]}]]*/ [],
+        activityTypes:   /*[[${adminStats.activityPopularity().![eventType]}]]*/ [],
+        avgGroupSize:    /*[[${adminStats.averageGroupSize()}]]*/ 0
+    };
+</script>
+<script th:src="@{/js/statistics.js}"></script>
+
+</body>
+</html>
