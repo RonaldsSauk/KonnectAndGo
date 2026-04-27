@@ -23,7 +23,12 @@ public class ReportService {
 
 
     public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String description) {
-        return null;
+        var reportedBy = userRepository.findById(reportedById).orElseThrow();
+        var reportedUser = userRepository.findById(reportedUserId).orElseThrow();
+        var message = messageRepository.findById(messageId).orElseThrow();
+
+        var report = new Report(reportedBy, reportedUser, message, description);
+        return reportRepository.save(report);
     }
 
     public void reviewReport(Long reportId) {

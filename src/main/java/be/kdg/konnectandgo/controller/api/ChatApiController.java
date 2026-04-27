@@ -2,6 +2,7 @@ package be.kdg.konnectandgo.controller.api;
 
 import be.kdg.konnectandgo.controller.api.dto.*;
 import be.kdg.konnectandgo.service.ChatService;
+import be.kdg.konnectandgo.service.ReportService;
 import be.kdg.konnectandgo.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +21,12 @@ public class ChatApiController {
 
     private final ChatService chatService;
     private final UserService userService;
+    private final ReportService reportService;
 
-    public ChatApiController(ChatService chatService, UserService userService) {
+    public ChatApiController(ChatService chatService, UserService userService, ReportService reportService) {
         this.chatService = chatService;
         this.userService = userService;
+        this.reportService = reportService;
     }
 
     @PostMapping
@@ -68,5 +71,26 @@ public class ChatApiController {
                 .map(u -> new UserDto(u.getUserId(), u.getFirstName(), u.getLastName(), u.getEmail()))
                 .toList();
         return ResponseEntity.ok(users);
+    }
+
+    @PostMapping("/{groupChatId}/report")
+    public ResponseEntity<Void> reportMessage(@PathVariable Long groupChatId,
+                                              @RequestBody @Valid ReportMessageRequest request,
+                                              @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        var message = chatService.getMessageById(request.messageId()).orElse(null);
+
+        if (message == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        reportService.createReport(
+                currentUser.getUserId(),
+                message.getSender().getUserId(),
+                request.messageId(),
+                request.description()
+        );
+
+        return ResponseEntity.status(CREATED).build();
     }
 }

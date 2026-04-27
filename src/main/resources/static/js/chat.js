@@ -45,6 +45,8 @@ function showMessage(msg) {
     const isMine = msg.senderId === currentUserId;
     const wrapper = document.createElement('div');
     wrapper.className = `message-wrapper ${isMine ? 'mine' : 'other'}`;
+    wrapper.dataset.messageId = msg.messageId;
+    wrapper.dataset.senderId = msg.senderId;
 
     if (!isMine) {
         const sender = document.createElement('span');
@@ -76,6 +78,7 @@ function showMessage(msg) {
     bubble.appendChild(time);
 
     wrapper.appendChild(bubble);
+
     list.appendChild(wrapper);
     scrollToBottom();
 }
@@ -393,6 +396,100 @@ async function addMember(userId) {
 document.getElementById('sendBtn').addEventListener('click', sendMessage);
 document.getElementById('messageInput').addEventListener('keypress', e => {
     if (e.key === 'Enter') sendMessage();
+});
+
+// -------------------- Report Message --------------------
+
+const reportOverlay = document.getElementById('reportOverlay');
+let reportingMessageId = null;
+let contextMenu = null;
+
+document.getElementById('messageList').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const wrapper = e.target.closest('.message-wrapper');
+    if (!wrapper) return;
+
+    const senderId = parseInt(wrapper.dataset.senderId);
+    if (senderId === currentUserId) return;
+
+    removeContextMenu();
+
+    const menu = document.createElement('div');
+    menu.className = 'context-menu';
+    menu.style.top = e.clientY + 'px';
+    menu.style.left = e.clientX + 'px';
+
+    const reportBtn = document.createElement('button');
+    reportBtn.textContent = 'Report';
+    reportBtn.addEventListener('click', () => {
+        reportingMessageId = wrapper.dataset.messageId;
+        reportOverlay.style.display = 'flex';
+        removeContextMenu();
+    });
+
+    menu.appendChild(reportBtn);
+    document.body.appendChild(menu);
+    contextMenu = menu;
+});
+
+document.addEventListener('click', () => {
+    removeContextMenu();
+});
+
+function removeContextMenu() {
+    if (contextMenu) {
+        contextMenu.remove();
+        contextMenu = null;
+    }
+}
+
+document.getElementById('closeReportModal').addEventListener('click', () => {
+    reportOverlay.style.display = 'none';
+    reportingMessageId = null;
+});
+
+document.getElementById('cancelReportBtn').addEventListener('click', () => {
+    reportOverlay.style.display = 'none';
+    reportingMessageId = null;
+});
+
+reportOverlay.addEventListener('click', (e) => {
+    if (e.target === reportOverlay) {
+        reportOverlay.style.display = 'none';
+        reportingMessageId = null;
+    }
+});
+
+document.getElementById('submitReportBtn').addEventListener('click', async () => {
+    const description = document.getElementById('reportDescription').value.trim();
+    if (!description) {
+        alert('Please provide a description of the issue.');
+        return;
+    }
+    if (!reportingMessageId) return;
+
+    try {
+        const res = await fetch(`/api/chats/${groupChatId}/report`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                messageId: parseInt(reportingMessageId),
+                description
+            })
+        });
+
+        if (res.status === 201) {
+            alert('Thank you for your report. Our team will review it.');
+            reportOverlay.style.display = 'none';
+            document.getElementById('reportDescription').value = '';
+            reportingMessageId = null;
+        } else {
+            alert('Failed to submit report.');
+        }
+    } catch (err) {
+        console.error('Report error', err);
+        alert('Failed to submit report.');
+    }
 });
 
 document.addEventListener('DOMContentLoaded', () => {
