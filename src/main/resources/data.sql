@@ -1,68 +1,43 @@
-
 INSERT INTO events (event_type, hosted_by, description, address, verified)
 VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', true),
        ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', true),
        ('OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', false),
        ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', false);
 
--- INSERT INTO group_chats (group_title)
--- VALUES ('Train to Lecture'),
---        ('Bike Squad'),
---        ('Tram Riders'),
---        ('Walking Group'),
---        ('Carpool Crew'),
---        ('Dev Test Chat');
---
--- INSERT INTO travel_groups (event_event_id, transport_type, co2_usage, start_address, end_address,
---                            group_chat_group_chat_id)
--- VALUES (1, 'TRAIN', 2.1, 'Mechelen Station', 'Nationalestraat 5, Antwerp', 1),
---        (1, 'BICYCLE', 0.0, 'Berchem', 'Nationalestraat 5, Antwerp', 2),
---        (2, 'TRAM', 1.5, 'Antwerp Central Station', 'Nationalestraat 5, Antwerp', 3),
---        (3, 'WALK', 0.0, 'Antwerp South', 'Parkstraat 10, Antwerp', 4),
---        (4, 'CAR', 6.0, 'Kontich', 'Ossenmarkt 12, Antwerp', 5);
---
--- INSERT INTO travel_group_members (travel_group_travel_group_id, user_id, latitude, longitude)
--- VALUES (1, 1, 51.0282, 4.4803),
---        (1, 2, 51.0283, 4.4805),
---        (2, 3, 51.2100, 4.4000),
---        (2, 4, 51.2111, 4.4012),
---        (3, 5, 51.2172, 4.4210),
---        (3, 6, 51.2180, 4.4202),
---        (4, 1, 51.2060, 4.3950),
---        (4, 8, 51.2055, 4.3960),
---        (5, 7, 51.1320, 4.4440),
---        (5, 5, 51.1325, 4.4435);
---
--- INSERT INTO group_chat_members (user_id, group_chat_id, is_admin, joined_at)
--- VALUES (1, 6, true,  '2026-03-16 00:00:00'),
---        (2, 6, false, '2026-03-16 00:00:00'),
---        (1, 1, false, '2025-03-01 10:00:00'),
---        (2, 1, false, '2025-03-01 10:00:00'),
---        (3, 2, false, '2025-03-02 09:00:00'),
---        (4, 2, false, '2025-03-02 09:00:00'),
---        (5, 3, false, '2025-03-03 08:50:00'),
---        (6, 3, false, '2025-03-03 08:50:00'),
---        (1, 4, false, '2025-03-04 18:00:00'),
---        (8, 4, false, '2025-03-04 18:00:00'),
---        (7, 5, false, '2025-03-05 19:00:00'),
---        (5, 5, false, '2025-03-05 19:00:00');
---
--- INSERT INTO messages (content, sent_at, sender_id, group_chat_group_chat_id, deleted)
--- VALUES ('Hey, what time does the train leave?', '2025-03-01 10:05:00', 1, 1, false),
---        ('10:30 from platform 3!', '2025-03-01 10:06:00', 2, 1, false),
---        ('Anyone bringing snacks for the ride?', '2025-03-01 10:07:00', 1, 1, false),
---        ('Let''s meet near the bike parking.', '2025-03-02 09:05:00', 3, 2, false),
---        ('Good idea, I''ll be there in 10 minutes.', '2025-03-02 09:06:00', 4, 2, false),
---        ('Tram 7 should be fastest.', '2025-03-03 08:56:00', 5, 3, false),
---        ('Perfect, I''ll take that one too.', '2025-03-03 08:57:00', 6, 3, false),
---        ('I''m already near Parkstraat.', '2025-03-04 18:10:00', 1, 4, false),
---        ('Same here, see you in 5 minutes.', '2025-03-04 18:11:00', 8, 4, false),
---        ('Leaving Kontich now!', '2025-03-05 19:10:00', 7, 5, false),
---        ('I''ll be waiting at the parking lot.', '2025-03-05 19:11:00', 5, 5, false);
---
--- INSERT INTO reports (reported_by, reported_user, description, status, message_message_id)
--- VALUES (1, 2, 'User used inappropriate language', 'PENDING', 2),
---        (3, 4, 'Spam message in chat', 'REVIEWED', 5),
---        (8, 1, 'Off-topic discussion', 'RESOLVED', 8);
+INSERT INTO users (original_id, first_name, last_name, birthday, program, email, role, created_at)
+VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'USER', '2025-03-18 10:00:00'),
+       ('mock-emma',  'Emma',      'Peeters',  '2002-08-22', 'Business IT',         'emma.peeters@student.kdg.be',     'USER', '2025-06-01 10:00:00'),
+       ('mock-lucas', 'Lucas',     'Willems',  '2003-01-05', 'Applied Informatics', 'lucas.willems@student.kdg.be',    'USER', '2025-07-10 10:00:00'),
+       ('mock-sofie', 'Sofie',     'Janssens', '2002-11-11', 'Multimedia',          'sofie.janssens@student.kdg.be',   'USER', '2025-08-20 10:00:00');
 
+INSERT INTO travel_groups (event_event_id, host_id, transport_type, co2_usage, start_address, end_address, created_at)
+VALUES (1, 1, 'BICYCLE', 0.00, 'Berchem',               'Nationalestraat 5, Antwerp', '2025-11-12 08:30:00'),
+       (1, 1, 'TRAIN',   0.05, 'Mechelen Station',      'Nationalestraat 5, Antwerp', '2025-12-05 08:15:00'),
+       (2, 1, 'TRAM',    0.06, 'Antwerp Central',       'Nationalestraat 5, Antwerp', '2025-12-18 09:00:00'),
+       (3, 1, 'WALK',    0.00, 'Antwerp South',         'Parkstraat 10, Antwerp',     '2026-01-14 18:45:00'),
+       (4, 1, 'CAR',     0.25, 'Kontich',               'Ossenmarkt 12, Antwerp',     '2026-01-28 19:30:00'),
+       (2, 1, 'BUS',     0.06, 'Hoboken',               'Nationalestraat 5, Antwerp', '2026-02-10 08:50:00'),
+       (1, 1, 'BICYCLE', 0.00, 'Wilrijk',               'Nationalestraat 5, Antwerp', '2026-02-22 09:10:00'),
+       (3, 1, 'TRAIN',   0.05, 'Mechelen Station',      'Parkstraat 10, Antwerp',     '2026-03-08 17:40:00'),
+       (4, 1, 'TRAM',    0.06, 'Antwerp Central',       'Ossenmarkt 12, Antwerp',     '2026-03-25 20:00:00'),
+       (1, 1, 'BICYCLE', 0.00, 'Berchem',               'Nationalestraat 5, Antwerp', '2026-04-05 08:30:00'),
+       (1, 2, 'TRAIN',   0.05, 'Lier',        'Nationalestraat 5, Antwerp', '2025-11-25 08:20:00'),
+       (3, 3, 'CAR',     0.25, 'Kapellen',    'Parkstraat 10, Antwerp',     '2026-01-08 19:00:00'),
+       (2, 4, 'BUS',     0.06, 'Deurne',      'Nationalestraat 5, Antwerp', '2026-03-12 09:15:00'),
+       (1, 2, 'BICYCLE', 0.00, 'Zwijndrecht', 'Nationalestraat 5, Antwerp', '2026-04-15 08:40:00');
 
+INSERT INTO travel_group_members (travel_group_travel_group_id, user_id, latitude, longitude)
+VALUES (1,  1, 51.2100, 4.4000),
+       (2,  1, 51.0282, 4.4803), (2, 2, 51.0283, 4.4805),
+       (3,  1, 51.2172, 4.4210), (3, 3, 51.2175, 4.4215), (3, 4, 51.2180, 4.4218),
+       (4,  1, 51.2060, 4.3950),
+       (5,  1, 51.1320, 4.4440), (5, 2, 51.1325, 4.4435), (5, 3, 51.1322, 4.4438),
+       (6,  1, 51.1760, 4.3430), (6, 4, 51.1762, 4.3432),
+       (7,  1, 51.1650, 4.3950),
+       (8,  1, 51.0282, 4.4803), (8, 2, 51.0283, 4.4805),
+       (9,  1, 51.2172, 4.4210), (9, 3, 51.2175, 4.4215),
+       (10, 1, 51.2100, 4.4000), (10, 4, 51.2105, 4.4002),
+       (11, 2, 51.1310, 4.5700), (11, 1, 51.1315, 4.5703),
+       (12, 3, 51.3140, 4.4360), (12, 1, 51.3145, 4.4362), (12, 4, 51.3148, 4.4365),
+       (13, 4, 51.2230, 4.4560), (13, 1, 51.2232, 4.4562), (13, 2, 51.2235, 4.4565),
+       (14, 2, 51.2210, 4.3300), (14, 1, 51.2212, 4.3302), (14, 3, 51.2215, 4.3305);
