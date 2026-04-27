@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Report;
+import be.kdg.konnectandgo.domain.ReportStatus;
 import be.kdg.konnectandgo.repository.MessageRepository;
 import be.kdg.konnectandgo.repository.ReportRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
@@ -40,6 +41,10 @@ public class ReportService {
     }
 
     public List<Report> getPendingReports() {
-        return List.of();
+        return reportRepository.findByStatus(ReportStatus.PENDING);
+    }
+
+    public void saveReport(Report report) {
+        reportRepository.save(report);
     }
 }

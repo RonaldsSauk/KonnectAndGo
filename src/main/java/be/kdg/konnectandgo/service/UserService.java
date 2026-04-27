@@ -70,6 +70,10 @@ public class UserService {
     public void suspendUser(Long userId) {
     }
 
+    public void saveUser(User user) {
+        userRepository.save(user);
+    }
+
     public double calculateUserCO2(Long userId) {
         return 0;
     }
