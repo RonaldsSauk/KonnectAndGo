@@ -22,8 +22,10 @@
             <legend>Starting point</legend>
 
             <div class="mode-toggle">
-                <label><input type="radio" name="startMode" value="event" checked> Event</label>
-                <label><input type="radio" name="startMode" value="custom"> Custom address</label>
+                <label><input type="radio" name="startMode" value="event"
+                              th:checked="${!startEndpoint.addressBased}"> Event</label>
+                <label><input type="radio" name="startMode" value="custom"
+                              th:checked="${startEndpoint.addressBased}"> Custom address</label>
             </div>
 
             <div class="mode-panel mode-event">
@@ -32,13 +34,14 @@
                     <option th:each="e : ${events}"
                             th:value="${e.eventId}"
                             th:text="${e.description}"
-                            th:selected="${startEventId != null and startEventId == e.eventId}"></option>
+                            th:selected="${startEndpoint.eventId != null and startEndpoint.eventId == e.eventId}"></option>
                 </select>
             </div>
 
-            <div class="mode-panel mode-custom" hidden>
+            <div class="mode-panel mode-custom" th:attr="hidden=${!startEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="startAddress" class="form-input address-input"
+                           th:value="${startEndpoint.address}"
                            placeholder="Enter starting address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
@@ -52,8 +55,10 @@
             <legend>Destination</legend>
 
             <div class="mode-toggle">
-                <label><input type="radio" name="destMode" value="event" checked> Event</label>
-                <label><input type="radio" name="destMode" value="custom"> Custom address</label>
+                <label><input type="radio" name="destMode" value="event"
+                              th:checked="${!destEndpoint.addressBased}"> Event</label>
+                <label><input type="radio" name="destMode" value="custom"
+                              th:checked="${destEndpoint.addressBased}"> Custom address</label>
             </div>
 
             <div class="mode-panel mode-event">
@@ -62,13 +67,14 @@
                     <option th:each="e : ${events}"
                             th:value="${e.eventId}"
                             th:text="${e.description}"
-                            th:selected="${destEventId != null and destEventId == e.eventId}"></option>
+                            th:selected="${destEndpoint.eventId != null and destEndpoint.eventId == e.eventId}"></option>
                 </select>
             </div>
 
-            <div class="mode-panel mode-custom" hidden>
+            <div class="mode-panel mode-custom" th:attr="hidden=${!destEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="destAddress" class="form-input address-input"
+                           th:value="${destEndpoint.address}"
                            placeholder="Enter destination address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
