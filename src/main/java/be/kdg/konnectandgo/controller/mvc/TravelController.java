@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/travel")
@@ -17,7 +18,12 @@ public class TravelController {
     }
 
     @GetMapping
-    public String travel(Model model) {
+    public String travel(
+            @RequestParam(required = false) String start,
+            Model model) {
+        GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
+        model.addAttribute("start", start);
+        model.addAttribute("startEndpoint", startEndpoint);
         model.addAttribute("events", eventService.getAllEvents());
         return "travel";
     }

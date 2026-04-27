@@ -7,6 +7,7 @@ import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import be.kdg.konnectandgo.service.dto.ServiceTravelGroupDto;
+import be.kdg.konnectandgo.service.transport.TransportTypeStrategyRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,11 +26,13 @@ public class TravelGroupService {
     private final GroupChatRepository groupChatRepository;
     private final EventService eventService;
     private final ChatService chatService;
+    private final TransportTypeStrategyRegistry transportTypeStrategyRegistry;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
                               TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
                               GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository,
-                              EventService eventService, ChatService chatService) {
+                              EventService eventService, ChatService chatService,
+                              TransportTypeStrategyRegistry transportTypeStrategyRegistry) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
@@ -38,6 +41,7 @@ public class TravelGroupService {
         this.groupChatRepository = groupChatRepository;
         this.eventService = eventService;
         this.chatService = chatService;
+        this.transportTypeStrategyRegistry = transportTypeStrategyRegistry;
     }
 
     public List<TravelGroup> getFilteredGroups(Long startEventId, Long destEventId, TransportType transportType) {
@@ -100,10 +104,12 @@ public class TravelGroupService {
         group.setStartEvent(startEvent);
         group.setDestEvent(destEvent);
         group.setTransportType(dto.transport());
-        group.setCo2Usage(getCo2UsageForTransport(dto.transport()));
+        group.setCo2Usage(transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm());
         group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
         group.setDepartureTime(dto.departureTime());
         group.setNotes(dto.notes());
+
+        transportTypeStrategyRegistry.forType(dto.transport()).validate(group);
 
         TravelGroup savedGroup = travelGroupRepository.save(group);
 
@@ -227,18 +233,6 @@ public class TravelGroupService {
 
     public Map<String, Integer> getPeakTravelTimes() {
         return Map.of();
-    }
-
-
-    private double getCo2UsageForTransport(TransportType transportType) {
-        return switch(transportType) {
-            case CAR -> 0.25;
-            case TRAM -> 0.06;
-            case BUS -> 0.06;
-            case TRAIN -> 0.05;
-            case BICYCLE -> 0.0;
-            case WALK -> 0.0;
-        };
     }
 
 

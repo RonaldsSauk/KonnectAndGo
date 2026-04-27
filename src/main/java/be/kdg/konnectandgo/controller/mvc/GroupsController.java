@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
@@ -39,8 +40,8 @@ public class GroupsController {
     @GetMapping
     @Transactional
     public String showGroups(
-            @RequestParam(required = false) Long startEventId,
-            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
             @RequestParam(required = false) String transport,
             Model model,
             @AuthenticationPrincipal OidcUser oidcUser) {
@@ -49,17 +50,23 @@ public class GroupsController {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         Long userId = currentUser.getUserId();
 
-        TransportType transportType = transport != null
+        GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
+        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+
+        TransportType transportType = transport != null && !transport.isEmpty()
                 ? TransportType.valueOf(transport.toUpperCase())
                 : null;
 
-        List<TravelGroup> groups = travelGroupService.getFilteredGroups(startEventId, destEventId, transportType);
+        List<TravelGroup> groups = travelGroupService.getFilteredGroups(
+                startEndpoint.getEventId(), destEndpoint.getEventId(), transportType);
 
         model.addAttribute("groups", groups);
+        model.addAttribute("start", start);
+        model.addAttribute("dest", dest);
+        model.addAttribute("startEndpoint", startEndpoint);
+        model.addAttribute("destEndpoint", destEndpoint);
         model.addAttribute("transportType", transportType);
         model.addAttribute("currentUserId", userId);
-        model.addAttribute("startEventId", startEventId);
-        model.addAttribute("destEventId", destEventId);
         model.addAttribute("events", eventService.getAllEvents());
 
         List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
@@ -74,13 +81,18 @@ public class GroupsController {
 
     @GetMapping("/create-form")
     public String showCreateForm(
-            @RequestParam(required = false) Long startEventId,
-            @RequestParam(required = false) Long destEventId,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
             @RequestParam(required = false) String transport,
             Model model) {
 
-        model.addAttribute("startEventId", startEventId);
-        model.addAttribute("destEventId", destEventId);
+        GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
+        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+
+        model.addAttribute("start", start);
+        model.addAttribute("dest", dest);
+        model.addAttribute("startEndpoint", startEndpoint);
+        model.addAttribute("destEndpoint", destEndpoint);
         model.addAttribute("transport", transport);
         model.addAttribute("events", eventService.getAllEvents());
         model.addAttribute("transportTypes", TransportType.values());
@@ -90,13 +102,17 @@ public class GroupsController {
 
 
     @PostMapping("/{groupId}/join")
-    public String joinGroup(@PathVariable Long groupId,
-                            @AuthenticationPrincipal OidcUser oidcUser) {
+    public String joinGroup(
+            @PathVariable Long groupId,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
+            @RequestParam(required = false) String transport,
+            @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         travelGroupService.joinGroup(groupId, currentUser.getUserId());
-        return "redirect:/groups";
+        return "redirect:" + buildGroupsRedirect(start, dest, transport);
     }
 
 
@@ -115,20 +131,28 @@ public class GroupsController {
 
 
     @PostMapping("/{groupId}/leave")
-    public String leaveGroup(@PathVariable Long groupId,
-                             @AuthenticationPrincipal OidcUser oidcUser) {
+    public String leaveGroup(
+            @PathVariable Long groupId,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
+            @RequestParam(required = false) String transport,
+            @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         travelGroupService.leaveGroup(groupId, currentUser.getUserId());
-        return "redirect:/groups";
+        return "redirect:" + buildGroupsRedirect(start, dest, transport);
     }
 
 
     @PostMapping("/{groupId}/cancel")
     @Transactional
-    public String cancelGroup(@PathVariable Long groupId,
-                              @AuthenticationPrincipal OidcUser oidcUser) {
+    public String cancelGroup(
+            @PathVariable Long groupId,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
+            @RequestParam(required = false) String transport,
+            @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -141,6 +165,15 @@ public class GroupsController {
         }
 
         travelGroupService.cancelGroup(groupId);
-        return "redirect:/groups";
+        return "redirect:" + buildGroupsRedirect(start, dest, transport);
+    }
+
+
+    private String buildGroupsRedirect(String start, String dest, String transport) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromPath("/groups");
+        if (start != null && !start.isEmpty())         builder.queryParam("start", start);
+        if (dest != null && !dest.isEmpty())           builder.queryParam("dest", dest);
+        if (transport != null && !transport.isEmpty()) builder.queryParam("transport", transport);
+        return builder.toUriString();
     }
 }
