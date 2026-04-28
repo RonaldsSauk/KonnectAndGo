@@ -49,6 +49,13 @@
     background: #4d535d;
 }
 
+button.travel-btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
 .travel-icon {
     display: flex;
     align-items: center;
