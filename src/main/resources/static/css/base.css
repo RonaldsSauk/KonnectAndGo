@@ -10,6 +10,20 @@
     --color-muted:    #aaaaaa;
 }
 
+html.light-mode {
+    --color-bg:      #F2F4F7;
+    --color-surface: #E0E3EA;
+    --color-accent:  #E6A800;
+    --color-light:   #222831;
+    --color-text:    #222831;
+    --color-muted:   #555555;
+    --color-danger:  #D72323;
+}
+
+html.light-mode .back-btn {
+    filter: none;
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
