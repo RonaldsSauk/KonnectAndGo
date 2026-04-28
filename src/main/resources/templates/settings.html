@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Settings – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/settings.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content settings-page">
+
+    <h1 class="settings-title">Settings</h1>
+
+    <section class="settings-card">
+        <div class="settings-row">
+            <div class="settings-label">
+                <span class="settings-label-text">Light mode</span>
+                <span class="settings-label-sub">Switch to a lighter colour scheme</span>
+            </div>
+            <label class="toggle" aria-label="Toggle light mode">
+                <input type="checkbox" id="themeToggle">
+                <span class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                </span>
+            </label>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    toggle.checked = localStorage.getItem('theme') === 'light';
+
+    toggle.addEventListener('change', () => {
+        if (toggle.checked) {
+            html.classList.add('light-mode');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.remove('light-mode');
+            localStorage.setItem('theme', 'dark');
+        }
+    });
+</script>
+
+</body>
+</html>

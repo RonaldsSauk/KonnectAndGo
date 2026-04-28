@@ -1,11 +1,11 @@
 package be.kdg.konnectandgo.service;
 
-import be.kdg.konnectandgo.controller.api.dto.RegisterUserRequest;
+import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.domain.UserRole;
-import be.kdg.konnectandgo.repository.TravelGroupRepository;
-import be.kdg.konnectandgo.repository.UserRepository;
+import be.kdg.konnectandgo.repository.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,10 +20,23 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final TravelGroupMemberRepository travelGroupMemberRepository;
+    private final MessageRepository messageRepository;
+    private final ReportRepository reportRepository;
+    private final JoinRequestRepository joinRequestRepository;
 
-    public UserService(UserRepository userRepository, TravelGroupRepository travelGroupRepository) {
+    public UserService(UserRepository userRepository,
+                       TravelGroupRepository travelGroupRepository,
+                       TravelGroupMemberRepository travelGroupMemberRepository,
+                       MessageRepository messageRepository,
+                       ReportRepository reportRepository,
+                       JoinRequestRepository joinRequestRepository) {
         this.userRepository = userRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.travelGroupMemberRepository = travelGroupMemberRepository;
+        this.messageRepository = messageRepository;
+        this.reportRepository = reportRepository;
+        this.joinRequestRepository = joinRequestRepository;
     }
 
     public void completeUserProfile(String email, LocalDate birthday, String program) {
@@ -32,6 +45,15 @@ public class UserService {
 
         user.setBirthday(birthday);
         user.setProgram(program);
+        userRepository.save(user);
+    }
+
+    public void updateUserProfile(Long userId, String firstName, String lastName, LocalDate birthday) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("No user found with ID: " + userId));
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setBirthday(birthday);
         userRepository.save(user);
     }
 
@@ -63,7 +85,25 @@ public class UserService {
         return userRepository.findById(userId);
     }
 
+    @Transactional
     public void deleteUser(Long userId) {
+        // Remove reports involving this user
+        reportRepository.deleteByUserId(userId);
+
+        // Remove join requests made by this user
+        joinRequestRepository.deleteByRequesterUserId(userId);
+
+        // Remove messages sent by this user
+        messageRepository.deleteBySenderUserId(userId);
+
+        // Remove memberships in travel groups where user is a member
+        travelGroupMemberRepository.deleteByUserUserId(userId);
+
+        // Delete travel groups hosted by this user (cascades to group chat → messages + members)
+        List<TravelGroup> hostedGroups = travelGroupRepository.findByHostUserId(userId);
+        travelGroupRepository.deleteAll(hostedGroups);
+
+        // Delete the user (DB cascade removes group_chat_members)
         userRepository.deleteById(userId);
     }
 
