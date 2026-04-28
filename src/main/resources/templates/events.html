@@ -1,96 +1,75 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title>KonnectAndGo</title>
-    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css" />
-
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Events – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
+<body>
 
-<body class="d-flex flex-column h-100">
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
 
-<main class="container">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Events</h1>
-
-        <div class="d-flex gap-2">
-            <a href="/map" class="btn btn-outline-secondary">
-                <i class="bi bi-map"></i> Map
-            </a>
-            <a href="/new-event" class="btn btn-primary">
-                Add Event
-            </a>
-        </div>
+<main class="page-content">
+    <div class="events-header">
+        <h1 class="page-heading">Events</h1>
+        <a href="/new-event" class="add-event-btn">+ Add Event</a>
     </div>
 
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>Type</th>
-            <th>Hosted By</th>
-            <th>Description</th>
-            <th>Address</th>
-            <th>Verified</th>
-            <th></th>
-            <th></th>
-        </tr>
-        </thead>
+    <div class="events-list" id="eventTableBody">
+        <div th:each="event : ${allEvents}"
+             class="event-card"
+             th:id="'event-' + ${event.eventId}">
 
-        <tbody id="eventTableBody">
-        <tr th:each="event : ${allEvents}"
-            th:id="'event-' + ${event.eventId}">
+            <p class="event-type" th:text="${event.eventType}"></p>
+            <p class="event-host" th:text="'Hosted by ' + ${event.hostedBy}"></p>
+            <p class="event-description" th:text="${event.description}"></p>
+            <p class="event-address">📍 <span th:text="${event.address}"></span></p>
 
-            <td th:text="${event.eventType}"></td>
-            <td th:text="${event.hostedBy}"></td>
-            <td th:text="${event.description}"></td>
-            <td th:text="${event.address}"></td>
-            <td th:text="${event.verified}"></td>
+            <span class="event-verified-badge verified-status"
+                  th:classappend="${event.verified} ? 'verified' : 'pending'"
+                  th:text="${event.verified} ? 'Verified' : 'Pending'"></span>
 
-            <td>
-                <a class="btn btn-sm btn-secondary"
-                   th:href="@{/event(id=${event.eventId})}">
-                    Details
-                </a>
-            </td>
+            <div class="event-actions">
+                <a class="btn-event btn-details"
+                   th:href="@{/event(id=${event.eventId})}">Details</a>
 
-            <td>
-
-                <!-- confirm -->
                 <button type="button"
-                        class="btn btn-sm btn-success confirm-btn"
-                        th:classappend="${event.verified} ? 'd-none'">
-                    <i class="bi bi-check-square"></i>
+                        class="btn-event btn-confirm confirm-btn"
+                        th:classappend="${event.verified} ? ' d-none'">
+                    ✓ Confirm
                 </button>
 
-                <!-- decline -->
                 <button type="button"
-                        class="btn btn-sm btn-warning decline-btn"
-                        th:classappend="${event.verified} ? 'd-none'">
-                    <i class="bi bi-x-square"></i>
+                        class="btn-event btn-decline decline-btn"
+                        th:classappend="${event.verified} ? ' d-none'">
+                    ✗ Decline
                 </button>
 
-                <!-- delete -->
                 <button type="button"
-                        class="btn btn-sm btn-danger delete-btn"
-                        th:classappend="${!event.verified} ? 'd-none'">
-                    <i class="bi bi-trash3"></i>
+                        class="btn-event btn-delete delete-btn"
+                        th:classappend="${!event.verified} ? ' d-none'">
+                    🗑 Delete
                 </button>
+            </div>
+        </div>
 
-            </td>
-
-        </tr>
-        </tbody>
-
-    </table>
-
+        <div th:if="${#lists.isEmpty(allEvents)}" class="empty-events">
+            No events yet.
+        </div>
+    </div>
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>
