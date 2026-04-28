@@ -28,7 +28,9 @@ public class DeLijnApiController {
             @RequestParam String destination,
             @RequestParam String transport,
             @RequestParam(required = false) String departureTime,
-            @RequestParam(required = false) String startingLocation) {
+            @RequestParam(required = false) String startingLocation,
+            @RequestParam(required = false) Double startLat,
+            @RequestParam(required = false) Double startLon) {
 
         log.info("De Lijn summary requested: origin='{}' destination='{}' transport='{}' time='{}'",
                 startingLocation, destination, transport, departureTime);
@@ -40,7 +42,7 @@ public class DeLijnApiController {
             return ResponseEntity.badRequest().build();
         }
 
-        DeLijnStopSummaryDto summary = deLijnService.getStopSummary(destination, transportType, departureTime, startingLocation);
+        DeLijnStopSummaryDto summary = deLijnService.getStopSummary(destination, transportType, departureTime, startingLocation, startLat, startLon);
 
         if (summary == null) {
             return ResponseEntity.noContent().build();
