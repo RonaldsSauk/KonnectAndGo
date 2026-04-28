@@ -1,63 +1,58 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title>KonnectAndGo</title>
-    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
-
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>New Event – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
+<body>
 
-<body class="d-flex flex-column h-100">
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
 
-<main class="container">
+<main class="page-content new-event-page">
+    <h1 class="page-heading" style="margin-bottom: 20px;">Create Event</h1>
 
-    <h1>Create Event</h1>
-
-    <div class="row my-3">
-
-        <div class="col-4">
-            <label for="eventTypeInput" class="form-label">Event Type</label>
-            <input id="eventTypeInput" class="form-control">
+    <div class="event-form">
+        <div class="form-card">
+            <div class="form-field">
+                <label for="eventTypeInput" class="form-label">Event Type</label>
+                <input id="eventTypeInput" class="form-input" placeholder="e.g. Concert, Festival…">
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-field">
+                <label for="hostedByInput" class="form-label">Hosted By</label>
+                <input id="hostedByInput" class="form-input" placeholder="Organiser name">
+            </div>
         </div>
 
-        <div class="col-4">
-            <label for="hostedByInput" class="form-label">Hosted By</label>
-            <input id="hostedByInput" class="form-control">
-        </div>
-
-    </div>
-
-    <div class="row my-3">
-
-        <div class="col-6">
-            <label for="descriptionInput" class="form-label">Description</label>
-            <input id="descriptionInput" class="form-control">
-        </div>
-
-        <div class="col-6">
-            <label for="addressInput" class="form-label">Address</label>
-            <input id="addressInput" class="form-control">
-        </div>
-
-    </div>
-
-    <div class="row mt-3">
-        <div>
-            <button id="addButton"
-                    type="button"
-                    class="btn btn-success">
-                Create Event
-            </button>
+        <div class="form-card">
+            <div class="form-field">
+                <label for="descriptionInput" class="form-label">Description</label>
+                <input id="descriptionInput" class="form-input" placeholder="Short description">
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-field">
+                <label for="addressInput" class="form-label">Address</label>
+                <input id="addressInput" class="form-input" placeholder="Event address">
+            </div>
         </div>
     </div>
-
 </main>
+
+<div class="new-event-actions">
+    <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
+    <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>

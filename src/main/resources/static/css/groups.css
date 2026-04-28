@@ -395,7 +395,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 100px;
+    margin-bottom: 180px;
 }
 
 .groups-list {
@@ -701,7 +701,7 @@
     align-items: center;
     justify-content: center;
     padding: 40px 20px;
-    margin-bottom: 100px;
+    margin-bottom: 180px;
 }
 
 .empty-state {
@@ -716,7 +716,7 @@
 
 .bottom-action-bar {
     position: fixed;
-    bottom: 0;
+    bottom: 80px;
     left: 0;
     right: 0;
     padding: 12px 20px 20px 20px;
@@ -793,6 +793,7 @@
 
     .bottom-action-bar {
         padding: 10px 16px 16px 16px;
+        bottom: 80px;
     }
 }
 

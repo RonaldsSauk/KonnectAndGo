@@ -79,7 +79,7 @@ for (const confirmButton of confirmButtons) {
 async function confirmEvent(event) {
 
     const button = event.target.closest("button")
-    const tableRow = button.closest("tr")
+    const tableRow = button.closest(".event-card")
 
     const eventId =
         tableRow.id.substring(tableRow.id.lastIndexOf('-') + 1)
@@ -98,8 +98,10 @@ async function confirmEvent(event) {
         declineBtn.classList.add("d-none")
         deleteBtn.classList.remove("d-none")
 
-        const verifiedCell = tableRow.querySelector("td:nth-child(5)");
-        verifiedCell.textContent = "true";
+        const verifiedBadge = tableRow.querySelector(".verified-status")
+        verifiedBadge.textContent = "Verified"
+        verifiedBadge.classList.remove("pending")
+        verifiedBadge.classList.add("verified")
 
     } else {
         alert("Could not confirm event")
@@ -125,7 +127,7 @@ for (const deleteButton of deleteButtons) {
 async function deleteEvent(event) {
 
     const button = event.target.closest("button")
-    const tableRow = button.closest("tr")
+    const tableRow = button.closest(".event-card")
 
     const eventId =
         tableRow.id.substring(tableRow.id.lastIndexOf('-') + 1)
