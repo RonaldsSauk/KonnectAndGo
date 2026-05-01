@@ -1,7 +1,7 @@
 # === Stage 1: Build ===
 FROM gradle:8.14-jdk21 AS builder
 WORKDIR /app
-COPY build.gradle settings.gradle ./
+COPY build.gradle.kts settings.gradle.kts ./
 COPY src ./src
 RUN gradle build -x test --no-daemon
 
