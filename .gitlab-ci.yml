@@ -67,6 +67,10 @@ deploy_to_vm:
   image: google/cloud-sdk:latest
   services:
     - docker:24.0.5-dind
+  variables:
+    # This tells the Docker CLI to talk to the 'dind' service in the background
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
     - gcloud auth activate-service-account --key-file=$GCP_SERVICE_ACCOUNT_KEY
     - gcloud config set project $GCP_PROJECT_ID
