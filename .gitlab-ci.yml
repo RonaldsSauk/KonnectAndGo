@@ -1,4 +1,4 @@
-image: gradle:8.5-jdk17
+image: gradle:8.14-jdk21
 
 stages:
   - provision
@@ -55,8 +55,8 @@ deploy_to_vm:
   services:
     - docker:24.0.5-dind
   script:
-    - VM_IP=$(gcloud compute instances describe app-server-vm --zone=europe-west1-b --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
-    - DB_IP=$(gcloud sql instances describe postgres-prod-db --format='get(ipAddresses[0].ipAddress)')
+    - VM_IP=$(gcloud compute instances describe konnect-and-go-vm --zone=europe-west1-b --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+    - DB_IP=$(gcloud sql instances describe konnect-and-go-db --format='get(ipAddresses[0].ipAddress)')
 
     # Prepare SSH
     - chmod 600 $SSH_PRIVATE_KEY
