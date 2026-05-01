@@ -68,6 +68,9 @@ deploy_to_vm:
   services:
     - docker:24.0.5-dind
   script:
+    - gcloud auth activate-service-account --key-file=$GCP_SERVICE_ACCOUNT_KEY
+    - gcloud config set project $GCP_PROJECT_ID
+
     - VM_IP=$(gcloud compute instances describe konnect-and-go-vm --zone=europe-west1-b --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
     - DB_IP=$(gcloud sql instances describe konnect-and-go-db --format='get(ipAddresses[0].ipAddress)')
 
