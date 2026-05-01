@@ -13,7 +13,6 @@ gcloud compute firewall-rules create allow-web-ssh \
     --target-tags=web-server || true
 
 echo "2. Creating GCE VM..."
-# Notice the metadata flag adds your SSH public key so the ubuntu user can log in!
 gcloud compute instances create $VM_NAME \
     --zone=$ZONE \
     --machine-type=e2-micro \
@@ -32,7 +31,7 @@ VM_IP=$(gcloud compute instances describe $VM_NAME --zone=$ZONE --format='get(ne
 
 echo "4. Creating Cloud SQL Instance..."
 gcloud sql instances create $DB_NAME \
-    --database-version=POSTGRES_15 \
+    --database-version=POSTGRES_18 \
     --tier=db-f1-micro \
     --region=$REGION \
     --authorized-networks=$VM_IP || true
