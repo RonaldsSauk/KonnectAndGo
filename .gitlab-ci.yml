@@ -43,6 +43,19 @@ build_app:
 
 test_app:
   stage: test
+  # This spins up a temporary Postgres database just for this job
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+  # These variables configure the temporary DB and override Spring's application.properties
+  variables:
+    POSTGRES_DB: testdb
+    POSTGRES_USER: testuser
+    POSTGRES_PASSWORD: testpass
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testdb
+    SPRING_DATASOURCE_USERNAME: testuser
+    SPRING_DATASOURCE_PASSWORD: testpass
+    SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
   script:
     - gradle test --no-daemon
   artifacts:
