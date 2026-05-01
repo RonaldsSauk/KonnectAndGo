@@ -1,4 +1,21 @@
 #!/bin/bash
+
+# 1. Wait for Ubuntu's background security updates to finish so we don't hit a lock
+echo "Waiting for apt lock to release..."
+while sudo fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do sleep 5; done
+
+# 2. Install everything
+echo "Installing dependencies..."
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io nginx postgresql-client certbot python3-certbot-nginx
+
+# 3. Start Docker
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# 4. Create the Nginx port config
+echo 'set $app_port 8080;' | sudo tee /etc/nginx/active_port.conf
+
 set -e
 DOMAIN=$1
 DUCKDNS_TOKEN=$2

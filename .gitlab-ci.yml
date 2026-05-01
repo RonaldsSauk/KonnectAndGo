@@ -24,7 +24,7 @@ provision_infrastructure:
     - chmod 600 $SSH_PRIVATE_KEY
     - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
     - echo "Waiting for VM to fully boot..."
-    - sleep 180
+    - sleep 45
     - ssh-keyscan -H $VM_IP >> ~/.ssh/known_hosts
 
     # 4. Copy and execute proxy setup
