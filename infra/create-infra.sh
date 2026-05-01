@@ -3,8 +3,8 @@ set -e
 
 REGION="europe-west1"
 ZONE="europe-west1-b"
-VM_NAME="app-server-vm"
-DB_NAME="konnect_and_go"
+VM_NAME="konnect-and-go-vm"
+DB_NAME="konnect-and-go-db"
 DB_USER="postgres"
 
 echo "1. Creating Firewall Rules..."
