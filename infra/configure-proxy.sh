@@ -13,8 +13,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io nginx postgresq
 sudo systemctl enable docker
 sudo systemctl start docker
 
-# 4. Create the Nginx port config
-echo 'set $app_port 8080;' | sudo tee /etc/nginx/active_port.conf
+echo 'upstream spring_app { server 127.0.0.1:8080; }' | sudo tee /etc/nginx/conf.d/active_port.conf
 
 set -e
 DOMAIN=$1
@@ -30,10 +29,9 @@ cat <<EOF | sudo tee /etc/nginx/sites-available/default
 server {
     listen 80;
     server_name $DOMAIN;
-    include /etc/nginx/active_port.conf;
 
     location / {
-        proxy_pass http://127.0.0.1:\$app_port;
+        proxy_pass http://spring_app;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;

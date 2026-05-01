@@ -25,9 +25,12 @@ docker run -d --name app-$IDLE_ENV -p $IDLE_PORT:8080 \
   -e SPRING_DATASOURCE_PASSWORD="$DB_PASS" \
   $NEW_IMAGE
 
-sleep 20 # Wait for Spring Boot to start
+# Wait for Spring Boot to start
+sleep 20
 
-echo "set \$app_port $IDLE_PORT;" | sudo tee /etc/nginx/conf.d/active_port.conf
+# UPDATE NGINX WITH UPSTREAM BLOCK
+echo "upstream spring_app { server 127.0.0.1:$IDLE_PORT; }" | sudo tee /etc/nginx/conf.d/active_port.conf
+
 sudo systemctl reload nginx
 
 docker stop app-$ACTIVE_ENV || true
