@@ -93,7 +93,7 @@ deploy_to_vm:
     # Deploy to VM
     - scp -i $SSH_PRIVATE_KEY infra/deploy.sh ubuntu@$VM_IP:/tmp/deploy.sh
     - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD"
-    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "bash /tmp/deploy.sh $IMAGE_TAG $DB_IP $DB_PASSWORD"
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/deploy.sh $IMAGE_TAG $DB_IP $DB_PASSWORD"
   only:
     - main
 
