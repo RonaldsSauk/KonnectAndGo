@@ -17,7 +17,7 @@ echo "2. Creating GCE VM..."
 gcloud compute instances create $VM_NAME \
     --zone=$ZONE \
     --machine-type=e2-micro \
-    --image-family=ubuntu-2404-lts \
+    --image-family=ubuntu-2404-lts-amd64 \
     --image-project=ubuntu-os-cloud \
     --tags=web-server \
     --metadata=ssh-keys="ubuntu:$SSH_PUBLIC_KEY",startup-script="#!/bin/bash
