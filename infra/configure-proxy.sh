@@ -13,7 +13,7 @@ cat <<EOF | sudo tee /etc/nginx/sites-available/default
 server {
     listen 80;
     server_name $DOMAIN;
-    include /etc/nginx/conf.d/active_port.conf;
+    include /etc/nginx/active_port.conf;
 
     location / {
         proxy_pass http://127.0.0.1:\$app_port;
