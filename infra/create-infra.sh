@@ -24,7 +24,7 @@ gcloud compute instances create $VM_NAME \
       apt-get install -y docker.io nginx postgresql-client certbot python3-certbot-nginx
       systemctl enable docker
       systemctl start docker
-      echo 'set \$app_port 8080;' > /etc/nginx/conf.d/active_port.conf"
+      echo 'set \$app_port 8080;' > /etc/nginx/conf.d/active_port.conf" || true
 
 echo "3. Fetching VM IP..."
 VM_IP=$(gcloud compute instances describe $VM_NAME --zone=$ZONE --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
@@ -32,6 +32,7 @@ VM_IP=$(gcloud compute instances describe $VM_NAME --zone=$ZONE --format='get(ne
 echo "4. Creating Cloud SQL Instance..."
 gcloud sql instances create $DB_NAME \
     --database-version=POSTGRES_18 \
+    --edition=ENTERPRISE \
     --tier=db-f1-micro \
     --region=$REGION \
     --authorized-networks=$VM_IP || true
