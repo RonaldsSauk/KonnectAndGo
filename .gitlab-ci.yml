@@ -24,12 +24,12 @@ provision_infrastructure:
     - chmod 600 $SSH_PRIVATE_KEY
     - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
     - echo "Waiting for VM to fully boot..."
-    - sleep 45
+    - sleep 180
     - ssh-keyscan -H $VM_IP >> ~/.ssh/known_hosts
 
     # 4. Copy and execute proxy setup
     - scp -i $SSH_PRIVATE_KEY infra/configure-proxy.sh ubuntu@$VM_IP:/tmp/configure-proxy.sh
-    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "bash /tmp/configure-proxy.sh $DUCKDNS_DOMAIN $DUCKDNS_TOKEN $TEAM_EMAIL"
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/configure-proxy.sh $DUCKDNS_DOMAIN $DUCKDNS_TOKEN $TEAM_EMAIL"
   only:
     - main
 
