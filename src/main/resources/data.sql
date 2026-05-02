@@ -61,3 +61,8 @@ VALUES (1,  1,  1, 51.2100, 4.4000),
        (29, 14, 1, 51.2212, 4.3302),
        (30, 14, 3, 51.2215, 4.3305)
     ON CONFLICT (travel_group_member_id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('users', 'user_id'), coalesce(max(user_id), 0) + 1, false) FROM users;
+SELECT setval(pg_get_serial_sequence('events', 'event_id'), coalesce(max(event_id), 0) + 1, false) FROM events;
+SELECT setval(pg_get_serial_sequence('travel_groups', 'travel_group_id'), coalesce(max(travel_group_id), 0) + 1, false) FROM travel_groups;
+SELECT setval(pg_get_serial_sequence('travel_group_members', 'travel_group_member_id'), coalesce(max(travel_group_member_id), 0) + 1, false) FROM travel_group_members;
