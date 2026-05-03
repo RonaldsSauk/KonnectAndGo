@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.springframework.org/security/tags" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -27,10 +27,14 @@
         <a href="/settings" class="menu-link">Settings</a>
         <a href="/report" class="menu-link">Report Issue</a>
 
-        <hr class="menu-divider">
+        <hr class="menu-divider" sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">
 
-        <a href="/moderator" class="menu-link moderator-link">Moderator Dashboard</a>
-        <a href="/admin" class="menu-link admin-link">Admin Dashboard</a>
+        <a href="/moderator" class="menu-link moderator-link" sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">
+            Moderator Dashboard
+        </a>
+        <a href="/admin" class="menu-link admin-link" sec:authorize="hasRole('ADMIN') or hasRole('SUPERADMIN')">
+            Admin Dashboard
+        </a>
 
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="menu-link">Log Out</button>

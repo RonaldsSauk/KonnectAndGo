@@ -34,6 +34,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    private boolean isActive = true;
+    private boolean isSuspended = false;
+    private boolean isBlocked = false;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
@@ -61,5 +65,21 @@ public class User {
 
     public void leaveChat(GroupChat chat) {
         chat.removeMember(this);
+    }
+
+    public void suspend() {
+        this.isSuspended = true;
+        this.isActive = false;
+    }
+
+    public void block() {
+        this.isBlocked = true;
+        this.isActive = false;
+    }
+
+    public void activate() {
+        this.isActive = true;
+        this.isSuspended = false;
+        this.isBlocked = false;
     }
 }

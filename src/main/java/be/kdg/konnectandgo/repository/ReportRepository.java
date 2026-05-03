@@ -11,4 +11,7 @@ import java.util.Optional;
 public interface ReportRepository extends JpaRepository<Report, Long> {
     @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message WHERE r.status = :status")
     List<Report> findByStatus(ReportStatus status);
+
+    @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message")
+    List<Report> findAll();
 }
