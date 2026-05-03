@@ -3,6 +3,8 @@ set -e
 NEW_IMAGE=$1
 DB_IP=$2
 DB_PASS=$3
+GOOGLE_CLIENT_ID=$4
+GOOGLE_CLIENT_SECRET=$5
 
 docker pull $NEW_IMAGE
 
@@ -23,6 +25,8 @@ docker run -d --name app-$IDLE_ENV -p $IDLE_PORT:8080 \
   -e SPRING_DATASOURCE_URL="jdbc:postgresql://$DB_IP:5432/postgres" \
   -e SPRING_DATASOURCE_USERNAME="postgres" \
   -e SPRING_DATASOURCE_PASSWORD="$DB_PASS" \
+  -e GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" \
+  -e GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" \
   $NEW_IMAGE
 
 # Wait for Spring Boot to start
