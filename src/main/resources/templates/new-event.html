@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>New Event – KonnectAndGo</title>
-    <link rel="stylesheet" th:href="@{/css/base.css}">
-    <link rel="stylesheet" th:href="@{/css/events.css}">
+    <title>KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
+
     <script src="/js/events.js" type="module"></script>
 </head>
 <body>

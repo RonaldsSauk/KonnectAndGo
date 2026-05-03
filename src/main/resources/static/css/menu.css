@@ -29,7 +29,7 @@
 }
 
 .notification-badge {
-    display: inline-block;
+    display: none;
     background: var(--color-accent);
     color: var(--color-bg);
     padding: 2px 6px;
@@ -45,4 +45,19 @@ button.menu-link {
     border: none;
     cursor: pointer;
     font-family: inherit;
+}
+
+.menu-divider {
+    margin: 15px 0;
+    border: none;
+    border-top: 1px solid var(--color-bg);
+    width: 100%;
+}
+
+.menu-link.moderator-link {
+    color: #4c6ef5;
+}
+
+.menu-link.admin-link {
+    color: #ff922b;
 }

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Travel Groups – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/groups.css}">
 </head>
@@ -87,7 +88,7 @@
 
                 <!-- Action Buttons -->
                 <div class="group-actions"
-                     th:with="userMemberIds=${group.members.![user.userId]},userInGroup=${#lists.contains(userMemberIds, currentUserId)}">
+                     th:with="userInGroup=${userInGroupMap[group.travelGroupId]}">
 
                     <!-- Join button (if user is not in group) -->
                     <form th:if="${!userInGroup}" method="post" th:action="@{/groups/join}" class="join-form">
