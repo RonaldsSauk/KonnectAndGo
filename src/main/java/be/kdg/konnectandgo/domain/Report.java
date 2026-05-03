@@ -39,6 +39,10 @@ public class Report {
     public Report() {
     }
 
+    public void review() {
+        this.status = ReportStatus.REVIEWED;
+    }
+
     public void resolve() {
         this.status = ReportStatus.RESOLVED;
     }

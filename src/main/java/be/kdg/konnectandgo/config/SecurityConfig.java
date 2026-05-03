@@ -4,15 +4,19 @@ import be.kdg.konnectandgo.security.GoogleCloudOrganizationDomainAuthorizationRe
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import be.kdg.konnectandgo.service.OAuth2UserService;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 
 @Configuration
+@EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
@@ -36,10 +40,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/js/**", "/css/**", "/webjars/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/").permitAll()
                         .requestMatchers(HttpMethod.GET, "/error").permitAll()
-                        .requestMatchers("/gs-guide-websocket/**").authenticated()
+                        .requestMatchers("/gs-guide-websocket/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/gs-guide-websocket/**", "/api/**")
+                )
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
                         .authorizationEndpoint(authz -> authz
@@ -50,8 +56,12 @@ public class SecurityConfig {
                         )
                 )
                 .exceptionHandling(exceptions -> exceptions
+                        .defaultAccessDeniedHandlerFor(
+                                new AccessDeniedHandlerImpl(),
+                                request -> request.getRequestURI().startsWith("/api/")
+                        )
                         .defaultAuthenticationEntryPointFor(
-                                new Http403ForbiddenEntryPoint(),
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 request -> request.getRequestURI().startsWith("/api/")
                         )
                         .defaultAuthenticationEntryPointFor(

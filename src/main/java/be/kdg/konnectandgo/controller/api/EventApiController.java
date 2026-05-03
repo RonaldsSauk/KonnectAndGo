@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.controller.api;
 
 import be.kdg.konnectandgo.controller.api.dto.*;
+import be.kdg.konnectandgo.security.ModeratorOnly;
 import be.kdg.konnectandgo.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -63,6 +64,7 @@ public class EventApiController {
         );
     }
 
+    @ModeratorOnly
     @PatchMapping("{eventId}")
     public ResponseEntity<Void> updateEvent(
             @PathVariable long eventId,
@@ -81,6 +83,7 @@ public class EventApiController {
         }
     }
 
+    @ModeratorOnly
     @PatchMapping("{eventId}/verify")
     public ResponseEntity<Void> verifyEvent(@PathVariable long eventId) {
 
@@ -91,6 +94,7 @@ public class EventApiController {
         }
     }
 
+    @ModeratorOnly
     @DeleteMapping("{eventId}")
     public ResponseEntity<Void> deleteEvent(@PathVariable long eventId) {
 
