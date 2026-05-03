@@ -41,7 +41,7 @@
             <div class="mode-panel mode-custom" th:attr="hidden=${!startEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="startAddress" class="form-input address-input"
-                           th:value="${startEndpoint.address}"
+                           th:value="${startEndpoint.customLocation}"
                            placeholder="Enter starting address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
@@ -74,7 +74,7 @@
             <div class="mode-panel mode-custom" th:attr="hidden=${!destEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="destAddress" class="form-input address-input"
-                           th:value="${destEndpoint.address}"
+                           th:value="${destEndpoint.customLocation}"
                            placeholder="Enter destination address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>

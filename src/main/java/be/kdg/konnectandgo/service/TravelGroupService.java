@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class TravelGroupService {
@@ -106,7 +107,7 @@ public class TravelGroupService {
         group.setTransportType(dto.transport());
         group.setCo2Usage(transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm());
         group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
-        group.setDepartureTime(dto.departureTime());
+        group.setDepartureTime(dto.departureTime() != null ? dto.departureTime().toString() : null);
         group.setNotes(dto.notes());
 
         transportTypeStrategyRegistry.forType(dto.transport()).validate(group);
@@ -225,8 +226,14 @@ public class TravelGroupService {
     public TransportType getMostPopularTransport() {
         List<TravelGroup> allGroups = travelGroupRepository.findAll();
         return allGroups.stream()
+            .filter(g -> g.getTransportType() != null)
             .map(TravelGroup::getTransportType)
-            .reduce((a, b) -> a)
+            .collect(Collectors.groupingBy(
+                    type -> type,
+                    Collectors.counting()))
+            .entrySet().stream()
+            .max(Map.Entry.comparingByValue())
+            .map(Map.Entry::getKey)
             .orElse(null);
     }
 

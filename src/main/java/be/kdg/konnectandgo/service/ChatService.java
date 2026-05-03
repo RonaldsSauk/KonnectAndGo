@@ -56,7 +56,7 @@ public class ChatService {
         if (travelGroup == null) return Optional.empty();
 
         if (availableSeats != null) travelGroup.setAvailableSeats(availableSeats);
-        if (departureTime != null ) travelGroup.setDepartureTime(departureTime);
+        if (departureTime != null) travelGroup.setDepartureTime(departureTime.toString());
         if (notes != null && !notes.isEmpty()) travelGroup.setNotes(notes);
 
         var groupChat = new GroupChat(chatTitle, travelGroup);

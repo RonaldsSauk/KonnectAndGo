@@ -27,4 +27,19 @@ public class TravelController {
         model.addAttribute("events", eventService.getAllEvents());
         return "travel";
     }
+
+    @GetMapping("/transport")
+    public String transport(
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
+            Model model) {
+        GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
+        GroupEndpoint destEndpoint = GroupEndpoint.parse(dest);
+        model.addAttribute("start", start);
+        model.addAttribute("dest", dest);
+        model.addAttribute("startEndpoint", startEndpoint);
+        model.addAttribute("destEndpoint", destEndpoint);
+        model.addAttribute("events", eventService.getAllEvents());
+        return "transport";
+    }
 }

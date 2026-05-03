@@ -39,7 +39,8 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.members m " +
            "LEFT JOIN FETCH m.user " +
            "LEFT JOIN FETCH g.host " +
-           "WHERE g.host.userId = :userId")
+           "LEFT JOIN FETCH g.host.user " +
+           "WHERE g.host.user.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);
 
     List<TravelGroup> getTravelGroupsByStartEventAndTransportType(Event startEvent, TransportType transportType);
@@ -53,15 +54,10 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.members m2 " +
            "LEFT JOIN FETCH m2.user " +
            "LEFT JOIN FETCH g.host " +
-           "WHERE m.user.userId = :userId AND g.host.userId <> :userId")
+           "LEFT JOIN FETCH g.host.user " +
+           "WHERE m.user.userId = :userId AND g.host.user.userId <> :userId")
     List<TravelGroup> findJoinedByUserId(@Param("userId") Long userId);
 
-    @Query("SELECT DISTINCT g FROM TravelGroup g " +
-           "LEFT JOIN FETCH g.members m " +
-           "LEFT JOIN FETCH m.user " +
-           "LEFT JOIN FETCH g.host " +
-           "LEFT JOIN FETCH g.event")
-    List<TravelGroup> findAllWithDetails();
     boolean existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
             Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
 }
