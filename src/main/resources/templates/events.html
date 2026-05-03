@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <title>Events – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
@@ -11,6 +7,7 @@
     <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
+<body>
 
 <body>
 
@@ -69,6 +66,8 @@
 </div>
 
 <!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>

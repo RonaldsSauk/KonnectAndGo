@@ -43,6 +43,10 @@ public class OAuth2UserService extends OidcUserService {
         user.setOriginalId(oidcUser.getSubject());
         user.setFirstName(oidcUser.getGivenName());
         user.setLastName(oidcUser.getFamilyName());
+        String picture = oidcUser.getAttribute("picture");
+        if (picture != null) {
+            user.setProfilePictureUrl(picture);
+        }
         userRepository.save(user);
 
         // Add role as authority to the OidcUser

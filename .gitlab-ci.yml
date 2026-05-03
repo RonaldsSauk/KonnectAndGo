@@ -1,0 +1,107 @@
+image: gradle:8.14-jdk21
+
+stages:
+  - provision
+  - build
+  - test
+  - deploy
+  - destroy
+
+provision_infrastructure:
+  stage: provision
+  image: google/cloud-sdk:latest
+  script:
+    - gcloud auth activate-service-account --key-file=$GCP_SERVICE_ACCOUNT_KEY
+    - gcloud config set project $GCP_PROJECT_ID
+
+    # 1. Provision GCP Resources
+    - bash infra/create-infra.sh
+
+    # 2. Get VM IP dynamically
+    - VM_IP=$(gcloud compute instances describe konnect-and-go-vm --zone=europe-west1-b --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+
+    # 3. Secure SSH key permissions
+    - chmod 600 $SSH_PRIVATE_KEY
+    - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
+    - echo "Waiting for VM to fully boot..."
+    - sleep 45
+    - ssh-keyscan -H $VM_IP >> ~/.ssh/known_hosts
+
+    # 4. Copy and execute proxy setup
+    - scp -i $SSH_PRIVATE_KEY infra/configure-proxy.sh ubuntu@$VM_IP:/tmp/configure-proxy.sh
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/configure-proxy.sh $DUCKDNS_DOMAIN $DUCKDNS_TOKEN $TEAM_EMAIL"
+  only:
+    - main
+
+build_app:
+  stage: build
+  script:
+    - gradle assemble --no-daemon
+  artifacts:
+    paths:
+      - build/libs/*.jar
+
+test_app:
+  stage: test
+  # This spins up a temporary Postgres database just for this job
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+  # These variables configure the temporary DB and override Spring's application.properties
+  variables:
+    POSTGRES_DB: testdb
+    POSTGRES_USER: testuser
+    POSTGRES_PASSWORD: testpass
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testdb
+    SPRING_DATASOURCE_USERNAME: testuser
+    SPRING_DATASOURCE_PASSWORD: testpass
+    SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+  script:
+    - gradle test --no-daemon
+  artifacts:
+    reports:
+      junit: build/test-results/test/TEST-*.xml
+
+deploy_to_vm:
+  stage: deploy
+  image: google/cloud-sdk:latest
+  services:
+    - docker:24.0.5-dind
+  variables:
+    # This tells the Docker CLI to talk to the 'dind' service in the background
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - apt-get update && apt-get install -y docker.io
+
+    - gcloud auth activate-service-account --key-file=$GCP_SERVICE_ACCOUNT_KEY
+    - gcloud config set project $GCP_PROJECT_ID
+
+    - VM_IP=$(gcloud compute instances describe konnect-and-go-vm --zone=europe-west1-b --format='get(networkInterfaces[0].accessConfigs[0].natIP)')
+    - DB_IP=$(gcloud sql instances describe konnect-and-go-db --format='get(ipAddresses[0].ipAddress)')
+
+    # Prepare SSH
+    - chmod 600 $SSH_PRIVATE_KEY
+    - mkdir -p ~/.ssh && ssh-keyscan -H $VM_IP >> ~/.ssh/known_hosts
+
+    # Push to Docker Hub
+    - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+    - IMAGE_TAG=$DOCKER_USERNAME/my-spring-app:$CI_COMMIT_SHORT_SHA
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+
+    # Deploy to VM
+    - scp -i $SSH_PRIVATE_KEY infra/deploy.sh ubuntu@$VM_IP:/tmp/deploy.sh
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD"
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/deploy.sh $IMAGE_TAG $DB_IP $DB_PASSWORD"
+  only:
+    - main
+
+destroy_gcp_resources:
+  stage: destroy
+  image: google/cloud-sdk:latest
+  script:
+    - gcloud auth activate-service-account --key-file=$GCP_SERVICE_ACCOUNT_KEY
+    - gcloud config set project $GCP_PROJECT_ID
+    - bash infra/destroy-infra.sh
+  when: manual

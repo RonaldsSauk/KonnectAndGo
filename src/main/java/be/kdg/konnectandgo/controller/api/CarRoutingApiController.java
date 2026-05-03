@@ -31,12 +31,20 @@ public class CarRoutingApiController {
     @GetMapping("/coordinates")
     public ResponseEntity<CarCoordinatesDto> getCoordinates(
             @RequestParam String startingLocation,
-            @RequestParam String destination) {
+            @RequestParam String destination,
+            @RequestParam(required = false) Double startLat,
+            @RequestParam(required = false) Double startLon) {
 
         log.info("Geocoding car route: '{}' → '{}'", startingLocation, destination);
 
-        double[] start = geocode(startingLocation);
-        double[] end   = geocode(destination);
+        double[] start;
+        if (startLat != null && startLon != null) {
+            start = new double[]{startLat, startLon};
+            log.info("Using provided coordinates for start: lat={}, lon={}", startLat, startLon);
+        } else {
+            start = geocode(startingLocation);
+        }
+        double[] end = geocode(destination);
 
         if (start == null || end == null) {
             log.warn("Geocoding failed for '{}' or '{}'", startingLocation, destination);

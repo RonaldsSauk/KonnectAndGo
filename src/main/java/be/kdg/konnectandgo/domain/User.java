@@ -31,6 +31,8 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    private String profilePictureUrl;
+
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
