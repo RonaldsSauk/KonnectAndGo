@@ -88,7 +88,8 @@ public class UserService {
     @Transactional
     public void deleteUser(Long userId) {
         // Remove reports involving this user
-        reportRepository.deleteByUserId(userId);
+        reportRepository.deleteByReportedUserUserId(userId);
+        reportRepository.deleteByReportedByUserId(userId);
 
         // Remove join requests made by this user
         joinRequestRepository.deleteByRequesterUserId(userId);

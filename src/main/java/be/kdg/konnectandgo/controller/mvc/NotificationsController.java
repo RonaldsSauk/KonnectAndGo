@@ -76,10 +76,12 @@ public class NotificationsController {
     @GetMapping("/count")
     @ResponseBody
     public int getPendingRequestCount(@AuthenticationPrincipal OidcUser oidcUser) {
-        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail());
+        if (currentUser.isEmpty()) {
+            return 0;
+        }
 
-        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.getUserId());
+        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.get().getUserId());
 
         return (int) hostedGroups.stream()
             .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
