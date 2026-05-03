@@ -28,6 +28,14 @@ VALUES (1,  1, 1, 'BICYCLE', 0.00, 'Berchem',               'Nationalestraat 5, 
        (14, 1, 2, 'BICYCLE', 0.00, 'Zwijndrecht',           'Nationalestraat 5, Antwerp', '2026-04-15 08:40:00')
     ON CONFLICT (travel_group_id) DO NOTHING;
 
+INSERT INTO reviews (reviewer_id, reviewee_id, rating, review_type, created_at)
+VALUES (2, 1, 4, 'DRIVER',    '2026-01-15 10:00:00'),
+       (3, 1, 5, 'DRIVER',    '2026-02-20 11:00:00'),
+       (4, 1, 4, 'DRIVER',    '2026-03-10 09:30:00'),
+       (2, 1, 5, 'TRAVELLER', '2026-01-16 14:00:00'),
+       (3, 1, 4, 'TRAVELLER', '2026-02-21 15:30:00'),
+       (4, 1, 5, 'TRAVELLER', '2026-03-11 08:45:00');
+
 INSERT INTO travel_group_members (travel_group_travel_group_id, user_id, latitude, longitude)
 VALUES (1,  1, 51.2100, 4.4000),
        (2,  1, 51.0282, 4.4803), (2, 2, 51.0283, 4.4805),
@@ -45,6 +53,7 @@ VALUES (1,  1, 51.2100, 4.4000),
        (14, 2, 51.2210, 4.3300), (14, 1, 51.2212, 4.3302), (14, 3, 51.2215, 4.3305);
 
 UPDATE users SET role='ADMIN' WHERE email='maxim.cepoi@student.kdg.be';
+UPDATE users SET role='ADMIN' WHERE email='alexander.orodoc@student.kdg.be';
 
 INSERT INTO reports (description, status, reported_by, reported_user)
 VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),

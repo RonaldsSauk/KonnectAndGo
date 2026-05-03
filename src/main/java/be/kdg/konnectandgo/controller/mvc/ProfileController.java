@@ -1,6 +1,8 @@
 package be.kdg.konnectandgo.controller.mvc;
 
+import be.kdg.konnectandgo.domain.ReviewType;
 import be.kdg.konnectandgo.domain.User;
+import be.kdg.konnectandgo.service.ReviewService;
 import be.kdg.konnectandgo.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,9 +23,11 @@ import java.time.LocalDate;
 public class ProfileController {
 
     private final UserService userService;
+    private final ReviewService reviewService;
 
-    public ProfileController(UserService userService) {
+    public ProfileController(UserService userService, ReviewService reviewService) {
         this.userService = userService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/profile")
@@ -36,6 +40,8 @@ public class ProfileController {
                 .orElseThrow(() -> new IllegalStateException("User not found"));
 
         model.addAttribute("user", user);
+        model.addAttribute("driverRating", reviewService.getStarRating(user.getUserId(), ReviewType.DRIVER));
+        model.addAttribute("travellerRating", reviewService.getStarRating(user.getUserId(), ReviewType.TRAVELLER));
         return "profile";
     }
 
