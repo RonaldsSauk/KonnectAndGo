@@ -17,7 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 @Controller
@@ -73,11 +77,21 @@ public class GroupsController {
             throw new IllegalArgumentException("Either 'destination' or 'eventId' must be provided");
         }
 
+        // Compute user membership for each group
+        Map<Long, Boolean> userInGroupMap = new HashMap<>();
+        for (TravelGroup group : groups) {
+            Set<Long> memberIds = group.getMembers().stream()
+                    .map(member -> member.getUser().getUserId())
+                    .collect(Collectors.toSet());
+            userInGroupMap.put(group.getTravelGroupId(), memberIds.contains(userId));
+        }
+
         model.addAttribute("groups", groups);
         model.addAttribute("displayDestination", displayDestination);
         model.addAttribute("transportType", transportType);
         model.addAttribute("currentUserId", userId);
         model.addAttribute("startingLocation", startingLocation);
+        model.addAttribute("userInGroupMap", userInGroupMap);
 
         List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
         model.addAttribute("userIsHosting", !userHostedGroups.isEmpty());

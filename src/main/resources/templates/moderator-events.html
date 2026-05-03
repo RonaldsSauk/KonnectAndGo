@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Manage Events – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/moderator.css}">
+    <script src="/js/moderator-events.js" type="module"></script>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/moderator" class="back-btn">Back to Dashboard</a>
+</header>
+
+<div class="moderator-container">
+    <div class="moderator-header">
+        <h1>📅 Manage Events</h1>
+    </div>
+
+    <div class="event-filters">
+        <button class="filter-btn filter-active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="verified">Verified</button>
+    </div>
+
+    <div th:if="${#lists.isEmpty(events)}" class="empty-state">
+        <p>✨ No events to moderate at the moment</p>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(events)}">
+        <div th:each="event : ${events}"
+             th:id="'event-' + ${event.eventId}"
+             class="event-card"
+             th:classappend="${event.verified} ? 'verified' : 'pending'"
+             th:attr="data-verified=${event.verified}">
+            <div class="event-header">
+                <div class="event-info">
+                    <span class="event-id" th:text="'Event #' + ${event.eventId}">Event #123</span>
+                    <span class="event-type" th:text="${event.eventType}">LECTURE</span>
+                </div>
+                <span class="event-status-badge"
+                      th:classappend="${event.verified} ? 'status-verified' : 'status-pending'"
+                      th:text="${event.verified} ? 'Verified' : 'Pending'">Pending</span>
+            </div>
+
+            <div class="event-content">
+                <div class="event-field">
+                    <span class="event-label">Hosted By</span>
+                    <div class="event-value" th:text="${event.hostedBy}">Event Organizer</div>
+                </div>
+
+                <div class="event-field">
+                    <span class="event-label">Description</span>
+                    <div class="event-value" th:text="${event.description}">Event description</div>
+                </div>
+
+                <div class="event-field">
+                    <span class="event-label">Address</span>
+                    <div class="event-value" th:text="${event.address}">123 Main Street</div>
+                </div>
+            </div>
+
+            <!-- PENDING: Show accept, decline, edit buttons -->
+            <div class="event-actions" th:if="${!event.verified}">
+                <button type="button" class="btn btn-resolve accept-btn">Accept</button>
+                <button type="button" class="btn btn-reject decline-btn">Decline</button>
+                <button type="button" class="btn btn-secondary edit-btn" data-toggle="modal" th:data-target="'#editModal' + ${event.eventId}">Edit</button>
+            </div>
+
+            <!-- VERIFIED: Show delete button -->
+            <div class="event-actions" th:if="${event.verified}">
+                <button type="button" class="btn btn-danger delete-btn">Delete</button>
+            </div>
+
+            <!-- Edit Modal -->
+            <div th:if="${!event.verified}" th:id="'editModal' + ${event.eventId}" class="edit-modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="close" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
+                    <h2>Edit Event</h2>
+                    <form class="edit-form">
+                        <input type="hidden" class="event-id-input" th:value="${event.eventId}">
+                        <div class="form-group">
+                            <label>Event Type</label>
+                            <select class="edit-event-type" th:value="${event.eventType}">
+                                <option value="LECTURE">Lecture</option>
+                                <option value="COUNCIL">Council</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Hosted By</label>
+                            <input type="text" class="edit-hosted-by" th:value="${event.hostedBy}">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea class="edit-description" th:text="${event.description}"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" class="edit-address" th:value="${event.address}">
+                        </div>
+                        <button type="button" class="btn btn-resolve save-edit-btn">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="this.closest('.edit-modal').style.display='none'">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

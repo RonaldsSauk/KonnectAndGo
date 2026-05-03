@@ -88,7 +88,8 @@ public class UserService {
     @Transactional
     public void deleteUser(Long userId) {
         // Remove reports involving this user
-        reportRepository.deleteByUserId(userId);
+        reportRepository.deleteByReportedUserUserId(userId);
+        reportRepository.deleteByReportedByUserId(userId);
 
         // Remove join requests made by this user
         joinRequestRepository.deleteByRequesterUserId(userId);
@@ -108,6 +109,28 @@ public class UserService {
     }
 
     public void suspendUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+        user.suspend();
+        userRepository.save(user);
+    }
+
+    public void blockUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+        user.block();
+        userRepository.save(user);
+    }
+
+    public void activateUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+        user.activate();
+        userRepository.save(user);
+    }
+
+    public void saveUser(User user) {
+        userRepository.save(user);
     }
 
     public double calculateUserCO2(Long userId) {

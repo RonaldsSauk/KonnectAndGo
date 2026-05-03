@@ -1,14 +1,21 @@
 package be.kdg.konnectandgo.repository;
 
 import be.kdg.konnectandgo.domain.Report;
+import be.kdg.konnectandgo.domain.ReportStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
+    @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message WHERE r.status = :status")
+    List<Report> findByStatus(ReportStatus status);
 
-    @Modifying(clearAutomatically = true)
-    @Query("DELETE FROM Report r WHERE r.reportedBy.userId = :userId OR r.reportedUser.userId = :userId")
-    void deleteByUserId(@Param("userId") Long userId);
+    @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message")
+    List<Report> findAll();
+
+    void deleteByReportedUserUserId(Long userId);
+
+    void deleteByReportedByUserId(Long userId);
 }

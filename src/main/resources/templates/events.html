@@ -1,74 +1,70 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Events – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
+
 <body>
 
 <header class="top-bar">
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
-        <span></span>
-        <span></span>
-        <span></span>
-    </a>
+    <a href="/" class="back-btn">← Back</a>
 </header>
 
-<main class="page-content">
+<div class="events-container">
     <div class="events-header">
-        <h1 class="page-heading">Events</h1>
-        <a href="/new-event" class="add-event-btn">+ Add Event</a>
+        <h1>📅 Events</h1>
+
+        <div class="events-actions">
+            <a href="/map" class="btn btn-secondary">
+                🗺️ Map
+            </a>
+            <a href="/new-event" class="btn btn-primary">
+                ✨ Add Event
+            </a>
+        </div>
     </div>
 
-    <div class="events-list" id="eventTableBody">
+    <div th:if="${#lists.isEmpty(allEvents)}" class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <p>No events available at the moment</p>
+        <a href="/new-event" class="btn btn-primary">Create the first event</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(allEvents)}" class="events-grid">
         <div th:each="event : ${allEvents}"
-             class="event-card"
-             th:id="'event-' + ${event.eventId}">
+             th:if="${event.verified}"
+             th:id="'event-' + ${event.eventId}"
+             class="event-card">
 
-            <p class="event-type" th:text="${event.eventType}"></p>
-            <p class="event-host" th:text="'Hosted by ' + ${event.hostedBy}"></p>
-            <p class="event-description" th:text="${event.description}"></p>
-            <p class="event-address">📍 <span th:text="${event.address}"></span></p>
+            <span class="event-type-badge" th:text="${event.eventType}">LECTURE</span>
 
-            <span class="event-verified-badge verified-status"
-                  th:classappend="${event.verified} ? 'verified' : 'pending'"
-                  th:text="${event.verified} ? 'Verified' : 'Pending'"></span>
+            <div class="event-header">
+                <div class="event-title" th:text="${event.hostedBy}">Event Organizer</div>
+                <div class="event-organizer" th:text="'Event #' + ${event.eventId}">Event #123</div>
+            </div>
+
+            <div class="event-description" th:text="${event.description}">Event description goes here</div>
+
+            <div class="event-address">
+                <span class="event-address-icon">📍</span>
+                <span th:text="${event.address}">123 Main Street</span>
+            </div>
 
             <div class="event-actions">
-                <a class="btn-event btn-details"
-                   th:href="@{/event(id=${event.eventId})}">Details</a>
-
-                <button type="button"
-                        class="btn-event btn-confirm confirm-btn"
-                        th:classappend="${event.verified} ? ' d-none'">
-                    ✓ Confirm
-                </button>
-
-                <button type="button"
-                        class="btn-event btn-decline decline-btn"
-                        th:classappend="${event.verified} ? ' d-none'">
-                    ✗ Decline
-                </button>
-
-                <button type="button"
-                        class="btn-event btn-delete delete-btn"
-                        th:classappend="${!event.verified} ? ' d-none'">
-                    🗑 Delete
-                </button>
+                <a class="btn-details"
+                   th:href="@{/event(id=${event.eventId})}">
+                    View Details
+                </a>
             </div>
         </div>
-
-        <div th:if="${#lists.isEmpty(allEvents)}" class="empty-events">
-            No events yet.
-        </div>
     </div>
-</main>
+</div>
 
+<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>

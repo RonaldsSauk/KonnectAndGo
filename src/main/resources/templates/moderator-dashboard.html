@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Moderator Dashboard – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/moderator.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/" class="back-btn">Back to Home</a>
+</header>
+
+<div class="moderator-container">
+    <div class="moderator-header">
+        <h1>⚖️ Moderator Dashboard</h1>
+    </div>
+
+    <div class="dashboard-buttons">
+        <a href="/moderator/reports" class="dashboard-card dashboard-card-reports">
+            <div class="dashboard-icon">📋</div>
+            <div class="dashboard-title">Manage Reports</div>
+            <div class="dashboard-description">Review and manage user reports</div>
+        </a>
+
+        <a href="/moderator/events" class="dashboard-card dashboard-card-events">
+            <div class="dashboard-icon">📅</div>
+            <div class="dashboard-title">Manage Events</div>
+            <div class="dashboard-description">Moderate and manage events</div>
+        </a>
+
+        <a href="/moderator/users" class="dashboard-card dashboard-card-users">
+            <div class="dashboard-icon">👥</div>
+            <div class="dashboard-title">Manage Users</div>
+            <div class="dashboard-description">Suspend or block user accounts</div>
+        </a>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
