@@ -3,11 +3,17 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.domain.UserRole;
 import be.kdg.konnectandgo.repository.UserRepository;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class OAuth2UserService extends OidcUserService {
@@ -43,6 +49,12 @@ public class OAuth2UserService extends OidcUserService {
         }
         userRepository.save(user);
 
-        return oidcUser;
+        // Add role as authority to the OidcUser
+        Set<GrantedAuthority> authorities = new HashSet<>(oidcUser.getAuthorities());
+        String roleAuthority = "ROLE_" + user.getRole().toString();
+        authorities.add(new SimpleGrantedAuthority(roleAuthority));
+        System.out.println("OAuth2 Login: " + email + " - Adding authority: " + roleAuthority);
+
+        return new DefaultOidcUser(authorities, oidcUser.getIdToken(), oidcUser.getUserInfo());
     }
 }

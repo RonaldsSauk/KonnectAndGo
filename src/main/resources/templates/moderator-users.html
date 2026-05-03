@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Manage Users – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/moderator.css}">
+    <script src="/js/moderator-users.js" type="module"></script>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/moderator" class="back-btn">Back to Dashboard</a>
+</header>
+
+<div class="moderator-container">
+    <div class="moderator-header">
+        <h1>👥 Manage Users</h1>
+    </div>
+
+    <div class="user-filters">
+        <button class="filter-btn filter-active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="suspended">Suspended</button>
+        <button class="filter-btn" data-filter="blocked">Blocked</button>
+    </div>
+
+    <div th:if="${#lists.isEmpty(users)}" class="empty-state">
+        <p>✨ No users in the system</p>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(users)}">
+        <div th:each="user : ${users}"
+             th:id="'user-' + ${user.userId}"
+             class="user-card"
+             th:data-active="${user.isActive}"
+             th:data-suspended="${user.isSuspended}"
+             th:data-blocked="${user.isBlocked}">
+
+            <div class="user-header">
+                <div class="user-info">
+                    <span class="user-name" th:text="${user.firstName} + ' ' + ${user.lastName}">User Name</span>
+                    <br/>
+                    <span class="user-email" th:text="${user.email}">user@student.kdg.be</span>
+                </div>
+                <div class="user-header-right">
+                    <span class="user-id" th:text="'#' + ${user.userId}">User #123</span>
+                    <span class="user-status-badge">Active</span>
+                </div>
+            </div>
+
+            <div class="user-content">
+                <div class="user-field">
+                    <span class="user-label">Program</span>
+                    <div class="user-value" th:text="${user.program} ?: 'Not specified'">Program</div>
+                </div>
+                <div class="user-field">
+                    <span class="user-label">Role</span>
+                    <div class="user-value" th:text="${user.role}">USER</div>
+                </div>
+            </div>
+
+            <!-- ACTIVE: Show suspend and block buttons -->
+            <div class="user-actions" th:if="${user.isActive && !user.isSuspended && !user.isBlocked}">
+                <button type="button" class="btn btn-suspend suspend-btn">Suspend</button>
+                <button type="button" class="btn btn-block block-btn">Block</button>
+            </div>
+
+            <!-- SUSPENDED or BLOCKED: Show activate button -->
+            <div class="user-actions" th:if="${!user.isActive || user.isSuspended || user.isBlocked}">
+                <button type="button" class="btn btn-resolve activate-btn">Activate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Options – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/options.css}">
 </head>
@@ -22,12 +23,42 @@
     <h1 class="page-heading">How would you like to travel?</h1>
 
     <ul class="options-list">
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span>Bus</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span>Bike</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span>Walking</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span>Train</span></a></li>
-        <li><a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span>Tram</span></a></li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=CAR)}"
+               class="options-btn">
+                <span class="options-icon">🚗</span><span>Car</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BUS)}"
+               class="options-btn">
+                <span class="options-icon">🚌</span><span>Bus</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=BICYCLE)}"
+               class="options-btn">
+                <span class="options-icon">🚲</span><span>Bike</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=WALK)}"
+               class="options-btn">
+                <span class="options-icon">🚶</span><span>Walking</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAIN)}"
+               class="options-btn">
+                <span class="options-icon">🚇</span><span>Train</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/groups(startingLocation=${param.startingLocation},destination=${param.destination},transport=TRAM)}"
+               class="options-btn">
+                <span class="options-icon">🚊</span><span>Tram</span>
+            </a>
+        </li>
     </ul>
 </main>
 

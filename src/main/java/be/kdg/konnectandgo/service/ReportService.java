@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Report;
+import be.kdg.konnectandgo.domain.ReportStatus;
 import be.kdg.konnectandgo.repository.MessageRepository;
 import be.kdg.konnectandgo.repository.ReportRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
@@ -31,15 +32,28 @@ public class ReportService {
         return reportRepository.save(report);
     }
 
-    public void reviewReport(Long reportId) {
-
-    }
-
-    public void resolveReport(Long reportId) {
-
+    public List<Report> getAllReports() {
+        return reportRepository.findAll();
     }
 
     public List<Report> getPendingReports() {
-        return List.of();
+        return reportRepository.findByStatus(ReportStatus.PENDING);
+    }
+
+    public List<Report> getReviewedReports() {
+        return reportRepository.findByStatus(ReportStatus.REVIEWED);
+    }
+
+    public void reviewReport(Long reportId) {
+        var report = reportRepository.findById(reportId);
+        if (report.isPresent()) {
+            var r = report.get();
+            r.review();
+            reportRepository.save(r);
+        }
+    }
+
+    public void saveReport(Report report) {
+        reportRepository.save(report);
     }
 }

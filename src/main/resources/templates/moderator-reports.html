@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Manage Reports – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/moderator.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/moderator" class="back-btn">Back to Dashboard</a>
+</header>
+
+<div class="moderator-container">
+    <div class="moderator-header">
+        <h1>📋 Manage Reports</h1>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-value" th:text="${pendingCount}">0</div>
+            <div class="stat-label">Pending Reports</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${reviewedCount}">0</div>
+            <div class="stat-label">Reviewed Reports</div>
+        </div>
+    </div>
+
+    <!-- Reports List -->
+    <h2 class="table-heading">Flagged Content</h2>
+
+    <div th:if="${#lists.isEmpty(reports)}" class="empty-state">
+        <p>✨ No pending reports - community is in good standing!</p>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(reports)}">
+        <div th:each="report : ${reports}" class="report-card">
+            <div class="report-header">
+                <span class="report-id" th:text="'Report #' + ${report.reportId}">Report #123</span>
+                <span class="report-status" th:class="'report-status status-' + ${#strings.toLowerCase(report.status.toString())}"
+                      th:text="${report.status}">PENDING</span>
+            </div>
+
+            <div class="report-content">
+                <div class="report-field">
+                    <span class="report-label">Description</span>
+                    <div class="report-value" th:text="${report.description}">
+                        This is the reason for the report...
+                    </div>
+                </div>
+
+                <div class="user-info">
+                    <div class="report-field">
+                        <span class="report-label">Reported User</span>
+                        <div class="report-value reported-user">
+                            User ID: <span th:text="${report.reportedUser.userId}">123</span>
+                            <br/>
+                            <small th:text="${report.reportedUser.email}">user@student.kdg.be</small>
+                        </div>
+                    </div>
+
+                    <div class="report-field">
+                        <span class="report-label">Reported By</span>
+                        <div class="report-value reported-by">
+                            User ID: <span th:text="${report.reportedBy.userId}">456</span>
+                            <br/>
+                            <small th:text="${report.reportedBy.email}">reporter@student.kdg.be</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-field" th:if="${report.message}">
+                    <span class="report-label">Reported Message</span>
+                    <div class="report-value" th:text="${report.message.content}">
+                        The message content...
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENDING: Show review, resolve, reject buttons -->
+            <div class="report-actions" th:if="${report.status.toString() == 'PENDING'}">
+                <form th:action="@{/moderator/reports/{id}/review(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-review" type="submit">Review</button>
+                </form>
+                <form th:action="@{/moderator/reports/{id}/resolve(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-resolve" type="submit">Resolve</button>
+                </form>
+                <form th:action="@{/moderator/reports/{id}/reject(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-reject" type="submit">Reject</button>
+                </form>
+            </div>
+
+            <!-- REVIEWED: Show resolve and reject buttons -->
+            <div class="report-actions" th:if="${report.status.toString() == 'REVIEWED'}">
+                <form th:action="@{/moderator/reports/{id}/resolve(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-resolve" type="submit">Resolve</button>
+                </form>
+                <form th:action="@{/moderator/reports/{id}/reject(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-reject" type="submit">Reject</button>
+                </form>
+            </div>
+
+            <!-- RESOLVED or REJECTED: Show final status -->
+            <div class="report-actions" th:if="${report.status.toString() == 'RESOLVED' or report.status.toString() == 'REJECTED'}">
+                <div class="resolved-message">
+                    This report has been <strong th:text="${#strings.toLowerCase(report.status.toString())}">resolved</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
