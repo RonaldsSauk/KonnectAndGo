@@ -42,7 +42,7 @@ VALUES (1,  1, 51.2100, 4.4000),
        (13, 4, 51.2230, 4.4560), (13, 1, 51.2232, 4.4562), (13, 2, 51.2235, 4.4565),
        (14, 2, 51.2210, 4.3300), (14, 1, 51.2212, 4.3302), (14, 3, 51.2215, 4.3305);
 
--- UPDATE users SET role='ADMIN' WHERE email='maxim.cepoi@student.kdg.be';
+UPDATE users SET role='ADMIN' WHERE email='maxim.cepoi@student.kdg.be';
 
 INSERT INTO reports (description, status, reported_by, reported_user)
 VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),

@@ -14,10 +14,14 @@ function getUserStatus(userCard) {
     }
 }
 
-// Initialize user card classes on page load
+// Initialize user card classes and badges on page load
 document.querySelectorAll(".user-card").forEach(card => {
     const status = getUserStatus(card)
     card.classList.add(status)
+
+    const badge = card.querySelector(".user-status-badge")
+    badge.classList.add(`status-${status}`)
+    badge.textContent = status.charAt(0).toUpperCase() + status.slice(1)
 })
 
 // Suspend user

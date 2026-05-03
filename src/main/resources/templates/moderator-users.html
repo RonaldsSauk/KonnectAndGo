@@ -47,11 +47,7 @@
                 </div>
                 <div class="user-header-right">
                     <span class="user-id" th:text="'#' + ${user.userId}">User #123</span>
-                    <span class="user-status-badge"
-                          th:class="'status-' + (${user.isActive && !user.isSuspended && !user.isBlocked} ? 'active' : ${user.isSuspended} ? 'suspended' : ${user.isBlocked} ? 'blocked' : 'inactive')"
-                          th:text="${user.isActive && !user.isSuspended && !user.isBlocked} ? 'Active' : ${user.isSuspended} ? 'Suspended' : ${user.isBlocked} ? 'Blocked' : 'Inactive'">
-                        Active
-                    </span>
+                    <span class="user-status-badge">Active</span>
                 </div>
             </div>
 
