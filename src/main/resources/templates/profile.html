@@ -35,6 +35,18 @@
     <p class="profile-email" th:text="${user.email}">email@student.kdg.be</p>
 
     <section class="profile-card">
+        <h2 class="profile-section-title">My Reviews</h2>
+        <div class="review-row">
+            <span class="review-label">As a driver</span>
+            <span class="review-stars" th:text="${driverRating}"></span>
+        </div>
+        <div class="review-row">
+            <span class="review-label">As a traveller</span>
+            <span class="review-stars" th:text="${travellerRating}"></span>
+        </div>
+    </section>
+
+    <section class="profile-card">
         <h2 class="profile-section-title">Edit Profile</h2>
         <form th:action="@{/profile/update}" method="post" class="profile-form">
             <div class="form-group">

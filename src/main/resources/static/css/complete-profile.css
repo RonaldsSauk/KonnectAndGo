@@ -1,0 +1,24 @@
+.complete-profile-page {
+    padding-bottom: 40px;
+}
+
+.profile-subtitle {
+    font-size: 1rem;
+    color: var(--color-muted);
+    margin-top: -16px;
+    margin-bottom: 28px;
+}
+
+.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+.profile-actions {
+    margin-top: 16px;
+}
+
+.profile-actions .btn-action {
+    width: 100%;
+}

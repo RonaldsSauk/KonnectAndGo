@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Dashboard – KonnectAndGo</title>
@@ -11,13 +12,13 @@
 <body>
 
 <header class="top-bar">
-    <a href="/" class="back-btn">Back to Home</a>
+    <a href="/" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
 </header>
 
-<div class="admin-container">
-    <div class="admin-header">
-        <h1>👨‍💼 Admin Dashboard</h1>
-    </div>
+<main class="page-content">
+    <h1 class="page-heading">👨‍💼 Admin Dashboard</h1>
 
     <!-- Statistics -->
     <div class="stats">
@@ -39,54 +40,38 @@
         </div>
     </div>
 
-    <!-- Users Table -->
-    <h2 class="table-heading">Manage Users</h2>
+    <!-- Users List -->
+    <h2 class="section-heading">Manage Users</h2>
 
     <div th:if="${#lists.isEmpty(users)}" class="empty-state">
         <p>No users found</p>
     </div>
 
-    <table th:if="${!#lists.isEmpty(users)}" class="users-table">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Current Role</th>
-                <th>Change Role</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="user : ${users}">
-                <td>
-                    <strong th:text="${user.firstName + ' ' + user.lastName}">User Name</strong>
-                </td>
-                <td>
-                    <span class="user-email" th:text="${user.email}">user@student.kdg.be</span>
-                </td>
-                <td>
-                    <span th:class="'role-badge role-' + ${#strings.toLowerCase(user.role.toString())}"
-                          th:text="${user.role}">ROLE</span>
-                </td>
-                <td>
-                    <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
-                        <select class="role-select" onchange="submitRoleForm(this)">
-                            <option value="">-- Select Role --</option>
-                            <option th:each="role : ${userRoles}"
-                                    th:value="${role}"
-                                    th:selected="${user.role == role}"
-                                    th:text="${role}">ROLE</option>
-                        </select>
-                    </form>
-                </td>
-                <td th:if="${user.userId != currentUserId}"></td>
-                <td th:if="${user.userId == currentUserId}">
-                    <span class="current-user">You</span>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+    <div th:if="${!#lists.isEmpty(users)}" class="user-list">
+        <div th:each="user : ${users}" class="user-card">
+            <div class="user-card-header">
+                <div class="user-card-info">
+                    <span class="user-card-name" th:text="${user.firstName + ' ' + user.lastName}">User Name</span>
+                    <span class="user-card-email" th:text="${user.email}">user@student.kdg.be</span>
+                </div>
+                <span th:class="'role-badge role-' + ${#strings.toLowerCase(user.role.toString())}"
+                      th:text="${user.role}">ROLE</span>
+            </div>
+            <div class="user-card-actions">
+                <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
+                    <select class="role-select" onchange="submitRoleForm(this)">
+                        <option value="">— Change role —</option>
+                        <option th:each="role : ${userRoles}"
+                                th:value="${role}"
+                                th:selected="${user.role == role}"
+                                th:text="${role}">ROLE</option>
+                    </select>
+                </form>
+                <span class="current-user" th:if="${user.userId == currentUserId}">You</span>
+            </div>
+        </div>
+    </div>
+</main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
