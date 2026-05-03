@@ -1,54 +1,43 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
 <head>
-    <title>KonnectAndGo</title>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Event – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
-    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
-
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
+<body>
 
-<body class="d-flex flex-column h-100">
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back"></a>
+</header>
 
-<main class="container">
+<main class="page-content">
+    <span class="event-type-badge" th:text="${event.eventType}">TYPE</span>
 
-    <h1>Event Details</h1>
+    <h1 class="event-detail-title" th:text="${event.hostedBy}">Hosted By</h1>
 
-    <div class="row my-3">
-
-        <div class="col-4">
-            <label class="form-label">Event Type</label>
-            <div class="form-control-plaintext" th:text="${event.eventType}"></div>
-        </div>
-
-        <div class="col-4">
-            <label class="form-label">Hosted By</label>
-            <div class="form-control-plaintext" th:text="${event.hostedBy}"></div>
-        </div>
-
+    <div class="event-detail-card">
+        <p class="event-detail-label">Description</p>
+        <p class="event-detail-value" th:text="${event.description}">Description goes here.</p>
     </div>
 
-    <div class="row my-3">
-
-        <div class="col-6">
-            <label class="form-label">Description</label>
-            <div class="form-control-plaintext" th:text="${event.description}"></div>
-        </div>
-
-        <div class="col-6">
-            <label class="form-label">Address</label>
-            <div class="form-control-plaintext" th:text="${event.address}"></div>
-        </div>
-
+    <div class="event-detail-card">
+        <p class="event-detail-label">Address</p>
+        <p class="event-detail-value">
+            <span>📍</span>
+            <span th:text="${event.address}">123 Main Street</span>
+        </p>
     </div>
-
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>

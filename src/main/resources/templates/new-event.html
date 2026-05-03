@@ -1,24 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title>KonnectAndGo</title>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Create Event – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
-    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
-
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/new-event.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
 <body>
 
 <header class="top-bar">
-    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
-        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
-    </a>
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back"></a>
 </header>
 
 <main class="page-content new-event-page">
-    <h1 class="page-heading" style="margin-bottom: 20px;">Create Event</h1>
+    <h1 class="page-heading">Create Event</h1>
 
     <div class="event-form">
         <div class="form-card">
@@ -45,12 +44,12 @@
             </div>
         </div>
     </div>
-</main>
 
-<div class="new-event-actions">
-    <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
-    <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
-</div>
+    <div class="new-event-actions">
+        <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
+        <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
+    </div>
+</main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 

@@ -28,7 +28,10 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    background: var(--color-surface);
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 50px;
     padding: 14px 20px;
     width: 100%;
@@ -36,21 +39,80 @@
     text-decoration: none;
     font-size: 1.05rem;
     font-weight: 400;
-    transition: background 0.15s ease;
+    transition: all 0.2s ease;
     -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.2),
+        0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.travel-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 40%,
+        transparent 70%
+    );
+    pointer-events: none;
 }
 
 .travel-btn:hover {
-    background: #454b54;
+    background: rgba(69, 75, 84, 0.65);
+    border-color: rgba(255, 255, 255, 0.18);
     color: var(--color-text);
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+        0 12px 40px rgba(0, 0, 0, 0.25),
+        0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .travel-btn:active {
-    background: #4d535d;
+    transform: translateY(0);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+html.light-mode .travel-btn {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.07),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+html.light-mode .travel-btn::after {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.15) 40%,
+        transparent 70%
+    );
+}
+
+html.light-mode .travel-btn:hover {
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+        0 12px 40px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 button.travel-btn {
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     cursor: pointer;
     font-family: inherit;
     box-sizing: border-box;
@@ -62,8 +124,18 @@ button.travel-btn {
     justify-content: center;
     width: 44px;
     height: 44px;
-    background: var(--color-bg);
+    background: rgba(34, 40, 49, 0.45);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 50%;
     font-size: 1.3rem;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html.light-mode .travel-icon {
+    background: rgba(255, 255, 255, 0.5);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
