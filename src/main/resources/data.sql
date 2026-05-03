@@ -4,6 +4,7 @@ VALUES (1, 'LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalest
        (3, 'OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', false),
        (4, 'OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', false)
     ON CONFLICT (event_id) DO NOTHING;
+SELECT setval('events_event_id_seq', (SELECT MAX(event_id) FROM events));
 
 INSERT INTO users (original_id, first_name, last_name, birthday, program, email, role, is_active, is_suspended, is_blocked, created_at)
 VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'USER', true, false, false, '2025-03-18 10:00:00'),
@@ -27,6 +28,7 @@ VALUES (1,  1, 1, 'BICYCLE', 0.00, 'Berchem',               'Nationalestraat 5, 
        (13, 2, 4, 'BUS',     0.06, 'Deurne',                'Nationalestraat 5, Antwerp', '2026-03-12 09:15:00'),
        (14, 1, 2, 'BICYCLE', 0.00, 'Zwijndrecht',           'Nationalestraat 5, Antwerp', '2026-04-15 08:40:00')
     ON CONFLICT (travel_group_id) DO NOTHING;
+SELECT setval('travel_groups_travel_group_id_seq', (SELECT MAX(travel_group_id) FROM travel_groups));
 
 INSERT INTO travel_group_members (travel_group_travel_group_id, user_id, latitude, longitude)
 VALUES (1,  1, 51.2100, 4.4000),
