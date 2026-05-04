@@ -25,6 +25,10 @@
 
     <div id="map"></div>
 
+    <script th:inline="javascript">
+        window.mapEvents = [[${events}]];
+    </script>
+
     <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
         <li th:each="event : ${events}">
             <a th:href="@{/map/event-direction(eventId=${event.eventId})}" class="map-btn">

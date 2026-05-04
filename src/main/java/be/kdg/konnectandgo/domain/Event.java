@@ -1,5 +1,6 @@
 package be.kdg.konnectandgo.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,10 +35,12 @@ public class Event {
 
     @OneToMany(mappedBy = "startEvent")
     @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
     private List<TravelGroup> travelGroupsAsStart = new ArrayList<>();
 
     @OneToMany(mappedBy = "destEvent")
     @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
     private List<TravelGroup> travelGroupsAsDest = new ArrayList<>();
 
     public Event(EventType eventType, String hostedBy, String description, Location location) {

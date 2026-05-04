@@ -127,11 +127,13 @@ public class TravelGroupService {
         savedGroup.setHost(hostMember);
         savedGroup = travelGroupRepository.save(savedGroup);
 
-        String chatTitle = dto.transport().name();
-        if (startEvent != null) chatTitle += " from " + startEvent.getDescription();
-        else chatTitle += " from " + dto.startAddress();
-        if (destEvent != null) chatTitle += " to " + destEvent.getDescription();
-        else chatTitle += " to " + dto.destAddress();
+        String startName = startEvent != null
+            ? startEvent.getDescription().split(" ")[0]
+            : dto.startAddress().split(",")[0];
+        String destName = destEvent != null
+            ? destEvent.getDescription().split(" ")[0]
+            : dto.destAddress().split(",")[0];
+        String chatTitle = startName + " → " + destName;
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(
                 savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())
@@ -171,12 +173,12 @@ public class TravelGroupService {
             throw new IllegalArgumentException("User is already a member of this group");
         }
 
-        joinRequestService.findByTravelGroupAndRequester(group, user)
-            .ifPresent(req -> {
-                throw new IllegalArgumentException("Join request already exists");
-            });
+        group.addMember(user);
+        travelGroupRepository.save(group);
 
-        joinRequestService.createJoinRequest(group, user);
+        if (group.getGroupChat() != null) {
+            chatService.addMember(group.getGroupChat().getGroupChatId(), userId);
+        }
     }
 
     @Transactional

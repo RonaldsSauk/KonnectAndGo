@@ -7,6 +7,7 @@ VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatic
 INSERT INTO events (event_type, hosted_by, description, address, latitude, longitude, verified)
 VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true),
        ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true),
+       ('PARTY', 'Social Committee', 'Weekend Party Night', 'Groenplaats 20, Antwerp', 51.2208, 4.4006, true),
        ('OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', 51.2133, 4.4146, false),
        ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', 51.2211, 4.4103, false);
 
