@@ -67,9 +67,13 @@ public class DeLijnService {
         log.info("Destination: {},{}", destCoords[0], destCoords[1]);
         log.info("Transport: {}", transportType);
 
+        // Extract city name from destination (last part after comma)
+        String targetCity = extractCity(destination);
+        log.info("Target city: {}", targetCity);
+
         try {
             // Find nearby stops and select one matching transport type
-            List<JsonNode> nearbyStops = getNearestStops(originCoords[0], originCoords[1], 5);
+            List<JsonNode> nearbyStops = getNearestStops(originCoords[0], originCoords[1], 10);
             if (nearbyStops.isEmpty()) {
                 log.warn("No nearby stops found at origin");
                 return null;
@@ -84,6 +88,12 @@ public class DeLijnService {
                 String stopId = stop.path("id").asText();
                 String stopName = stop.path("naam").asText();
                 if (stopId.isEmpty()) continue;
+
+                // Filter by city if specified
+                if (targetCity != null && !stopName.toLowerCase().contains(targetCity.toLowerCase())) {
+                    log.debug("Skipping stop {} (not in {})", stopName, targetCity);
+                    continue;
+                }
 
                 // Get lines for this stop
                 Set<Integer> lineNumbers = getLinesForStop(stopId);
@@ -526,5 +536,14 @@ public class DeLijnService {
 
         log.warn("No stops found for line {}", lineNumber);
         return Collections.emptyList();
+    }
+
+    private String extractCity(String address) {
+        if (address == null || address.isBlank()) return null;
+        String[] parts = address.split(",");
+        if (parts.length > 1) {
+            return parts[parts.length - 1].trim();
+        }
+        return null;
     }
 }
