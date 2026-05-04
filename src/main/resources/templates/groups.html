@@ -100,6 +100,14 @@
                         <button type="submit" class="btn btn-secondary">Leave</button>
                     </form>
 
+                    <form th:if="${isHost}" method="post"
+                          th:action="@{/groups/{id}/cancel(id=${group.travelGroupId})}" class="card-form">
+                        <input type="hidden" name="start"     th:value="${start}">
+                        <input type="hidden" name="dest"      th:value="${dest}">
+                        <input type="hidden" name="transport" th:value="${transportType}">
+                        <button type="submit" class="btn btn-danger">Cancel</button>
+                    </form>
+
                     <a th:if="${userInGroup and group.groupChat != null}"
                        th:href="@{/chat/{id}(id=${group.groupChat.groupChatId})}"
                        class="btn btn-ghost">Chat</a>
@@ -126,14 +134,6 @@
        class="btn btn-success btn-large btn-full">
         Host a Travel Group
     </a>
-
-    <form th:if="${userIsHosting}" method="post"
-          th:action="@{/groups/{id}/cancel(id=${hostingGroupId})}" class="btn-full">
-        <input type="hidden" name="start"     th:value="${start}">
-        <input type="hidden" name="dest"      th:value="${dest}">
-        <input type="hidden" name="transport" th:value="${transportType}">
-        <button type="submit" class="btn btn-danger btn-large btn-full">Cancel My Group</button>
-    </form>
 </div>
 
 <!-- Footer -->
@@ -162,17 +162,17 @@
             dragging: false, scrollWheelZoom: false,
             doubleClickZoom: false, keyboard: false, tap: false
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
         if (routeCoords && routeCoords.length >= 2) {
             L.polyline(routeCoords, { color, weight: 3, opacity: 0.9 }).addTo(map);
         } else {
             L.polyline([[startLat, startLon], [endLat, endLon]], { color: '#aaaaaa', weight: 2, opacity: 0.5, dashArray: '5 7' }).addTo(map);
         }
         function dot(lat, lon, c) {
-            L.circleMarker([lat, lon], { radius: 5, color: '#222831', weight: 2, fillColor: c, fillOpacity: 1 }).addTo(map);
+            L.circleMarker([lat, lon], { radius: 5, color: '#333', weight: 2, fillColor: c, fillOpacity: 1 }).addTo(map);
         }
         dot(startLat, startLon, '#FFD369');
-        dot(endLat, endLon, '#aaaaaa');
+        dot(endLat, endLon, '#999');
         map.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [16, 16] });
     }
 
@@ -188,7 +188,7 @@
             if (!coordsRes.ok || coordsRes.status === 204) { mapEl.style.display = 'none'; return; }
             const { startLat, startLon, endLat, endLon } = await coordsRes.json();
             if (!startLat || !endLat) { mapEl.style.display = 'none'; return; }
-            let routeCoords = null, color = '#FFD369';
+            let routeCoords = null, color = '#D72323';
             if (transport === 'CAR') {
                 try {
                     const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${startLon},${startLat};${endLon},${endLat}?overview=full&geometries=geojson`);
