@@ -3,6 +3,7 @@ package be.kdg.konnectandgo.controller.mvc;
 import be.kdg.konnectandgo.controller.mvc.viewmodel.EventViewModel;
 import be.kdg.konnectandgo.controller.mvc.viewmodel.NewEventViewModel;
 import be.kdg.konnectandgo.domain.EventType;
+import be.kdg.konnectandgo.domain.Location;
 import be.kdg.konnectandgo.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -32,7 +33,7 @@ public class EventController {
                         event.getEventType(),
                         event.getHostedBy(),
                         event.getDescription(),
-                        event.getAddress(),
+                        event.getLocation(),
                         event.isVerified()
                 )).toList());
         return mav;
@@ -47,7 +48,7 @@ public class EventController {
                 event.getEventType(),
                 event.getHostedBy(),
                 event.getDescription(),
-                event.getAddress(),
+                event.getLocation(),
                 event.isVerified()
         )).orElseThrow());
 
@@ -58,7 +59,7 @@ public class EventController {
     public ModelAndView newEvent() {
         var mav = new ModelAndView();
         mav.setViewName("new-event");
-        mav.addObject("newEventViewModel", new NewEventViewModel(EventType.LECTURE, "", "", "", false));
+        mav.addObject("newEventViewModel", new NewEventViewModel(EventType.LECTURE, "", "", new Location("",0.0d,0.0d), false));
         return mav;
     }
 
@@ -74,7 +75,7 @@ public class EventController {
         var event = eventService.createEvent(newEventViewModel.eventType(),
                 newEventViewModel.hostedBy(),
                 newEventViewModel.description(),
-                newEventViewModel.address());
+                newEventViewModel.location());
         return new ModelAndView("redirect:/event?id=" + event.getEventId());
     }
 }

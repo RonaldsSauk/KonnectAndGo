@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+//TODO: consider making car group a subclass of travel group
 public class TravelGroup {
 
     @Id
@@ -27,19 +29,20 @@ public class TravelGroup {
     private TransportType transportType;
 
     private double co2Usage;
-    private String startAddress;
-    private String endAddress;
 
     private Integer availableSeats;
     private String departureTime;
     private String notes;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private Event event;
+    private Event startEvent;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Event destEvent;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "host_id")
-    private User host;
+    private TravelGroupMember host;
 
     @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -58,6 +61,12 @@ public class TravelGroup {
         members.add(member);
     }
 
+    public TravelGroupMember addMember(User user, Location location) {
+        TravelGroupMember member = new TravelGroupMember(user, this, location);
+        members.add(member);
+        return member;
+    }
+
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
     }
@@ -65,5 +74,40 @@ public class TravelGroup {
 
     public double calculateGroupCO2(double distanceKm, int groupSize) {
         return co2Usage * distanceKm * groupSize;
+    }
+
+
+    @Transient
+    public boolean isStartFromEvent() {
+        return startEvent != null;
+    }
+
+    @Transient
+    public boolean isDestFromEvent() {
+        return destEvent != null;
+    }
+
+    @Transient
+    public Location getStartLocation() {
+        if (startEvent != null) return startEvent.getLocation();
+        return host != null ? host.getLocation() : null;
+    }
+
+    @Transient
+    public Location getDestLocation() {
+        if (destEvent != null) return destEvent.getLocation();
+        return host != null ? host.getLocation() : null;
+    }
+
+    @Transient
+    public String getStartAddress() {
+        Location loc = getStartLocation();
+        return loc != null ? loc.getAddress() : null;
+    }
+
+    @Transient
+    public String getDestAddress() {
+        Location loc = getDestLocation();
+        return loc != null ? loc.getAddress() : null;
     }
 }

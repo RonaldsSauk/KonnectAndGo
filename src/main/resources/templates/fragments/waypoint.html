@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="waypoint(group, role)"
+          th:with="isEvent=${role == 'start' ? group.startFromEvent : group.destFromEvent},
+                   ev=${role == 'start' ? group.startEvent : group.destEvent},
+                   addr=${role == 'start' ? group.startAddress : group.destAddress}">
+    <span th:if="${isEvent}" class="waypoint waypoint-event">
+        <span class="waypoint-icon">🎯</span>
+        <strong th:text="${ev.description}"></strong>
+        <small th:text="${addr}"></small>
+    </span>
+    <span th:unless="${isEvent}" class="waypoint waypoint-custom">
+        <span class="waypoint-icon">📍</span>
+        <span th:text="${addr != null ? addr : 'unspecified'}"></span>
+    </span>
+</th:block>
+
+</body>
+</html>
