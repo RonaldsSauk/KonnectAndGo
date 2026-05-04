@@ -3,10 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transit Route – KonnectAndGo</title>
+    <title>Transit Stops – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
-    <link rel="stylesheet" th:href="@{/css/map.css}">
+    <style>
+        .stops-list {
+            margin-top: 1rem;
+        }
+        .stop-item {
+            padding: 0.75rem;
+            background: var(--color-surface);
+            border-left: 2px solid var(--color-accent);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .stop-name {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+        .stop-divider {
+            text-align: center;
+            color: var(--color-muted);
+            margin: 0.25rem 0;
+            font-size: 0.8rem;
+        }
+    </style>
 </head>
 <body>
 
@@ -19,8 +41,10 @@
 </header>
 
 <main class="page-content">
-    <div id="map"></div>
-    <div id="routeCard"></div>
+    <h1 class="page-heading" id="lineHeading"></h1>
+    <div id="transitInfo"></div>
+    <div class="stops-list" id="stopsList"></div>
+    <div id="actionButtons"></div>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
@@ -28,18 +52,12 @@
 <script th:inline="javascript">
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
-const eventData = {
-    eventId: eventId,
-    description: [[${event.description}]],
-    address: [[${event.location.address}]],
-    eventType: { emoji: '📍' }
-};
 
-function initMap() {
+function displayStops() {
     const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
 
     if (!transitData) {
-        document.getElementById('routeCard').innerHTML = '<div class="error">Route data not found. <a href="javascript:history.back()">Go back</a></div>';
+        document.getElementById('stopsList').innerHTML = '<div class="error">Route data not found. <a href="javascript:history.back()">Go back</a></div>';
         return;
     }
 
@@ -47,108 +65,55 @@ function initMap() {
     const routeData = transitData.routeData || {};
     const routeStops = routeData.routeStops || [];
 
-    // Load Leaflet
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-    document.head.appendChild(link);
+    const time = dep.scheduledTime || dep.realTime || '';
+    const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
 
-    var script = document.createElement('script');
-    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    script.onload = function () {
-        // Initialize map
-        var map = L.map('map').setView([51.2194, 4.4025], 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: ''
-        }).addTo(map);
+    document.getElementById('lineHeading').textContent = `Line ${dep.lineNumber}`;
 
-        // Prepare route coordinates from DeLijn stops
-        var routeCoords = [];
+    let infoHtml = `
+        <div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; margin-bottom: 1rem;">
+            <p style="margin: 0 0 0.5rem 0; color: var(--color-muted); font-size: 0.9rem;">
+                Departs: <strong>${displayTime}</strong>
+            </p>
+            <p style="margin: 0; color: var(--color-muted); font-size: 0.85rem;">
+                From: ${transitData.startAddress}<br>
+                To: ${transitData.endAddress}
+            </p>
+        </div>
+    `;
 
-        // Add origin stop if available
-        if (routeData.originStopLat && routeData.originStopLon) {
-            routeCoords.push([routeData.originStopLat, routeData.originStopLon]);
-            var originMarker = L.marker([routeData.originStopLat, routeData.originStopLon], {
-                icon: L.divIcon({
-                    html: '<div style="font-size: 1.2rem;">🚉</div>',
-                    className: 'transit-stop-marker',
-                    iconSize: [32, 32],
-                    iconAnchor: [16, 16]
-                })
-            }).addTo(map);
-            originMarker.bindPopup(routeData.originStopName || 'Starting Stop');
-        }
+    let stopsHtml = '';
 
-        // Add intermediate stops
-        routeStops.forEach(function(stop) {
-            routeCoords.push([stop.lat, stop.lon]);
-            var marker = L.circleMarker([stop.lat, stop.lon], {
-                radius: 5,
-                fillColor: '#4f46e5',
-                color: '#fff',
-                weight: 2,
-                opacity: 0.8,
-                fillOpacity: 0.7
-            }).addTo(map);
-            marker.bindPopup(stop.name);
-        });
+    // Origin stop
+    if (routeData.originStopName) {
+        stopsHtml += `<div class="stop-item"><div class="stop-name">${routeData.originStopName}</div></div>`;
+    }
 
-        // Add destination stop if available
-        if (routeData.stopLat && routeData.stopLon) {
-            routeCoords.push([routeData.stopLat, routeData.stopLon]);
-            var destMarker = L.marker([routeData.stopLat, routeData.stopLon], {
-                icon: L.divIcon({
-                    html: '<div style="font-size: 1.2rem;">🎯</div>',
-                    className: 'transit-stop-marker',
-                    iconSize: [32, 32],
-                    iconAnchor: [16, 16]
-                })
-            }).addTo(map);
-            destMarker.bindPopup(routeData.stopName || 'Destination Stop');
-        }
+    // Intermediate stops
+    routeStops.forEach(function(stop, index) {
+        stopsHtml += `<div class="stop-divider">↓</div>`;
+        stopsHtml += `<div class="stop-item"><div class="stop-name">${stop.name}</div></div>`;
+    });
 
-        // Draw polyline through DeLijn stops
-        if (routeCoords.length > 0) {
-            L.polyline(routeCoords, {
-                color: '#4f46e5',
-                weight: 4,
-                opacity: 0.8
-            }).addTo(map);
+    // Destination stop
+    if (routeData.stopName && routeData.stopName !== routeData.originStopName) {
+        stopsHtml += `<div class="stop-divider">↓</div>`;
+        stopsHtml += `<div class="stop-item"><div class="stop-name">${routeData.stopName}</div></div>`;
+    }
 
-            // Fit bounds to show entire route
-            var group = new L.featureGroup(routeCoords.map(coord => L.marker(coord)));
-            map.fitBounds(group.getBounds().pad(0.1));
-        }
+    let buttonsHtml = `
+        <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <a href="javascript:history.back()" class="events-btn events-btn-secondary" style="text-align: center;">Back</a>
+            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="events-btn events-btn-primary" style="text-align: center;">Find Group</a>
+        </div>
+    `;
 
-        // Show route card
-        const time = dep.scheduledTime || dep.realTime || '';
-        const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
-
-        let cardHtml = `
-            <div style="margin-top: 1.5rem; padding: 1rem; background: var(--color-surface); border-radius: 16px; border-left: 4px solid var(--color-accent);">
-                <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; font-weight: 600;">
-                    ${dep.emoji} Line ${dep.lineNumber}
-                </h3>
-                <p style="margin: 0 0 0.25rem 0; font-size: 0.9rem; color: var(--color-muted);">
-                    Departs: <strong>${displayTime}</strong>
-                </p>
-                <p style="margin: 0.5rem 0; font-size: 0.85rem; color: var(--color-text);">
-                    <span style="display: block; margin-bottom: 0.25rem;">From: ${transitData.startAddress}</span>
-                    <span style="display: block;">To: ${transitData.endAddress}</span>
-                </p>
-                <div style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                    <a href="javascript:history.back()" class="events-btn events-btn-secondary" style="text-align: center;">Back</a>
-                    <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="events-btn events-btn-primary" style="text-align: center;">Find Group</a>
-                </div>
-            </div>
-        `;
-
-        document.getElementById('routeCard').innerHTML = cardHtml;
-    };
-    document.head.appendChild(script);
+    document.getElementById('transitInfo').innerHTML = infoHtml;
+    document.getElementById('stopsList').innerHTML = stopsHtml;
+    document.getElementById('actionButtons').innerHTML = buttonsHtml;
 }
 
-initMap();
+displayStops();
 </script>
 
 </body>

@@ -179,46 +179,29 @@ async function loadTransit() {
         let html = '';
         let allOptions = [];
 
-        // Store route data separately to avoid duplication
-        window.routeMetadata = {};
+        // Store route data by transport type to avoid duplication
+        window.busRouteData = null;
+        window.tramRouteData = null;
 
         if (busData && busData.nextDepartures) {
-            const busKey = 'BUS';
-            window.routeMetadata[busKey] = {
+            window.busRouteData = {
                 routeStops: busData.primaryRouteStops || [],
-                originStopLat: busData.originStopLat,
-                originStopLon: busData.originStopLon,
                 originStopName: busData.originStopName,
-                stopLat: busData.stopLat,
-                stopLon: busData.stopLon,
                 stopName: busData.stopName
             };
             busData.nextDepartures.forEach(dep => {
-                allOptions.push({
-                    ...dep,
-                    type: 'BUS',
-                    emoji: '🚌'
-                });
+                allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
             });
         }
 
         if (tramData && tramData.nextDepartures) {
-            const tramKey = 'TRAM';
-            window.routeMetadata[tramKey] = {
+            window.tramRouteData = {
                 routeStops: tramData.primaryRouteStops || [],
-                originStopLat: tramData.originStopLat,
-                originStopLon: tramData.originStopLon,
                 originStopName: tramData.originStopName,
-                stopLat: tramData.stopLat,
-                stopLon: tramData.stopLon,
                 stopName: tramData.stopName
             };
             tramData.nextDepartures.forEach(dep => {
-                allOptions.push({
-                    ...dep,
-                    type: 'TRAM',
-                    emoji: '🚊'
-                });
+                allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
             });
         }
 
@@ -252,15 +235,13 @@ async function loadTransit() {
 function selectTransit(index) {
     const dep = window.transitOptions[index];
     const userAddress = document.getElementById('userAddress').value.trim();
-    const routeData = window.routeMetadata[dep.type];
+    const routeData = dep.type === 'BUS' ? window.busRouteData : window.tramRouteData;
 
     sessionStorage.setItem('transitRoute', JSON.stringify({
         dep: dep,
         routeData: routeData,
         startAddress: direction === 'to' ? userAddress : eventLocation,
-        endAddress: direction === 'to' ? eventLocation : userAddress,
-        eventId: eventId,
-        direction: direction
+        endAddress: direction === 'to' ? eventLocation : userAddress
     }));
 
     window.location.href = `/map/transit-route?eventId=${eventId}&direction=${direction}`;
