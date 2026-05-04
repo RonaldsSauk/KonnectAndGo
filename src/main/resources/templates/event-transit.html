@@ -142,11 +142,11 @@ async function loadTransit() {
         let startLocation, destLocation;
 
         if (direction === 'to') {
-            startLocation = eventLocation;
-            destLocation = userAddress;
-        } else {
             startLocation = userAddress;
             destLocation = eventLocation;
+        } else {
+            startLocation = eventLocation;
+            destLocation = userAddress;
         }
 
         console.log('Fetching transit from:', startLocation);
