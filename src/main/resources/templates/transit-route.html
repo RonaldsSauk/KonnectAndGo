@@ -53,7 +53,7 @@
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
 
-function displayStops() {
+async function displayStops() {
     const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
 
     if (!transitData) {
@@ -63,7 +63,19 @@ function displayStops() {
 
     const dep = transitData.dep;
     const routeData = transitData.routeData || {};
-    const routeStops = routeData.routeStops || [];
+    let routeStops = routeData.routeStops || [];
+
+    // If no stops in routeData, fetch them from API
+    if (!routeStops || routeStops.length === 0) {
+        try {
+            const response = await fetch(`/api/delijn/line-stops?lineNumber=${dep.lineNumber}`);
+            if (response.ok) {
+                routeStops = await response.json();
+            }
+        } catch (e) {
+            console.error('Failed to fetch line stops:', e);
+        }
+    }
 
     const time = dep.scheduledTime || dep.realTime || '';
     const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
@@ -90,10 +102,12 @@ function displayStops() {
     }
 
     // Intermediate stops
-    routeStops.forEach(function(stop, index) {
-        stopsHtml += `<div class="stop-divider">↓</div>`;
-        stopsHtml += `<div class="stop-item"><div class="stop-name">${stop.name}</div></div>`;
-    });
+    if (routeStops && routeStops.length > 0) {
+        routeStops.forEach(function(stop) {
+            stopsHtml += `<div class="stop-divider">↓</div>`;
+            stopsHtml += `<div class="stop-item"><div class="stop-name">${stop.name}</div></div>`;
+        });
+    }
 
     // Destination stop
     if (routeData.stopName && routeData.stopName !== routeData.originStopName) {

@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.controller.api;
 
 import be.kdg.konnectandgo.controller.api.dto.DeLijnStopSummaryDto;
+import be.kdg.konnectandgo.controller.api.dto.RouteStopDto;
 import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.service.DeLijnService;
 import org.slf4j.Logger;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/delijn")
@@ -48,5 +51,12 @@ public class DeLijnApiController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(summary);
+    }
+
+    @GetMapping("/line-stops")
+    public ResponseEntity<List<RouteStopDto>> getLineStops(@RequestParam int lineNumber) {
+        log.info("De Lijn line stops requested: lineNumber={}", lineNumber);
+        List<RouteStopDto> stops = deLijnService.getStopsForLinePublic(lineNumber);
+        return ResponseEntity.ok(stops);
     }
 }

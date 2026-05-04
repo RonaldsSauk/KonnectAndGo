@@ -485,4 +485,18 @@ public class DeLijnService {
     private boolean isSupportedByDeLijn(TransportType type) {
         return type == TransportType.TRAM || type == TransportType.BUS;
     }
+
+    public List<RouteStopDto> getStopsForLinePublic(int lineNumber) {
+        List<List<RouteStopDto>> allOptions = new ArrayList<>();
+
+        for (String richting : List.of("HEEN", "TERUG")) {
+            List<RouteStopDto> lineStops = getStopsForLine(lineNumber, richting);
+            if (!lineStops.isEmpty()) {
+                allOptions.add(lineStops);
+                break;
+            }
+        }
+
+        return allOptions.isEmpty() ? Collections.emptyList() : allOptions.get(0);
+    }
 }
