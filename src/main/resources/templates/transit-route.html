@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transit Stops – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <style>
+        .stops-list {
+            margin-top: 1rem;
+        }
+        .stop-item {
+            padding: 0.75rem;
+            background: var(--color-surface);
+            border-left: 2px solid var(--color-accent);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .stop-name {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+        .stop-divider {
+            text-align: center;
+            color: var(--color-muted);
+            margin: 0.25rem 0;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <a onclick="history.back()" class="hamburger-btn" aria-label="Back">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content">
+    <h1 class="page-heading" id="lineHeading"></h1>
+    <div id="transitInfo"></div>
+    <div class="stops-list" id="stopsList"></div>
+    <div id="actionButtons"></div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:inline="javascript">
+const eventId = [[${event.eventId}]];
+const direction = [[${direction}]];
+
+async function displayStops() {
+    const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
+
+    if (!transitData) {
+        document.getElementById('stopsList').innerHTML = '<div class="error">Route data not found. <a href="javascript:history.back()">Go back</a></div>';
+        return;
+    }
+
+    const dep = transitData.dep;
+    const routeData = transitData.routeData || {};
+    let routeStops = routeData.routeStops || [];
+
+    // If no stops in routeData, fetch them from API
+    if (!routeStops || routeStops.length === 0) {
+        try {
+            const response = await fetch(`/api/delijn/line-stops?lineNumber=${dep.lineNumber}`);
+            if (response.ok) {
+                routeStops = await response.json();
+            }
+        } catch (e) {
+            console.error('Failed to fetch line stops:', e);
+        }
+    }
+
+    const time = dep.scheduledTime || dep.realTime || '';
+    const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
+
+    document.getElementById('lineHeading').textContent = `Line ${dep.lineNumber}`;
+
+    let infoHtml = `
+        <div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; margin-bottom: 1rem;">
+            <p style="margin: 0 0 0.5rem 0; color: var(--color-muted); font-size: 0.9rem;">
+                Departs: <strong>${displayTime}</strong>
+            </p>
+            <p style="margin: 0; color: var(--color-muted); font-size: 0.85rem;">
+                From: ${transitData.startAddress}<br>
+                To: ${transitData.endAddress}
+            </p>
+        </div>
+    `;
+
+    let stopsHtml = '<div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; text-align: center; color: var(--color-muted);">Route stops will appear here</div>';
+
+    let buttonsHtml = `
+        <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <a href="javascript:history.back()" class="events-btn events-btn-secondary" style="text-align: center;">Back</a>
+            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="events-btn events-btn-primary" style="text-align: center;">Find Group</a>
+        </div>
+    `;
+
+    document.getElementById('transitInfo').innerHTML = infoHtml;
+    document.getElementById('stopsList').innerHTML = stopsHtml;
+    document.getElementById('actionButtons').innerHTML = buttonsHtml;
+}
+
+displayStops();
+</script>
+
+</body>
+</html>

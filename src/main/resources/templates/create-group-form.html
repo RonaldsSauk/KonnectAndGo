@@ -1,24 +1,30 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Host a Travel Group – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/create-group-form.css}">
 </head>
 <body>
 
 <header class="top-bar">
-    <a href="javascript:history.back()" class="back-btn" aria-label="Back">←</a>
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
 </header>
 
 <main class="page-content create-group-page">
     <h1 class="form-title">Host a Travel Group</h1>
 
-    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form" novalidate>
+    <form id="create-group-form" method="post"
+          th:action="@{/groups/create(ctxStart=${start},ctxDest=${dest},ctxTransport=${transport})}"
+          class="create-group-form" novalidate>
 
-        <fieldset class="endpoint" data-role="start">
+        <fieldset class="endpoint" data-role="start" th:attr="hidden=${start == null} ? 'hidden' : null">
             <legend>Starting point</legend>
 
             <div class="mode-toggle">
@@ -51,7 +57,7 @@
             </div>
         </fieldset>
 
-        <fieldset class="endpoint" data-role="dest">
+        <fieldset class="endpoint" data-role="dest" th:attr="hidden=${dest == null} ? 'hidden' : null">
             <legend>Destination</legend>
 
             <div class="mode-toggle">
@@ -84,13 +90,19 @@
             </div>
         </fieldset>
 
-        <div class="form-group">
+        <div class="form-group" th:if="${transport != null}">
+            <label>Transport:</label>
+            <div style="padding: 0.75rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 0.25rem; font-weight: 500;"
+                 th:text="${transport.toUpperCase()}"></div>
+            <input type="hidden" name="transport" th:value="${transport}">
+        </div>
+
+        <div class="form-group" th:if="${transport == null}">
             <label for="transport-select">Transport:</label>
             <select id="transport-select" name="transport" class="form-input" required>
                 <option th:each="t : ${transportTypes}"
                         th:value="${t}"
-                        th:text="${t.emoji() + ' ' + t.name()}"
-                        th:selected="${transport != null and transport.toUpperCase() == t.name()}"></option>
+                        th:text="${t.emoji() + ' ' + t.name()}"></option>
             </select>
         </div>
 
@@ -105,6 +117,17 @@
             <label for="departureTime">Estimated Departure Time:</label>
             <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                const departureInput = document.getElementById('departureTime');
+                if (!departureInput.value) {
+                    departureInput.value = now.toISOString().slice(0, 16);
+                }
+            });
+        </script>
 
         <div class="form-group">
             <label for="notes">Notes (Optional):</label>
@@ -132,13 +155,16 @@
     const seatsInput = document.getElementById('availableSeats');
 
     function syncSeatsVisibility() {
-        const isCar = transportSelect.value === 'CAR';
+        const transport = transportSelect ? transportSelect.value : document.querySelector('input[name="transport"]').value;
+        const isCar = transport === 'CAR';
         seatsGroup.hidden = !isCar;
         seatsInput.required = isCar;
         if (!isCar) seatsInput.value = '';
         else if (!seatsInput.value) seatsInput.value = '3';
     }
-    transportSelect.addEventListener('change', syncSeatsVisibility);
+    if (transportSelect) {
+        transportSelect.addEventListener('change', syncSeatsVisibility);
+    }
     syncSeatsVisibility();
 
     form.querySelectorAll('.endpoint').forEach(setupEndpoint);
@@ -160,11 +186,9 @@
             const isEvent = mode === 'event';
             eventPanel.hidden = !isEvent;
             customPanel.hidden = isEvent;
-
             eventSelect.disabled = !isEvent;
             addressInput.disabled = isEvent;
             validateBtn.disabled = isEvent;
-
             if (isEvent) {
                 addressInput.value = '';
                 latInput.value = '';
@@ -196,10 +220,7 @@
 
         validateBtn.addEventListener('click', async () => {
             const addr = addressInput.value.trim();
-            if (!addr) {
-                setFeedback(false, 'Enter an address first');
-                return;
-            }
+            if (!addr) { setFeedback(false, 'Enter an address first'); return; }
             validateBtn.disabled = true;
             setFeedback(true, 'Validating…');
             try {
@@ -228,7 +249,7 @@
         formError.textContent = '';
 
         const startMode = form.querySelector('input[name="startMode"]:checked').value;
-        const destMode = form.querySelector('input[name="destMode"]:checked').value;
+        const destMode  = form.querySelector('input[name="destMode"]:checked').value;
 
         if (startMode === 'custom' && destMode === 'custom') {
             return reject(e, 'At least one endpoint must be an event.');
@@ -241,9 +262,9 @@
                 if (!sel.value) return reject(e, `Please select a ${role === 'start' ? 'starting' : 'destination'} event.`);
             } else {
                 const addr = form.querySelector(`input[name="${role}Address"]`).value.trim();
-                const lat = form.querySelector(`input[name="${role}Latitude"]`).value;
+                const lat  = form.querySelector(`input[name="${role}Latitude"]`).value;
                 if (!addr) return reject(e, `Please enter a ${role === 'start' ? 'starting' : 'destination'} address.`);
-                if (!lat) return reject(e, `Please validate the ${role === 'start' ? 'starting' : 'destination'} address before submitting.`);
+                if (!lat)  return reject(e, `Please validate the ${role === 'start' ? 'starting' : 'destination'} address before submitting.`);
             }
         }
     });
@@ -252,7 +273,7 @@
         e.preventDefault();
         formError.textContent = msg;
         formError.hidden = false;
-        formError.scrollIntoView({behavior: 'smooth', block: 'center'});
+        formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 })();
 </script>

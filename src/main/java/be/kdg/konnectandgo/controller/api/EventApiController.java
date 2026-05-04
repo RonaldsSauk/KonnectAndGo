@@ -5,6 +5,8 @@ import be.kdg.konnectandgo.security.ModeratorOnly;
 import be.kdg.konnectandgo.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -49,13 +51,17 @@ public class EventApiController {
 
     @PostMapping
     public ResponseEntity<EventDto> createEvent(
-            @RequestBody @Valid NewEventDto dto) {
+            @RequestBody @Valid NewEventDto dto,
+            @AuthenticationPrincipal OidcUser oidcUser) {
+
+        String ownerId = oidcUser != null ? oidcUser.getSubject() : null;
 
         var createdEvent = eventService.createEvent(
                 dto.eventType(),
                 dto.hostedBy(),
                 dto.description(),
-                dto.location()
+                dto.location(),
+                ownerId
         );
 
         return new ResponseEntity<>(
@@ -106,5 +112,55 @@ public class EventApiController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    @PatchMapping("{eventId}/edit")
+    public ResponseEntity<Void> updateOwnEvent(
+            @PathVariable long eventId,
+            @RequestBody @Valid UpdateEventDto dto,
+            @AuthenticationPrincipal OidcUser oidcUser) {
+
+        var event = eventService.getEventById(eventId);
+        if (event.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        var e = event.get();
+        String userId = oidcUser != null ? oidcUser.getSubject() : null;
+        if (userId == null || !e.getOwnerId().equals(userId)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        if (eventService.updateEvent(
+                eventId,
+                dto.eventType(),
+                dto.hostedBy(),
+                dto.description(),
+                dto.location())) {
+
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("{eventId}/delete")
+    public ResponseEntity<Void> deleteOwnEvent(
+            @PathVariable long eventId,
+            @AuthenticationPrincipal OidcUser oidcUser) {
+
+        var event = eventService.getEventById(eventId);
+        if (event.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        var e = event.get();
+        String userId = oidcUser != null ? oidcUser.getSubject() : null;
+        if (userId == null || !e.getOwnerId().equals(userId)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        eventService.deleteEventById(eventId);
+        return ResponseEntity.noContent().build();
     }
 }

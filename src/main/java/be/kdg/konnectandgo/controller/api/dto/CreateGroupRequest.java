@@ -2,8 +2,6 @@ package be.kdg.konnectandgo.controller.api.dto;
 
 import be.kdg.konnectandgo.domain.TransportType;
 
-import java.time.LocalDateTime;
-
 public record CreateGroupRequest(
         Long startEventId,
         String startAddress,
@@ -15,7 +13,7 @@ public record CreateGroupRequest(
         Double destLongitude,
         TransportType transport,
         Integer availableSeats,
-        LocalDateTime departureTime,
+        String departureTime,
         String notes
 ) {
 }

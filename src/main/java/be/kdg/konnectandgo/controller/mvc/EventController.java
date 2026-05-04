@@ -6,6 +6,8 @@ import be.kdg.konnectandgo.domain.EventType;
 import be.kdg.konnectandgo.domain.Location;
 import be.kdg.konnectandgo.service.EventService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,7 +66,7 @@ public class EventController {
     }
 
     @PostMapping("new-event")
-    public ModelAndView newEvent(@Valid @ModelAttribute NewEventViewModel newEventViewModel, BindingResult bindingResult) {
+    public ModelAndView newEvent(@Valid @ModelAttribute NewEventViewModel newEventViewModel, BindingResult bindingResult, @AuthenticationPrincipal OidcUser oidcUser) {
         if (bindingResult.hasErrors()) {
             var mav = new ModelAndView();
             mav.setViewName("new-event");
@@ -72,10 +74,12 @@ public class EventController {
             return mav;
         }
 
+        String ownerId = oidcUser != null ? oidcUser.getSubject() : null;
         var event = eventService.createEvent(newEventViewModel.eventType(),
                 newEventViewModel.hostedBy(),
                 newEventViewModel.description(),
-                newEventViewModel.location());
+                newEventViewModel.location(),
+                ownerId);
         return new ModelAndView("redirect:/event?id=" + event.getEventId());
     }
 }
