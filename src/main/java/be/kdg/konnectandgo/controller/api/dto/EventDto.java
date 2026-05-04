@@ -1,13 +1,14 @@
 package be.kdg.konnectandgo.controller.api.dto;
 
 import be.kdg.konnectandgo.domain.EventType;
+import be.kdg.konnectandgo.domain.Location;
 
 public record EventDto(
         Long eventId,
         EventType eventType,
         String hostedBy,
         String description,
-        String address,
+        Location location,
         boolean verified
 ) {
 }

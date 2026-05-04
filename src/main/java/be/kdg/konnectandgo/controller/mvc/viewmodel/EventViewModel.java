@@ -1,13 +1,14 @@
 package be.kdg.konnectandgo.controller.mvc.viewmodel;
 
 import be.kdg.konnectandgo.domain.EventType;
+import be.kdg.konnectandgo.domain.Location;
 
 public record EventViewModel(
         Long eventId,
         EventType eventType,
         String hostedBy,
         String description,
-        String address,
+        Location location,
         boolean verified
 ) {
 }

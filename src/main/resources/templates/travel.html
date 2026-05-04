@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Travel – KonnectAndGo</title>
-    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/travel.css}">
 </head>
@@ -19,69 +17,66 @@
     </a>
 </header>
 
-<main class="page-content">
-    <h1 class="page-heading">Where are you?</h1>
+<main class="page-content" th:with="isDestStep=${startEndpoint.isSet()}">
+    <h1 class="page-heading" th:text="${isDestStep ? 'Where are you going?' : 'Where are you?'}"></h1>
 
-    <section class="travel-section">
-        <ul class="travel-list">
-            <li>
-                <button type="button" id="my-location-btn" class="travel-btn" onclick="useMyLocation()">
-                    <span class="travel-icon">🎯</span>
-                    <span>My location</span>
-                </button>
-            </li>
-        </ul>
-    </section>
+    <!-- STEP 1: Select START location -->
+    <div th:if="${!isDestStep}">
+        <section class="travel-section">
+            <h2 class="section-label">KdG Campuses</h2>
+            <ul class="travel-list">
+                <li><a th:href="@{/travel(start='loc:Groenplaats')}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
+                <li><a th:href="@{/travel(start='loc:Zuid')}" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
+                <li><a th:href="@{/travel(start='loc:Pothoek')}" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
+                <li><a th:href="@{/travel(start='loc:Hoboken')}" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
+                <li><a th:href="@{/travel(start='loc:St. Lucas')}" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
+                <li><a th:href="@{/travel(start='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span>Custom address</span></a></li>
+            </ul>
+        </section>
 
-    <section class="travel-section">
-        <h2 class="section-label">KdG Campuses</h2>
-        <ul class="travel-list">
-            <li><a th:href="@{/option(startingLocation=Groenplaats)}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
-            <li><a th:href="@{/option(startingLocation=Zuid)}" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
-            <li><a th:href="@{/option(startingLocation=Pothoek)}" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
-            <li><a th:href="@{/option(startingLocation=Hoboken)}" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
-            <li><a th:href="@{/option(startingLocation='St. Lucas')}" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
-        </ul>
-    </section>
+        <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
+            <h2 class="section-label">Events</h2>
+            <ul class="travel-list">
+                <li th:each="event : ${events}">
+                    <a th:href="@{/travel(start=${'event:' + event.eventId})}" class="travel-btn">
+                        <span class="travel-icon" th:text="${event.eventType.emoji}"></span>
+                        <span th:text="${event.description}"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
 
-    <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
-        <h2 class="section-label">Events</h2>
-        <ul class="travel-list">
-            <li th:each="event : ${events}">
-                <a th:href="@{/map/event-transport(eventId=${event.eventId})}" class="travel-btn">
-                    <span class="travel-icon" th:text="${event.eventType.emoji}"></span>
-                    <span th:text="${event.description}"></span>
-                </a>
-            </li>
-        </ul>
-    </section>
+    <!-- STEP 2: Select DESTINATION -->
+    <div th:if="${isDestStep}">
+        <section class="travel-section">
+            <h2 class="section-label">KdG Campuses</h2>
+            <ul class="travel-list">
+                <li><a th:href="@{/travel/transport(start=${start},dest='loc:Groenplaats')}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='loc:Zuid')}" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='loc:Pothoek')}" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='loc:Hoboken')}" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='loc:St. Lucas')}" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span>Custom address</span></a></li>
+            </ul>
+        </section>
+
+        <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
+            <h2 class="section-label">Events</h2>
+            <ul class="travel-list">
+                <li th:each="event : ${events}">
+                    <a th:href="@{/travel/transport(start=${start},dest=${'event:' + event.eventId})}" class="travel-btn">
+                        <span class="travel-icon" th:text="${event.eventType.emoji}"></span>
+                        <span th:text="${event.description}"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
 </main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
-<script>
-    function useMyLocation() {
-        const btn = document.getElementById('my-location-btn');
-        const label = btn.querySelector('span:last-child');
-        btn.disabled = true;
-        label.textContent = 'Getting location\u2026';
-
-        navigator.geolocation.getCurrentPosition(
-            function(pos) {
-                sessionStorage.setItem('myLocationLat', pos.coords.latitude);
-                sessionStorage.setItem('myLocationLon', pos.coords.longitude);
-                window.location.href = '/option?startingLocation=My+location';
-            },
-            function() {
-                btn.disabled = false;
-                label.textContent = 'My location';
-                alert('Could not get your location. Please allow location access and try again.');
-            },
-            { timeout: 10000 }
-        );
-    }
-</script>
 
 </body>
 </html>

@@ -44,8 +44,8 @@
             <p class="event-description" th:text="${event.description}">Description</p>
 
             <div class="event-address">
-                <span>📍</span>
-                <span th:text="${event.address}">123 Main Street</span>
+                <span class="event-address-icon">📍</span>
+                <span th:text="${event.location.address}">123 Main Street</span>
             </div>
 
             <a class="btn-details" th:href="@{/event(id=${event.eventId})}">View Details</a>
