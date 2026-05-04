@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,18 +65,30 @@ public class GroupsController {
         String displayDestination;
 
         if (eventId != null) {
-            groups = travelGroupService.getGroupsByEventAndTransport(eventId, transportType);
+            groups = new ArrayList<>(travelGroupService.getGroupsByEventAndTransport(eventId, transportType));
             Event event = eventService.getEventById(eventId)
                     .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
             displayDestination = event.getDescription();
             model.addAttribute("eventId", eventId);
         } else if (destination != null) {
-            groups = travelGroupService.getGroupsByAddressAndTransport(destination, transportType);
+            groups = new ArrayList<>(travelGroupService.getGroupsByAddressAndTransport(destination, transportType));
             displayDestination = destination;
             model.addAttribute("destination", destination);
+        } else if (startingLocation != null) {
+            groups = new ArrayList<>(travelGroupService.getGroupsByStartAddressAndTransport(startingLocation, transportType));
+            displayDestination = startingLocation;
         } else {
-            throw new IllegalArgumentException("Either 'destination' or 'eventId' must be provided");
+            throw new IllegalArgumentException("Either 'destination', 'startingLocation', or 'eventId' must be provided");
         }
+
+        // Always include the user's own hosted group if it matches the transport type,
+        // regardless of address match (addresses typed in the form may differ from the campus button label)
+        List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
+        Set<Long> existingIds = groups.stream().map(TravelGroup::getTravelGroupId).collect(Collectors.toSet());
+        userHostedGroups.stream()
+                .filter(g -> g.getTransportType() == transportType)
+                .filter(g -> !existingIds.contains(g.getTravelGroupId()))
+                .forEach(groups::add);
 
         // Compute user membership for each group
         Map<Long, Boolean> userInGroupMap = new HashMap<>();
@@ -93,10 +106,15 @@ public class GroupsController {
         model.addAttribute("startingLocation", startingLocation);
         model.addAttribute("userInGroupMap", userInGroupMap);
 
-        List<TravelGroup> userHostedGroups = travelGroupService.getGroupsHostedByUser(userId);
-        model.addAttribute("userIsHosting", !userHostedGroups.isEmpty());
-        if (!userHostedGroups.isEmpty()) {
-            model.addAttribute("hostingGroupId", userHostedGroups.get(0).getTravelGroupId());
+        boolean userIsHostingInView = groups.stream()
+                .anyMatch(g -> g.getHost() != null && g.getHost().getUserId().equals(userId));
+        model.addAttribute("userIsHosting", userIsHostingInView);
+        if (userIsHostingInView) {
+            groups.stream()
+                    .filter(g -> g.getHost() != null && g.getHost().getUserId().equals(userId))
+                    .map(TravelGroup::getTravelGroupId)
+                    .findFirst()
+                    .ifPresent(id -> model.addAttribute("hostingGroupId", id));
         }
 
         return "groups";
