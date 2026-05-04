@@ -36,7 +36,13 @@
                  th:attr="data-start=${group.startAddress},data-end=${group.destAddress},data-transport=${group.transportType.name()}">
 
                 <!-- Map preview -->
-                <div class="card-map" th:if="${group.startAddress != null and group.destAddress != null}"></div>
+                <div class="card-map"
+                     th:if="${group.startLocation != null and group.destLocation != null}"
+                     th:attr="data-startLat=${group.startLocation.latitude},
+                              data-startLon=${group.startLocation.longitude},
+                              data-endLat=${group.destLocation.latitude},
+                              data-endLon=${group.destLocation.longitude},
+                              data-transport=${group.transportType.name()}"></div>
 
                 <!-- Badge + member count -->
                 <div class="card-top">
@@ -179,15 +185,16 @@
     async function renderCardMap(card) {
         const mapEl = card.querySelector('.card-map');
         if (!mapEl) return;
-        const start = card.dataset.start;
-        const end   = card.dataset.end;
-        const transport = (card.dataset.transport || '').toUpperCase();
-        if (!start || !end) { mapEl.style.display = 'none'; return; }
+
+        const startLat = parseFloat(mapEl.dataset.startlat);
+        const startLon = parseFloat(mapEl.dataset.startlon);
+        const endLat = parseFloat(mapEl.dataset.endlat);
+        const endLon = parseFloat(mapEl.dataset.endlon);
+        const transport = (mapEl.dataset.transport || '').toUpperCase();
+
+        if (!startLat || !startLon || !endLat || !endLon) { mapEl.style.display = 'none'; return; }
+
         try {
-            const coordsRes = await fetch(`/api/routing/coordinates?startingLocation=${encodeURIComponent(start)}&destination=${encodeURIComponent(end)}`);
-            if (!coordsRes.ok || coordsRes.status === 204) { mapEl.style.display = 'none'; return; }
-            const { startLat, startLon, endLat, endLon } = await coordsRes.json();
-            if (!startLat || !endLat) { mapEl.style.display = 'none'; return; }
             let routeCoords = null, color = '#D72323';
             if (transport === 'CAR') {
                 try {
