@@ -94,26 +94,7 @@ async function displayStops() {
         </div>
     `;
 
-    let stopsHtml = '';
-
-    // Origin stop
-    if (routeData.originStopName) {
-        stopsHtml += `<div class="stop-item"><div class="stop-name">${routeData.originStopName}</div></div>`;
-    }
-
-    // Intermediate stops
-    if (routeStops && routeStops.length > 0) {
-        routeStops.forEach(function(stop) {
-            stopsHtml += `<div class="stop-divider">↓</div>`;
-            stopsHtml += `<div class="stop-item"><div class="stop-name">${stop.name}</div></div>`;
-        });
-    }
-
-    // Destination stop
-    if (routeData.stopName && routeData.stopName !== routeData.originStopName) {
-        stopsHtml += `<div class="stop-divider">↓</div>`;
-        stopsHtml += `<div class="stop-item"><div class="stop-name">${routeData.stopName}</div></div>`;
-    }
+    let stopsHtml = '<div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; text-align: center; color: var(--color-muted);">Route stops will appear here</div>';
 
     let buttonsHtml = `
         <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
