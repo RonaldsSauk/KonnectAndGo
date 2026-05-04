@@ -142,11 +142,11 @@ async function loadTransit() {
         let startLocation, destLocation;
 
         if (direction === 'to') {
-            startLocation = userAddress;
-            destLocation = eventLocation;
-        } else {
             startLocation = eventLocation;
             destLocation = userAddress;
+        } else {
+            startLocation = userAddress;
+            destLocation = eventLocation;
         }
 
         console.log('Fetching transit from:', startLocation);
@@ -178,30 +178,40 @@ async function loadTransit() {
         // Display results
         let html = '';
         let allOptions = [];
+        let seenDepartures = new Set();
 
-        // Store route data by transport type to avoid duplication
-        window.busRouteData = null;
-        window.tramRouteData = null;
+        // Store route data by type
+        window.routeDataMap = {};
 
         if (busData && busData.nextDepartures) {
-            window.busRouteData = {
+            const busKey = 'BUS';
+            window.routeDataMap[busKey] = {
                 routeStops: busData.primaryRouteStops || [],
                 originStopName: busData.originStopName,
                 stopName: busData.stopName
             };
             busData.nextDepartures.forEach(dep => {
-                allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
+                const key = `${dep.lineNumber}|${dep.scheduledTime}`;
+                if (!seenDepartures.has(key)) {
+                    seenDepartures.add(key);
+                    allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
+                }
             });
         }
 
         if (tramData && tramData.nextDepartures) {
-            window.tramRouteData = {
+            const tramKey = 'TRAM';
+            window.routeDataMap[tramKey] = {
                 routeStops: tramData.primaryRouteStops || [],
                 originStopName: tramData.originStopName,
                 stopName: tramData.stopName
             };
             tramData.nextDepartures.forEach(dep => {
-                allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
+                const key = `${dep.lineNumber}|${dep.scheduledTime}`;
+                if (!seenDepartures.has(key)) {
+                    seenDepartures.add(key);
+                    allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
+                }
             });
         }
 
@@ -235,7 +245,7 @@ async function loadTransit() {
 function selectTransit(index) {
     const dep = window.transitOptions[index];
     const userAddress = document.getElementById('userAddress').value.trim();
-    const routeData = dep.type === 'BUS' ? window.busRouteData : window.tramRouteData;
+    const routeData = window.routeDataMap[dep.type];
 
     sessionStorage.setItem('transitRoute', JSON.stringify({
         dep: dep,
