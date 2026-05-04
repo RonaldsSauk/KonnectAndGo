@@ -5,6 +5,13 @@
     color: var(--color-text);
 }
 
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    margin-top: -16px;
+    margin-bottom: 28px;
+}
+
 .options-list {
     display: flex;
     flex-direction: column;

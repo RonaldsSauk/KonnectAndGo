@@ -2,8 +2,6 @@ package be.kdg.konnectandgo.service.dto;
 
 import be.kdg.konnectandgo.domain.TransportType;
 
-import java.time.LocalDateTime;
-
 public record ServiceTravelGroupDto(
         Long startEventId,
         String startAddress,
@@ -15,7 +13,7 @@ public record ServiceTravelGroupDto(
         Double destLongitude,
         TransportType transport,
         Integer availableSeats,
-        LocalDateTime departureTime,
+        String departureTime,
         String notes
 ){
 }

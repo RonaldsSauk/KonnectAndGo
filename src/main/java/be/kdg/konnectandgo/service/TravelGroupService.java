@@ -57,6 +57,12 @@ public class TravelGroupService {
             return travelGroupRepository.findAllWithDetails();
         }
 
+        // If only one event is provided, fetch groups regardless of direction (start or dest)
+        if ((startEvent != null && destEvent == null) || (startEvent == null && destEvent != null)) {
+            Long eventId = startEvent != null ? startEvent.getEventId() : destEvent.getEventId();
+            return travelGroupRepository.findByEventRegardlessOfDirection(eventId, transportType);
+        }
+
         return travelGroupRepository.findFiltered(startEvent, destEvent, transportType);
     }
 
@@ -95,19 +101,13 @@ public class TravelGroupService {
                     .orElseThrow(() -> new IllegalArgumentException("Destination event not found"))
                 : null;
 
-        if (startEvent != null && destEvent != null
-                && travelGroupRepository.existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
-                    startEvent, destEvent, dto.departureTime(), dto.transport())) {
-            throw new IllegalArgumentException("A group for this route and transport type already exists");
-        }
-
         TravelGroup group = new TravelGroup();
         group.setStartEvent(startEvent);
         group.setDestEvent(destEvent);
         group.setTransportType(dto.transport());
         group.setCo2Usage(transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm());
         group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
-        group.setDepartureTime(dto.departureTime() != null ? dto.departureTime().toString() : null);
+        group.setDepartureTime(dto.departureTime());
         group.setNotes(dto.notes());
 
         transportTypeStrategyRegistry.forType(dto.transport()).validate(group);
@@ -127,11 +127,13 @@ public class TravelGroupService {
         savedGroup.setHost(hostMember);
         savedGroup = travelGroupRepository.save(savedGroup);
 
-        String chatTitle = dto.transport().name();
-        if (startEvent != null) chatTitle += " from " + startEvent.getDescription();
-        else chatTitle += " from " + dto.startAddress();
-        if (destEvent != null) chatTitle += " to " + destEvent.getDescription();
-        else chatTitle += " to " + dto.destAddress();
+        String startName = startEvent != null
+            ? startEvent.getDescription().split(" ")[0]
+            : dto.startAddress().split(",")[0];
+        String destName = destEvent != null
+            ? destEvent.getDescription().split(" ")[0]
+            : dto.destAddress().split(",")[0];
+        String chatTitle = startName + " → " + destName;
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(
                 savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())
@@ -171,12 +173,12 @@ public class TravelGroupService {
             throw new IllegalArgumentException("User is already a member of this group");
         }
 
-        joinRequestService.findByTravelGroupAndRequester(group, user)
-            .ifPresent(req -> {
-                throw new IllegalArgumentException("Join request already exists");
-            });
+        group.addMember(user);
+        travelGroupRepository.save(group);
 
-        joinRequestService.createJoinRequest(group, user);
+        if (group.getGroupChat() != null) {
+            chatService.addMember(group.getGroupChat().getGroupChatId(), userId);
+        }
     }
 
     @Transactional
