@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Public Transport</title>
@@ -19,7 +20,7 @@
         }
         .transit-option:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
         .transit-time {
             font-size: 1.2rem;
@@ -79,8 +80,8 @@
         }
         .error {
             padding: 1rem;
-            background: rgba(255, 107, 107, 0.1);
-            color: #ff6b6b;
+            background: rgba(215, 35, 35, 0.15);
+            color: var(--color-danger);
             border-radius: 8px;
             margin: 1rem 0;
         }
@@ -94,7 +95,7 @@
 <body>
 
 <header class="top-bar">
-    <a th:href="@{/map/event-transport(eventId=${event.eventId},direction=${direction})}" class="hamburger-btn" aria-label="Back">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
