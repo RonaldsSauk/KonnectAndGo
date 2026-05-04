@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Transport Options – KonnectAndGo</title>
-    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/options.css}">
 </head>
@@ -24,36 +22,12 @@
     <p class="page-subtitle">How would you like to travel?</p>
 
     <ul class="options-list">
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=CAR)}" class="options-btn">
-                <span class="options-icon">🚗</span><span>Car</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=BUS)}" class="options-btn">
-                <span class="options-icon">🚌</span><span>Bus</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=BICYCLE)}" class="options-btn">
-                <span class="options-icon">🚲</span><span>Bike</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=WALK)}" class="options-btn">
-                <span class="options-icon">🚶</span><span>Walking</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=TRAIN)}" class="options-btn">
-                <span class="options-icon">🚇</span><span>Train</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=TRAM)}" class="options-btn">
-                <span class="options-icon">🚊</span><span>Tram</span>
-            </a>
-        </li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span>Bus</span></a></li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span>Bike</span></a></li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span>Walking</span></a></li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span>Train</span></a></li>
+        <li><a th:href="@{/groups(destEventId=${event.eventId},transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span>Tram</span></a></li>
     </ul>
 </main>
 
