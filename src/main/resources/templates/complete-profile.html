@@ -1,35 +1,47 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Complete Your Profile</title>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <title>Complete Your Profile – KonnectAndGo</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/new-event.css}">
+    <link rel="stylesheet" th:href="@{/css/complete-profile.css}">
 </head>
 <body>
 
-<h1>Just one more step!</h1>
-<p>We need a little more information before you can join Konnect & Go.</p>
+<main class="page-content complete-profile-page">
+    <h1 class="page-heading">One last step</h1>
+    <p class="profile-subtitle">We need a bit more info before you can join.</p>
 
-<form th:action="@{/complete-profile}" method="post">
+    <form th:action="@{/complete-profile}" method="post">
+        <div class="event-form">
+            <div class="form-card">
+                <div class="form-field">
+                    <label for="birthday" class="form-label">Birthday</label>
+                    <input type="date" id="birthday" name="birthday" class="form-input" required>
+                </div>
+                <div class="form-divider"></div>
+                <div class="form-field">
+                    <label for="program" class="form-label">Study Program</label>
+                    <select id="program" name="program" class="form-input form-select" required>
+                        <option value="" disabled selected>Select your program</option>
+                        <option value="Applied Computer Science">Applied Computer Science</option>
+                        <option value="Business Management">International Business Management</option>
+                        <option value="Multimedia">Multimedia &amp; Creative Technologies</option>
+                        <option value="Nursing">Nursing</option>
+                    </select>
+                </div>
+            </div>
+        </div>
 
-    <div>
-        <label for="birthday">Birthday:</label>
-        <input type="date" id="birthday" name="birthday" required>
-    </div>
-
-    <div>
-        <label for="program">Study Program:</label>
-        <select id="program" name="program" required>
-            <option value="" disabled selected>Select your program</option>
-            <option value="Applied Computer Science">Applied Computer Science</option>
-            <option value="Business Management">International Business Management</option>
-            <option value="Business Management">Multimedia & Creative Technologies</option>
-            <option value="Nursing">Nursing</option>
-        </select>
-    </div>
-
-    <button type="submit">Complete Profile</button>
-</form>
+        <div class="profile-actions">
+            <button type="submit" class="btn-action btn-action-create">Continue</button>
+        </div>
+    </form>
+</main>
 
 </body>
 </html>
