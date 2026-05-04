@@ -47,7 +47,10 @@
                         <span th:text="${'Group - ' + request.travelGroup.transportType.name()}"></span>
                     </p>
                     <p class="group-route">
-                        <span th:text="${'From ' + request.travelGroup.startAddress + ' to ' + request.travelGroup.endAddress}"></span>
+                        <span>From </span>
+                        <span th:replace="~{fragments/waypoint :: waypoint(${request.travelGroup}, 'start')}"></span>
+                        <span> to </span>
+                        <span th:replace="~{fragments/waypoint :: waypoint(${request.travelGroup}, 'dest')}"></span>
                     </p>
                 </div>
 
@@ -59,12 +62,12 @@
 
                 <!-- Action Buttons -->
                 <div class="request-actions">
-                    <form method="post" th:action="@{/notifications/accept}" class="accept-form">
-                        <input type="hidden" name="requestId" th:value="${request.joinRequestId}">
+                    <form method="post"
+                          th:action="@{/notifications/{id}/accept(id=${request.joinRequestId})}" class="accept-form">
                         <button type="submit" class="btn btn-accept">Accept</button>
                     </form>
-                    <form method="post" th:action="@{/notifications/reject}" class="reject-form">
-                        <input type="hidden" name="requestId" th:value="${request.joinRequestId}">
+                    <form method="post"
+                          th:action="@{/notifications/{id}/reject(id=${request.joinRequestId})}" class="reject-form">
                         <button type="submit" class="btn btn-reject">Reject</button>
                     </form>
                 </div>

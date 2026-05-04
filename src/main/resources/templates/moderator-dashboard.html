@@ -1,44 +1,46 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Moderator Dashboard – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
-    <link rel="stylesheet" th:href="@{/css/moderator.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
 <body>
 
 <header class="top-bar">
-    <a href="/" class="back-btn">Back to Home</a>
+    <a href="/" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
 </header>
 
-<div class="moderator-container">
-    <div class="moderator-header">
-        <h1>⚖️ Moderator Dashboard</h1>
-    </div>
+<main class="page-content">
+    <h1 class="welcome-heading">⚖️ Moderator Dashboard</h1>
 
-    <div class="dashboard-buttons">
-        <a href="/moderator/reports" class="dashboard-card dashboard-card-reports">
-            <div class="dashboard-icon">📋</div>
-            <div class="dashboard-title">Manage Reports</div>
-            <div class="dashboard-description">Review and manage user reports</div>
-        </a>
-
-        <a href="/moderator/events" class="dashboard-card dashboard-card-events">
-            <div class="dashboard-icon">📅</div>
-            <div class="dashboard-title">Manage Events</div>
-            <div class="dashboard-description">Moderate and manage events</div>
-        </a>
-
-        <a href="/moderator/users" class="dashboard-card dashboard-card-users">
-            <div class="dashboard-icon">👥</div>
-            <div class="dashboard-title">Manage Users</div>
-            <div class="dashboard-description">Suspend or block user accounts</div>
-        </a>
-    </div>
-</div>
+    <ul class="action-list">
+        <li>
+            <a href="/moderator/reports" class="action-btn">
+                <span class="btn-emoji-wrapper">📋</span>
+                <span class="btn-label">Manage Reports</span>
+            </a>
+        </li>
+        <li>
+            <a href="/moderator/events" class="action-btn">
+                <span class="btn-emoji-wrapper">📅</span>
+                <span class="btn-label">Manage Events</span>
+            </a>
+        </li>
+        <li>
+            <a href="/moderator/users" class="action-btn">
+                <span class="btn-emoji-wrapper">👥</span>
+                <span class="btn-label">Manage Users</span>
+            </a>
+        </li>
+    </ul>
+</main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
