@@ -182,13 +182,14 @@ async function loadTransit() {
             html = '<div class="error">No transit options found for this route.</div>';
         } else {
             // Show buses
-            if (busData && busData.departures && busData.departures.length > 0) {
+            if (busData && busData.nextDepartures && busData.nextDepartures.length > 0) {
                 html += '<h3 style="margin-bottom: 1rem;">🚌 Buses</h3>';
-                busData.departures.forEach(dep => {
+                busData.nextDepartures.forEach(dep => {
+                    const time = dep.scheduledTime || dep.realTime || '';
                     html += `
-                        <div class="transit-option" onclick="selectTransit('BUS', '${dep.lineNumber}', '${dep.scheduled}')">
+                        <div class="transit-option" onclick="selectTransit('BUS', '${dep.lineNumber}', '${time}')">
                             <div class="transit-time">
-                                ${dep.scheduled.substring(11, 16)}
+                                ${time.substring(0, 5)}
                                 <span class="transit-line">BUS ${dep.lineNumber}</span>
                             </div>
                             <div class="transit-destination">${dep.destination}</div>
@@ -198,13 +199,14 @@ async function loadTransit() {
             }
 
             // Show trams
-            if (tramData && tramData.departures && tramData.departures.length > 0) {
+            if (tramData && tramData.nextDepartures && tramData.nextDepartures.length > 0) {
                 html += '<h3 style="margin-top: 2rem; margin-bottom: 1rem;">🚊 Trams</h3>';
-                tramData.departures.forEach(dep => {
+                tramData.nextDepartures.forEach(dep => {
+                    const time = dep.scheduledTime || dep.realTime || '';
                     html += `
-                        <div class="transit-option" onclick="selectTransit('TRAM', '${dep.lineNumber}', '${dep.scheduled}')">
+                        <div class="transit-option" onclick="selectTransit('TRAM', '${dep.lineNumber}', '${time}')">
                             <div class="transit-time">
-                                ${dep.scheduled.substring(11, 16)}
+                                ${time.substring(0, 5)}
                                 <span class="transit-line">TRAM ${dep.lineNumber}</span>
                             </div>
                             <div class="transit-destination">${dep.destination}</div>
