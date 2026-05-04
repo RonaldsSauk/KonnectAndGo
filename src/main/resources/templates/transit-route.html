@@ -62,13 +62,12 @@ function initMap() {
             attribution: ''
         }).addTo(map);
 
-        // Prepare route waypoints for OSRM
-        var waypoints = [];
-        var stopMarkers = [];
+        // Prepare route coordinates from DeLijn stops
+        var routeCoords = [];
 
         // Add origin stop if available
         if (routeData.originStopLat && routeData.originStopLon) {
-            waypoints.push([routeData.originStopLon, routeData.originStopLat]);
+            routeCoords.push([routeData.originStopLat, routeData.originStopLon]);
             var originMarker = L.marker([routeData.originStopLat, routeData.originStopLon], {
                 icon: L.divIcon({
                     html: '<div style="font-size: 1.2rem;">🚉</div>',
@@ -82,7 +81,7 @@ function initMap() {
 
         // Add intermediate stops
         routeStops.forEach(function(stop) {
-            waypoints.push([stop.lon, stop.lat]);
+            routeCoords.push([stop.lat, stop.lon]);
             var marker = L.circleMarker([stop.lat, stop.lon], {
                 radius: 5,
                 fillColor: '#4f46e5',
@@ -96,7 +95,7 @@ function initMap() {
 
         // Add destination stop if available
         if (routeData.stopLat && routeData.stopLon) {
-            waypoints.push([routeData.stopLon, routeData.stopLat]);
+            routeCoords.push([routeData.stopLat, routeData.stopLon]);
             var destMarker = L.marker([routeData.stopLat, routeData.stopLon], {
                 icon: L.divIcon({
                     html: '<div style="font-size: 1.2rem;">🎯</div>',
@@ -108,41 +107,17 @@ function initMap() {
             destMarker.bindPopup(routeData.stopName || 'Destination Stop');
         }
 
-        // Fetch actual route geometry from OSRM
-        if (waypoints.length > 1) {
-            var waypointStr = waypoints.map(wp => wp[0] + ',' + wp[1]).join(';');
-            var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + waypointStr + '?geometries=geojson&overview=full';
+        // Draw polyline through DeLijn stops
+        if (routeCoords.length > 0) {
+            L.polyline(routeCoords, {
+                color: '#4f46e5',
+                weight: 4,
+                opacity: 0.8
+            }).addTo(map);
 
-            fetch(osrmUrl)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.routes && data.routes.length > 0) {
-                        var routeGeometry = data.routes[0].geometry;
-                        var routeCoords = routeGeometry.coordinates.map(coord => [coord[1], coord[0]]);
-
-                        L.polyline(routeCoords, {
-                            color: '#4f46e5',
-                            weight: 4,
-                            opacity: 0.8
-                        }).addTo(map);
-
-                        // Fit bounds to show entire route
-                        map.fitBounds(L.polyline(routeCoords).getBounds().pad(0.1));
-                    }
-                })
-                .catch(err => {
-                    console.error('OSRM routing error:', err);
-                    // Fallback to straight line if OSRM fails
-                    var routeCoords = waypoints.map(wp => [wp[1], wp[0]]);
-                    L.polyline(routeCoords, {
-                        color: '#4f46e5',
-                        weight: 3,
-                        opacity: 0.7,
-                        dashArray: '5, 5'
-                    }).addTo(map);
-                    var group = new L.featureGroup(routeCoords.map(coord => L.marker(coord)));
-                    map.fitBounds(group.getBounds().pad(0.1));
-                });
+            // Fit bounds to show entire route
+            var group = new L.featureGroup(routeCoords.map(coord => L.marker(coord)));
+            map.fitBounds(group.getBounds().pad(0.1));
         }
 
         // Show route card
