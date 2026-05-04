@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.service.EventService;
+import be.kdg.konnectandgo.service.TravelGroupService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class MapController {
 
     private final EventService eventService;
+    private final TravelGroupService travelGroupService;
 
-    public MapController(EventService eventService) {
+    public MapController(EventService eventService, TravelGroupService travelGroupService) {
         this.eventService = eventService;
+        this.travelGroupService = travelGroupService;
     }
 
     @GetMapping
@@ -34,6 +37,7 @@ public class MapController {
         var event = eventService.getEventById(eventId)
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
         model.addAttribute("event", event);
+        model.addAttribute("groups", travelGroupService.getFilteredGroups(eventId, null, null));
         return "event-direction";
     }
 

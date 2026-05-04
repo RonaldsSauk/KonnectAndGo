@@ -57,6 +57,12 @@ public class TravelGroupService {
             return travelGroupRepository.findAllWithDetails();
         }
 
+        // If only one event is provided, fetch groups regardless of direction (start or dest)
+        if ((startEvent != null && destEvent == null) || (startEvent == null && destEvent != null)) {
+            Long eventId = startEvent != null ? startEvent.getEventId() : destEvent.getEventId();
+            return travelGroupRepository.findByEventRegardlessOfDirection(eventId, transportType);
+        }
+
         return travelGroupRepository.findFiltered(startEvent, destEvent, transportType);
     }
 
