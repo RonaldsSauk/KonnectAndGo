@@ -23,12 +23,24 @@ public class EventService {
         return eventRepository.findAll();
     }
 
+    public List<Event> getVerifiedEvents() {
+        return eventRepository.findAllByVerifiedTrue();
+    }
+
+    public List<Event> getEventsByHost(String hostedBy) {
+        return eventRepository.findAllByHostedBy(hostedBy);
+    }
+
+    public List<Event> getEventsByOwner(String ownerId) {
+        return eventRepository.findAllByOwnerId(ownerId);
+    }
+
     public Optional<Event> getEventById(Long eventId) {
         return eventRepository.findById(eventId);
     }
 
-    public Event createEvent(EventType eventType, String hostedBy, String description, Location location) {
-        var event = new Event(eventType, hostedBy, description, location);
+    public Event createEvent(EventType eventType, String hostedBy, String description, Location location, String ownerId) {
+        var event = new Event(eventType, hostedBy, description, location, ownerId);
         return eventRepository.save(event);
     }
 

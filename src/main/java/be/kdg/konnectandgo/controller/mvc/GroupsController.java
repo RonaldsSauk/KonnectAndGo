@@ -123,6 +123,9 @@ public class GroupsController {
 
     @PostMapping("/create")
     public String createGroup(@ModelAttribute CreateGroupRequest request,
+                              @RequestParam(required = false, name = "ctxStart") String start,
+                              @RequestParam(required = false, name = "ctxDest") String dest,
+                              @RequestParam(required = false, name = "ctxTransport") String transport,
                               @AuthenticationPrincipal OidcUser oidcUser) {
         User user = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -131,7 +134,7 @@ public class GroupsController {
                 webToServiceGroupChatMapper.toServiceDto(request),
                 user.getUserId()
         );
-        return "redirect:/groups";
+        return "redirect:" + buildGroupsRedirect(start, dest, transport);
     }
 
 

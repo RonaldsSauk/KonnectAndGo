@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
+
 import java.util.List;
 
 public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> {
@@ -47,8 +47,6 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 
     boolean existsTravelGroupByStartEventAndTransportType(Event startEvent, TransportType transportType);
 
-    boolean existsTravelGroupByStartEventAndDestEventAndDepartureTimeAndTransportType(Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
-
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "JOIN g.members m " +
            "LEFT JOIN FETCH g.members m2 " +
@@ -58,6 +56,16 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "WHERE m.user.userId = :userId AND g.host.user.userId <> :userId")
     List<TravelGroup> findJoinedByUserId(@Param("userId") Long userId);
 
-    boolean existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
-            Event startEvent, Event destEvent, LocalDateTime departureTime, TransportType transportType);
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.groupChat " +
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE (g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId) " +
+           "AND (:transportType IS NULL OR g.transportType = :transportType)")
+    List<TravelGroup> findByEventRegardlessOfDirection(@Param("eventId") Long eventId,
+                                                        @Param("transportType") TransportType transportType);
+
 }

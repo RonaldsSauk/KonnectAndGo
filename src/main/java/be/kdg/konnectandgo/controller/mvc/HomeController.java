@@ -10,12 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     @GetMapping("/")
-    public String home(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+    public String home(@AuthenticationPrincipal OidcUser oidcUser) {
         if (oidcUser == null) {
             return "redirect:/login";
         }
-        // Google stores the first name in "GivenName"
-        model.addAttribute("firstName", oidcUser.getGivenName());
-        return "home";
+        return "redirect:/map";
     }
 }
