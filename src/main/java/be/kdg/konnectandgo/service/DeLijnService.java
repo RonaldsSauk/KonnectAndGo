@@ -487,16 +487,18 @@ public class DeLijnService {
     }
 
     public List<RouteStopDto> getStopsForLinePublic(int lineNumber) {
-        List<List<RouteStopDto>> allOptions = new ArrayList<>();
+        log.info("Fetching stops for line number: {}", lineNumber);
 
         for (String richting : List.of("HEEN", "TERUG")) {
             List<RouteStopDto> lineStops = getStopsForLine(lineNumber, richting);
+            log.info("Line {} direction {}: {} stops", lineNumber, richting, lineStops.size());
             if (!lineStops.isEmpty()) {
-                allOptions.add(lineStops);
-                break;
+                log.info("Returning {} stops for line {}", lineStops.size(), lineNumber);
+                return lineStops;
             }
         }
 
-        return allOptions.isEmpty() ? Collections.emptyList() : allOptions.get(0);
+        log.warn("No stops found for line {}", lineNumber);
+        return Collections.emptyList();
     }
 }

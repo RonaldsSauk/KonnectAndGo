@@ -54,9 +54,15 @@ public class DeLijnApiController {
     }
 
     @GetMapping("/line-stops")
-    public ResponseEntity<List<RouteStopDto>> getLineStops(@RequestParam int lineNumber) {
+    public ResponseEntity<List<RouteStopDto>> getLineStops(@RequestParam String lineNumber) {
         log.info("De Lijn line stops requested: lineNumber={}", lineNumber);
-        List<RouteStopDto> stops = deLijnService.getStopsForLinePublic(lineNumber);
-        return ResponseEntity.ok(stops);
+        try {
+            int lineNum = Integer.parseInt(lineNumber);
+            List<RouteStopDto> stops = deLijnService.getStopsForLinePublic(lineNum);
+            return ResponseEntity.ok(stops);
+        } catch (NumberFormatException e) {
+            log.error("Invalid line number: {}", lineNumber);
+            return ResponseEntity.badRequest().build();
+        }
     }
 }
