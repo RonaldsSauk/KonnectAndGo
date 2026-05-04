@@ -177,45 +177,36 @@ async function loadTransit() {
 
         // Display results
         let html = '';
+        let allOptions = [];
 
-        if (!busData && !tramData) {
+        if (busData && busData.nextDepartures) {
+            busData.nextDepartures.forEach(dep => {
+                allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
+            });
+        }
+
+        if (tramData && tramData.nextDepartures) {
+            tramData.nextDepartures.forEach(dep => {
+                allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
+            });
+        }
+
+        if (allOptions.length === 0) {
             html = '<div class="error">No transit options found for this route.</div>';
         } else {
-            // Show buses
-            if (busData && busData.nextDepartures && busData.nextDepartures.length > 0) {
-                html += '<h3 style="margin-bottom: 1rem;">🚌 Buses</h3>';
-                busData.nextDepartures.forEach(dep => {
-                    const time = dep.scheduledTime || dep.realTime || '';
-                    const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
-                    html += `
-                        <div class="transit-option" onclick="selectTransit('BUS', '${dep.lineNumber}', '${time}')">
-                            <div class="transit-time">
-                                ${displayTime}
-                                <span class="transit-line">${dep.lineNumber}</span>
-                            </div>
-                            <div class="transit-destination">${dep.destination}</div>
+            allOptions.forEach(dep => {
+                const time = dep.scheduledTime || dep.realTime || '';
+                const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
+                html += `
+                    <div class="transit-option" onclick="selectTransit('${dep.type}', '${dep.lineNumber}', '${time}')">
+                        <div class="transit-time">
+                            ${displayTime}
+                            <span class="transit-line">${dep.emoji} ${dep.lineNumber}</span>
                         </div>
-                    `;
-                });
-            }
-
-            // Show trams
-            if (tramData && tramData.nextDepartures && tramData.nextDepartures.length > 0) {
-                html += '<h3 style="margin-top: 2rem; margin-bottom: 1rem;">🚊 Trams</h3>';
-                tramData.nextDepartures.forEach(dep => {
-                    const time = dep.scheduledTime || dep.realTime || '';
-                    const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
-                    html += `
-                        <div class="transit-option" onclick="selectTransit('TRAM', '${dep.lineNumber}', '${time}')">
-                            <div class="transit-time">
-                                ${displayTime}
-                                <span class="transit-line">${dep.lineNumber}</span>
-                            </div>
-                            <div class="transit-destination">${dep.destination}</div>
-                        </div>
-                    `;
-                });
-            }
+                        <div class="transit-destination">${dep.destination}</div>
+                    </div>
+                `;
+            });
         }
 
         resultsDiv.innerHTML = html;
