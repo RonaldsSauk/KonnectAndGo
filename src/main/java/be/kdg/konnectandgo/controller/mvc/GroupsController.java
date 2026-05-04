@@ -70,11 +70,11 @@ public class GroupsController {
         model.addAttribute("events", eventService.getAllEvents());
 
         boolean userIsHostingInView = groups.stream()
-                .anyMatch(g -> g.getHost() != null && g.getHost().getUserId().equals(userId));
+                .anyMatch(g -> g.getHost() != null && g.getHost().getUser().getUserId().equals(userId));
         model.addAttribute("userIsHosting", userIsHostingInView);
         if (userIsHostingInView) {
             groups.stream()
-                    .filter(g -> g.getHost() != null && g.getHost().getUserId().equals(userId))
+                    .filter(g -> g.getHost() != null && g.getHost().getUser().getUserId().equals(userId))
                     .map(TravelGroup::getTravelGroupId)
                     .findFirst()
                     .ifPresent(id -> model.addAttribute("hostingGroupId", id));
