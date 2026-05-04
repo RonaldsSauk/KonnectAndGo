@@ -4,7 +4,7 @@
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Events – KonnectAndGo</title>
+    <title>KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/map.css}">
@@ -20,13 +20,14 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">Events</h1>
+    <h1 class="welcome-heading">Hello, <span th:text="${firstName}">User</span>!</h1>
+    <h2 class="page-heading">Here are the ongoing events</h2>
 
     <div id="map"></div>
 
     <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
         <li th:each="event : ${events}">
-            <a th:href="@{/map/event-transport(eventId=${event.eventId})}" class="map-btn">
+            <a th:href="@{/map/event-direction(eventId=${event.eventId})}" class="map-btn">
                 <span class="map-icon" th:text="${event.eventType.emoji}"></span>
                 <span th:text="${event.description}"></span>
             </a>

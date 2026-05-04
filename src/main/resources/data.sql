@@ -21,3 +21,4 @@ VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),
        ('Harassment of fellow traveler', 'RESOLVED', 1, 4),
        ('Abuse of group moderation features', 'REJECTED', 2, 1);
 
+select * from travel_groups;

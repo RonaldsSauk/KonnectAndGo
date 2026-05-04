@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Travel Groups – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/groups.css}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -20,93 +22,82 @@
 </header>
 
 <main class="page-content groups-page">
-    <!-- Page Title -->
+
     <div class="groups-header">
         <h1 class="page-heading">Travel Groups</h1>
-        <p th:if="${transportType != null}" class="transport-mode" th:text="${'Going by ' + transportType.name().toLowerCase()}"></p>
+        <p th:if="${transportType != null}" class="transport-mode"
+           th:text="${'Going by ' + transportType.name().toLowerCase()}"></p>
     </div>
 
-    <!-- Case 1: Groups exist -->
+    <!-- Groups exist -->
     <div th:if="${not #lists.isEmpty(groups)}" class="groups-container">
         <div class="groups-list">
             <div th:each="group : ${groups}" class="group-card"
-                 th:attr="data-start=${group.startAddress},data-end=${group.endAddress},data-transport=${group.transportType.name()}">
+                 th:attr="data-start=${group.startAddress},data-end=${group.destAddress},data-transport=${group.transportType.name()}">
 
                 <!-- Map preview -->
-                <div class="card-map" th:if="${group.startAddress != null and group.endAddress != null}"></div>
+                <div class="card-map" th:if="${group.startAddress != null and group.destAddress != null}"></div>
 
                 <!-- Badge + member count -->
                 <div class="card-top">
                     <span class="transport-badge" th:text="${group.transportType.name()}"></span>
-                    <span class="card-members" th:text="${group.members.size()} + ' members'"></span>
+                    <span class="card-members" th:text="${group.members.size() + ' member' + (group.members.size() == 1 ? '' : 's')}"></span>
                 </div>
 
-                <!-- Group location details -->
-                <div class="location-info waypoints">
-                    <span class="waypoint-from">From:</span>
-                    <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'start')}"></span>
-                    <span class="waypoint-arrow">→</span>
-                    <span class="waypoint-to">To:</span>
-                    <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'dest')}"></span>
+                <!-- Route -->
+                <div class="card-route">
+                    <span class="route-point" th:text="${group.startAddress ?: 'Unknown'}"></span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-point" th:text="${group.destAddress ?: 'Unknown'}"></span>
                 </div>
 
                 <!-- Host + departure + seats -->
                 <div class="card-meta">
                     <span th:if="${group.host != null}" class="card-host"
-                          th:text="${group.host.firstName + ' ' + group.host.lastName}"></span>
+                          th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></span>
                     <span th:if="${group.transportType.name() == 'CAR' and group.availableSeats != null}"
                           class="card-seats"
-                          th:text="|${group.availableSeats - group.members.size()}/${group.availableSeats} seats|"></span>
+                          th:text="${(group.availableSeats - group.members.size()) + '/' + group.availableSeats + ' seats left'}"></span>
                     <span th:if="${group.departureTime != null}" class="card-time"
                           th:text="${group.departureTime}"></span>
                 </div>
 
-                <!-- Available Seats (for cars) -->
-                <div th:if="${group.transportType.name() == 'CAR' and group.availableSeats != null}" class="location-info">
-                    <p class="location">
-                        <span class="location-icon">🚗</span>
-                        <span th:text="${'Seats: ' + (group.availableSeats - group.members.size())} + '/' + ${group.availableSeats}"></span>
-                    </p>
-                </div>
+                <!-- Notes -->
+                <p th:if="${group.notes != null and !group.notes.isEmpty()}"
+                   style="font-size:0.78rem;color:var(--color-muted);margin:0;"
+                   th:text="${group.notes}"></p>
 
-                <!-- HOST SECTION - Display the host name -->
-                <div th:if="${group.host != null and group.host.user != null}" class="host-section">
-                    <p class="host-label">HOST:</p>
-                    <p class="host-username"
-                       th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></p>
-                </div>
-
-                <!-- MEMBERS SECTION - Display all members in the group -->
-                <div th:if="${group.members != null and group.members.size() > 0}" class="members-section">
-                    <p class="members-label">Members (<span th:text="${group.members.size()}"></span>)</p>
+                <!-- Members -->
+                <div th:if="${group.members != null and !group.members.isEmpty()}" class="members-section">
                     <div class="members-list">
                         <div th:each="member : ${group.members}" class="member-item">
                             <span class="member-avatar">👤</span>
-                            <span class="member-name" th:text="${member.user.firstName} + ' ' + ${member.user.lastName}"></span>
+                            <span class="member-name"
+                                  th:text="${member.user.firstName + ' ' + member.user.lastName}"></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="group-actions"
+                <!-- Actions -->
+                <div class="card-actions"
                      th:with="userMemberIds=${group.members.![user.userId]},
                               userInGroup=${#lists.contains(userMemberIds, currentUserId)},
                               isHost=${group.host != null and group.host.user.userId == currentUserId}">
 
-                    <form th:if="${!userInGroup and !isHost}" method="post"
-                          th:action="@{/groups/{id}/join(id=${group.travelGroupId})}" class="join-form">
+                    <form th:if="${!userInGroup}" method="post"
+                          th:action="@{/groups/{id}/join(id=${group.travelGroupId})}" class="card-form">
                         <input type="hidden" name="start"     th:value="${start}">
                         <input type="hidden" name="dest"      th:value="${dest}">
                         <input type="hidden" name="transport" th:value="${transportType}">
-                        <button type="submit" class="btn btn-primary">Join Group</button>
+                        <button type="submit" class="btn btn-primary">Join</button>
                     </form>
 
                     <form th:if="${userInGroup and !isHost}" method="post"
-                          th:action="@{/groups/{id}/leave(id=${group.travelGroupId})}" class="leave-form">
+                          th:action="@{/groups/{id}/leave(id=${group.travelGroupId})}" class="card-form">
                         <input type="hidden" name="start"     th:value="${start}">
                         <input type="hidden" name="dest"      th:value="${dest}">
                         <input type="hidden" name="transport" th:value="${transportType}">
-                        <button type="submit" class="btn btn-secondary">Leave Group</button>
+                        <button type="submit" class="btn btn-secondary">Leave</button>
                     </form>
 
                     <a th:if="${userInGroup and group.groupChat != null}"
@@ -118,16 +109,17 @@
         </div>
     </div>
 
-    <!-- Case 2: No groups exist - Show empty state with create button -->
+    <!-- No groups -->
     <div th:if="${#lists.isEmpty(groups)}" class="no-groups-container">
         <div class="empty-state">
-            <p class="empty-message">No active travel groups...</p>
+            <p class="empty-message">No active travel groups for this route yet.</p>
+            <p class="empty-message" style="margin-top:4px;font-size:0.85rem;">Be the first — host one below.</p>
         </div>
     </div>
 
 </main>
 
-<!-- Bottom Action Button -->
+<!-- Bottom action bar -->
 <div class="bottom-action-bar">
     <a th:if="!${userIsHosting}"
        th:href="@{/groups/create-form(start=${start},dest=${dest},transport=${transportType})}"
@@ -135,15 +127,12 @@
         Host a Travel Group
     </a>
 
-    <!-- Cancel Ride button (if user is hosting) -->
     <form th:if="${userIsHosting}" method="post"
           th:action="@{/groups/{id}/cancel(id=${hostingGroupId})}" class="btn-full">
         <input type="hidden" name="start"     th:value="${start}">
         <input type="hidden" name="dest"      th:value="${dest}">
         <input type="hidden" name="transport" th:value="${transportType}">
-        <button type="submit" class="btn btn-danger btn-large btn-full">
-            Cancel Ride
-        </button>
+        <button type="submit" class="btn btn-danger btn-large btn-full">Cancel My Group</button>
     </form>
 </div>
 
@@ -174,83 +163,46 @@
             doubleClickZoom: false, keyboard: false, tap: false
         });
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
-
         if (routeCoords && routeCoords.length >= 2) {
             L.polyline(routeCoords, { color, weight: 3, opacity: 0.9 }).addTo(map);
         } else {
             L.polyline([[startLat, startLon], [endLat, endLon]], { color: '#aaaaaa', weight: 2, opacity: 0.5, dashArray: '5 7' }).addTo(map);
         }
-
         function dot(lat, lon, c) {
             L.circleMarker([lat, lon], { radius: 5, color: '#222831', weight: 2, fillColor: c, fillOpacity: 1 }).addTo(map);
         }
         dot(startLat, startLon, '#FFD369');
         dot(endLat, endLon, '#aaaaaa');
-
         map.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [16, 16] });
     }
-
-    const MY_LOC_LAT = parseFloat(sessionStorage.getItem('myLocationLat'));
-    const MY_LOC_LON = parseFloat(sessionStorage.getItem('myLocationLon'));
 
     async function renderCardMap(card) {
         const mapEl = card.querySelector('.card-map');
         if (!mapEl) return;
-
         const start = card.dataset.start;
         const end   = card.dataset.end;
         const transport = (card.dataset.transport || '').toUpperCase();
-
         if (!start || !end) { mapEl.style.display = 'none'; return; }
-
         try {
-            const isMyLocation = start === 'My location' && MY_LOC_LAT && MY_LOC_LON;
-            let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(start)}&destination=${encodeURIComponent(end)}`;
-            if (isMyLocation) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
-
-            const coordsRes = await fetch(coordsUrl);
+            const coordsRes = await fetch(`/api/routing/coordinates?startingLocation=${encodeURIComponent(start)}&destination=${encodeURIComponent(end)}`);
             if (!coordsRes.ok || coordsRes.status === 204) { mapEl.style.display = 'none'; return; }
-
             const { startLat, startLon, endLat, endLon } = await coordsRes.json();
             if (!startLat || !endLat) { mapEl.style.display = 'none'; return; }
-
-            let routeCoords = null;
-            let color = '#FFD369';
-
+            let routeCoords = null, color = '#FFD369';
             if (transport === 'CAR') {
-                color = '#FFD369';
                 try {
                     const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${startLon},${startLat};${endLon},${endLat}?overview=full&geometries=geojson`);
-                    if (r.ok) {
-                        const geom = (await r.json())?.routes?.[0]?.geometry;
-                        if (geom) routeCoords = geom.coordinates.map(c => [c[1], c[0]]);
-                    }
+                    if (r.ok) { const geom = (await r.json())?.routes?.[0]?.geometry; if (geom) routeCoords = geom.coordinates.map(c => [c[1], c[0]]); }
                 } catch (_) {}
             } else if (transport === 'WALK') {
                 color = '#48c774';
                 try {
-                    const r = await fetch('https://valhalla1.openstreetmap.de/route', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ locations: [{ lon: startLon, lat: startLat }, { lon: endLon, lat: endLat }], costing: 'pedestrian', units: 'km' })
-                    });
-                    if (r.ok) {
-                        const shape = (await r.json())?.trip?.legs?.[0]?.shape;
-                        if (shape) routeCoords = decodePolyline6(shape);
-                    }
+                    const r = await fetch('https://valhalla1.openstreetmap.de/route', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locations: [{ lon: startLon, lat: startLat }, { lon: endLon, lat: endLat }], costing: 'pedestrian', units: 'km' }) });
+                    if (r.ok) { const shape = (await r.json())?.trip?.legs?.[0]?.shape; if (shape) routeCoords = decodePolyline6(shape); }
                 } catch (_) {}
             } else if (transport === 'BICYCLE') {
                 color = '#61afef';
-                try {
-                    const r = await fetch(`https://brouter.de/brouter?lonlats=${startLon},${startLat}|${endLon},${endLat}&profile=trekking&alternativeidx=0&format=geojson`);
-                    if (r.ok) {
-                        const geom = (await r.json())?.features?.[0]?.geometry;
-                        if (geom) routeCoords = geom.coordinates.map(c => [c[1], c[0]]);
-                    }
-                } catch (_) {}
             }
-            // BUS, TRAM, TRAIN → fall through with straight dashed line
-
             buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color);
         } catch (_) {
             mapEl.style.display = 'none';
@@ -265,6 +217,3 @@
 
 </body>
 </html>
-
-
-

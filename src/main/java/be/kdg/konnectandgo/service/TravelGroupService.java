@@ -95,19 +95,13 @@ public class TravelGroupService {
                     .orElseThrow(() -> new IllegalArgumentException("Destination event not found"))
                 : null;
 
-        if (startEvent != null && destEvent != null
-                && travelGroupRepository.existsByStartEventAndDestEventAndDepartureTimeAndTransportType(
-                    startEvent, destEvent, dto.departureTime(), dto.transport())) {
-            throw new IllegalArgumentException("A group for this route and transport type already exists");
-        }
-
         TravelGroup group = new TravelGroup();
         group.setStartEvent(startEvent);
         group.setDestEvent(destEvent);
         group.setTransportType(dto.transport());
         group.setCo2Usage(transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm());
         group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
-        group.setDepartureTime(dto.departureTime() != null ? dto.departureTime().toString() : null);
+        group.setDepartureTime(dto.departureTime());
         group.setNotes(dto.notes());
 
         transportTypeStrategyRegistry.forType(dto.transport()).validate(group);

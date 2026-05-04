@@ -23,6 +23,10 @@ public class EventService {
         return eventRepository.findAll();
     }
 
+    public List<Event> getVerifiedEvents() {
+        return eventRepository.findAllByVerifiedTrue();
+    }
+
     public Optional<Event> getEventById(Long eventId) {
         return eventRepository.findById(eventId);
     }

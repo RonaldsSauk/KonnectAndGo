@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Host a Travel Group – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/create-group-form.css}">
 </head>
@@ -16,7 +18,9 @@
 <main class="page-content create-group-page">
     <h1 class="form-title">Host a Travel Group</h1>
 
-    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form" novalidate>
+    <form id="create-group-form" method="post"
+          th:action="@{/groups/create(ctxStart=${start},ctxDest=${dest},ctxTransport=${transport})}"
+          class="create-group-form" novalidate>
 
         <fieldset class="endpoint" data-role="start">
             <legend>Starting point</legend>
@@ -160,11 +164,9 @@
             const isEvent = mode === 'event';
             eventPanel.hidden = !isEvent;
             customPanel.hidden = isEvent;
-
             eventSelect.disabled = !isEvent;
             addressInput.disabled = isEvent;
             validateBtn.disabled = isEvent;
-
             if (isEvent) {
                 addressInput.value = '';
                 latInput.value = '';
@@ -196,10 +198,7 @@
 
         validateBtn.addEventListener('click', async () => {
             const addr = addressInput.value.trim();
-            if (!addr) {
-                setFeedback(false, 'Enter an address first');
-                return;
-            }
+            if (!addr) { setFeedback(false, 'Enter an address first'); return; }
             validateBtn.disabled = true;
             setFeedback(true, 'Validating…');
             try {
@@ -228,7 +227,7 @@
         formError.textContent = '';
 
         const startMode = form.querySelector('input[name="startMode"]:checked').value;
-        const destMode = form.querySelector('input[name="destMode"]:checked').value;
+        const destMode  = form.querySelector('input[name="destMode"]:checked').value;
 
         if (startMode === 'custom' && destMode === 'custom') {
             return reject(e, 'At least one endpoint must be an event.');
@@ -241,9 +240,9 @@
                 if (!sel.value) return reject(e, `Please select a ${role === 'start' ? 'starting' : 'destination'} event.`);
             } else {
                 const addr = form.querySelector(`input[name="${role}Address"]`).value.trim();
-                const lat = form.querySelector(`input[name="${role}Latitude"]`).value;
+                const lat  = form.querySelector(`input[name="${role}Latitude"]`).value;
                 if (!addr) return reject(e, `Please enter a ${role === 'start' ? 'starting' : 'destination'} address.`);
-                if (!lat) return reject(e, `Please validate the ${role === 'start' ? 'starting' : 'destination'} address before submitting.`);
+                if (!lat)  return reject(e, `Please validate the ${role === 'start' ? 'starting' : 'destination'} address before submitting.`);
             }
         }
     });
@@ -252,7 +251,7 @@
         e.preventDefault();
         formError.textContent = msg;
         formError.hidden = false;
-        formError.scrollIntoView({behavior: 'smooth', block: 'center'});
+        formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 })();
 </script>
