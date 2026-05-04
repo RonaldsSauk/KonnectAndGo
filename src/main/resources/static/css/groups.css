@@ -140,6 +140,11 @@ html.light-mode .card-actions {
 
 .card-form .btn { width: 100%; }
 
+.card-actions > .btn {
+    flex: 1;
+    width: 100%;
+}
+
 /* ── Buttons ───────────────────────────────────────────────── */
 .btn {
     display: inline-block;
