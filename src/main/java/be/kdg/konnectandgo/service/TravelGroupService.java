@@ -39,6 +39,10 @@ public class TravelGroupService {
         return travelGroupRepository.findByEndAddressAndTransportType(address, transportType);
     }
 
+    public List<TravelGroup> getGroupsByStartAddressAndTransport(String startAddress, TransportType transportType) {
+        return travelGroupRepository.findByStartAddressAndTransportType(startAddress, transportType);
+    }
+
 
     public List<TravelGroup> getGroupsByEventAndTransport(Long eventId, TransportType transportType) {
         Event event = eventRepository.findById(eventId)
@@ -190,6 +194,7 @@ public class TravelGroupService {
     }
 
 
+    @Transactional
     public void cancelGroup(Long groupId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
             .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
