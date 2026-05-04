@@ -44,7 +44,8 @@ function initMap() {
     }
 
     const dep = transitData.dep;
-    const routeStops = dep.routeStops || [];
+    const routeData = transitData.routeData || {};
+    const routeStops = routeData.routeStops || [];
 
     // Load Leaflet
     var link = document.createElement('link');
@@ -61,13 +62,14 @@ function initMap() {
             attribution: ''
         }).addTo(map);
 
-        // Prepare route coordinates
-        var routeCoords = [];
+        // Prepare route waypoints for OSRM
+        var waypoints = [];
+        var stopMarkers = [];
 
         // Add origin stop if available
-        if (dep.originStopLat && dep.originStopLon) {
-            routeCoords.push([dep.originStopLat, dep.originStopLon]);
-            var originMarker = L.marker([dep.originStopLat, dep.originStopLon], {
+        if (routeData.originStopLat && routeData.originStopLon) {
+            waypoints.push([routeData.originStopLon, routeData.originStopLat]);
+            var originMarker = L.marker([routeData.originStopLat, routeData.originStopLon], {
                 icon: L.divIcon({
                     html: '<div style="font-size: 1.2rem;">🚉</div>',
                     className: 'transit-stop-marker',
@@ -75,14 +77,14 @@ function initMap() {
                     iconAnchor: [16, 16]
                 })
             }).addTo(map);
-            originMarker.bindPopup(dep.originStopName || 'Starting Stop');
+            originMarker.bindPopup(routeData.originStopName || 'Starting Stop');
         }
 
         // Add intermediate stops
         routeStops.forEach(function(stop) {
-            routeCoords.push([stop.lat, stop.lon]);
+            waypoints.push([stop.lon, stop.lat]);
             var marker = L.circleMarker([stop.lat, stop.lon], {
-                radius: 4,
+                radius: 5,
                 fillColor: '#4f46e5',
                 color: '#fff',
                 weight: 2,
@@ -93,9 +95,9 @@ function initMap() {
         });
 
         // Add destination stop if available
-        if (dep.stopLat && dep.stopLon) {
-            routeCoords.push([dep.stopLat, dep.stopLon]);
-            var destMarker = L.marker([dep.stopLat, dep.stopLon], {
+        if (routeData.stopLat && routeData.stopLon) {
+            waypoints.push([routeData.stopLon, routeData.stopLat]);
+            var destMarker = L.marker([routeData.stopLat, routeData.stopLon], {
                 icon: L.divIcon({
                     html: '<div style="font-size: 1.2rem;">🎯</div>',
                     className: 'transit-stop-marker',
@@ -103,21 +105,44 @@ function initMap() {
                     iconAnchor: [16, 16]
                 })
             }).addTo(map);
-            destMarker.bindPopup(dep.stopName || 'Destination Stop');
+            destMarker.bindPopup(routeData.stopName || 'Destination Stop');
         }
 
-        // Draw polyline through all stops
-        if (routeCoords.length > 0) {
-            L.polyline(routeCoords, {
-                color: '#4f46e5',
-                weight: 3,
-                opacity: 0.7,
-                dashArray: '5, 5'
-            }).addTo(map);
+        // Fetch actual route geometry from OSRM
+        if (waypoints.length > 1) {
+            var waypointStr = waypoints.map(wp => wp[0] + ',' + wp[1]).join(';');
+            var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + waypointStr + '?geometries=geojson&overview=full';
 
-            // Fit bounds to show entire route
-            var group = new L.featureGroup(routeCoords.map(coord => L.marker(coord)));
-            map.fitBounds(group.getBounds().pad(0.1));
+            fetch(osrmUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.routes && data.routes.length > 0) {
+                        var routeGeometry = data.routes[0].geometry;
+                        var routeCoords = routeGeometry.coordinates.map(coord => [coord[1], coord[0]]);
+
+                        L.polyline(routeCoords, {
+                            color: '#4f46e5',
+                            weight: 4,
+                            opacity: 0.8
+                        }).addTo(map);
+
+                        // Fit bounds to show entire route
+                        map.fitBounds(L.polyline(routeCoords).getBounds().pad(0.1));
+                    }
+                })
+                .catch(err => {
+                    console.error('OSRM routing error:', err);
+                    // Fallback to straight line if OSRM fails
+                    var routeCoords = waypoints.map(wp => [wp[1], wp[0]]);
+                    L.polyline(routeCoords, {
+                        color: '#4f46e5',
+                        weight: 3,
+                        opacity: 0.7,
+                        dashArray: '5, 5'
+                    }).addTo(map);
+                    var group = new L.featureGroup(routeCoords.map(coord => L.marker(coord)));
+                    map.fitBounds(group.getBounds().pad(0.1));
+                });
         }
 
         // Show route card
