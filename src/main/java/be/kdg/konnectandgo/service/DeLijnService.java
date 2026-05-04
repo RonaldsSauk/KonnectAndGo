@@ -129,12 +129,29 @@ public class DeLijnService {
             String realTimePath = "/haltes/1/" + originStopId + "/real-time";
             List<DeLijnDepartureDto> allDepartures = getRealTimeDepartures(realTimePath, departureTime, null);
 
-            log.info("All departures from {}: {}", originStopId, allDepartures.size());
+            // Filter departures by transport type
+            List<DeLijnDepartureDto> departures = new ArrayList<>();
             for (DeLijnDepartureDto d : allDepartures) {
-                log.info("  Line {} → {} at {}", d.lineNumber(), d.destination(), d.scheduledTime());
+                try {
+                    int lineNum = Integer.parseInt(d.lineNumber());
+                    boolean isTram = lineNum < 100;
+                    boolean isBus = lineNum >= 100;
+
+                    boolean matches = (transportType == TransportType.TRAM && isTram) ||
+                            (transportType == TransportType.BUS && isBus);
+
+                    if (matches) {
+                        departures.add(d);
+                    }
+                } catch (NumberFormatException e) {
+                    log.debug("Could not parse line number: {}", d.lineNumber());
+                }
             }
 
-            List<DeLijnDepartureDto> departures = allDepartures;
+            log.info("All departures from {}: {} (filtered to {} for {})", originStopId, allDepartures.size(), departures.size(), transportType);
+            for (DeLijnDepartureDto d : departures) {
+                log.info("  Line {} → {} at {}", d.lineNumber(), d.destination(), d.scheduledTime());
+            }
             log.info("==============================================");
 
             return new DeLijnStopSummaryDto(
