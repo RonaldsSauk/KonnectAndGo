@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findAllByVerifiedTrue();
+    List<Event> findAllByHostedBy(String hostedBy);
+    List<Event> findAllByOwnerId(String ownerId);
 }

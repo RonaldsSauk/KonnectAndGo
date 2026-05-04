@@ -25,8 +25,11 @@ public class MapController {
     @GetMapping
     public String map(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
         model.addAttribute("events", eventService.getVerifiedEvents());
+        model.addAttribute("hostedEvents", java.util.Collections.emptyList());
         if (oidcUser != null) {
             model.addAttribute("firstName", oidcUser.getGivenName());
+            String userId = oidcUser.getSubject();
+            model.addAttribute("hostedEvents", eventService.getEventsByOwner(userId));
         }
         return "map";
     }
