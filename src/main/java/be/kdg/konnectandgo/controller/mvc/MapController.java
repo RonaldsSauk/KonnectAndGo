@@ -62,5 +62,14 @@ public class MapController {
         return "event-transit";
     }
 
+    @GetMapping("/transit-route")
+    public String transitRoute(@RequestParam Long eventId, @RequestParam String direction, Model model) {
+        var event = eventService.getEventById(eventId)
+            .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
+        model.addAttribute("event", event);
+        model.addAttribute("direction", direction);
+        return "transit-route";
+    }
+
 }
 

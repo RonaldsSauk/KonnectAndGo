@@ -181,24 +181,48 @@ async function loadTransit() {
 
         if (busData && busData.nextDepartures) {
             busData.nextDepartures.forEach(dep => {
-                allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
+                allOptions.push({
+                    ...dep,
+                    type: 'BUS',
+                    emoji: '🚌',
+                    routeStops: busData.primaryRouteStops || [],
+                    originStopLat: busData.originStopLat,
+                    originStopLon: busData.originStopLon,
+                    originStopName: busData.originStopName,
+                    stopLat: busData.stopLat,
+                    stopLon: busData.stopLon,
+                    stopName: busData.stopName
+                });
             });
         }
 
         if (tramData && tramData.nextDepartures) {
             tramData.nextDepartures.forEach(dep => {
-                allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
+                allOptions.push({
+                    ...dep,
+                    type: 'TRAM',
+                    emoji: '🚊',
+                    routeStops: tramData.primaryRouteStops || [],
+                    originStopLat: tramData.originStopLat,
+                    originStopLon: tramData.originStopLon,
+                    originStopName: tramData.originStopName,
+                    stopLat: tramData.stopLat,
+                    stopLon: tramData.stopLon,
+                    stopName: tramData.stopName
+                });
             });
         }
+
+        window.transitOptions = allOptions;
 
         if (allOptions.length === 0) {
             html = '<div class="error">No transit options found for this route.</div>';
         } else {
-            allOptions.forEach(dep => {
+            allOptions.forEach((dep, index) => {
                 const time = dep.scheduledTime || dep.realTime || '';
                 const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
                 html += `
-                    <div class="transit-option" onclick="selectTransit('${dep.type}', '${dep.lineNumber}', '${time}')">
+                    <div class="transit-option" onclick="selectTransit(${index})">
                         <div class="transit-time">
                             ${displayTime}
                             <span class="transit-line">${dep.emoji} ${dep.lineNumber}</span>
@@ -216,12 +240,19 @@ async function loadTransit() {
     }
 }
 
-function selectTransit(transportType, lineNumber, departureTime) {
-    if (direction === 'to') {
-        window.location.href = `/groups?dest=${eventId}&transport=${transportType}`;
-    } else {
-        window.location.href = `/groups?start=${eventId}&transport=${transportType}`;
-    }
+function selectTransit(index) {
+    const dep = window.transitOptions[index];
+    const userAddress = document.getElementById('userAddress').value.trim();
+
+    sessionStorage.setItem('transitRoute', JSON.stringify({
+        dep: dep,
+        startAddress: direction === 'to' ? userAddress : eventLocation,
+        endAddress: direction === 'to' ? eventLocation : userAddress,
+        eventId: eventId,
+        direction: direction
+    }));
+
+    window.location.href = `/map/transit-route?eventId=${eventId}&direction=${direction}`;
 }
 </script>
 
