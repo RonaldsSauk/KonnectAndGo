@@ -30,19 +30,25 @@
         <h1 class="page-heading">Friends</h1>
     </div>
 
-    <input type="text" id="friendSearch" class="modal-input" placeholder="Search friends..."/>
+    <input type="text" id="friendSearch" class="modal-input" placeholder="Search conversations..."/>
 
     <ul class="chat-list" id="friendList">
-        <li th:each="user : ${users}">
-            <a class="chat-list-item" th:href="@{/dm/{id}(id=${user.userId})}">
-                <span class="chat-list-icon" th:text="${user.firstName.charAt(0)}">A</span>
-                <span th:text="${user.firstName} + ' ' + ${user.lastName}">Friend Name</span>
+        <li th:each="chat : ${chats}" class="chat-item-container" th:data-chat-id="${chat.groupChatId}">
+            <a class="chat-list-item" th:href="@{/chat/{id}(id=${chat.groupChatId})}">
+                <span class="chat-list-icon">💬</span>
+                <span th:text="${chat.groupTitle}">Friend Name</span>
             </a>
+            <button class="chat-menu-btn" aria-label="Chat options">...</button>
+            <div class="chat-menu" style="display:none;">
+                <button class="chat-menu-option" data-action="report" aria-label="Report">🚩</button>
+                <button class="chat-menu-option" data-action="delete" aria-label="Delete">🗑️</button>
+            </div>
         </li>
     </ul>
 
     <!-- Start Conversation Modal -->
-    <div id="startConversationOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:flex-end; justify-content:center;">
+    <div id="startConversationOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:flex-end; justify-content:center;"
+         th:data-existing-user-ids="${#strings.listJoin(existingChatUserIds, ',')}">
         <div style="background:var(--color-surface); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="font-size:1.1rem;">Start Conversation</strong>
@@ -57,6 +63,18 @@
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Report Chat Modal -->
+<div class="modal-overlay" id="reportChatModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Report Chat</h2>
+        <textarea id="reportReason" class="modal-input" placeholder="Why are you reporting this chat?" style="min-height: 100px; resize: vertical;"></textarea>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelReport">Cancel</button>
+            <button type="button" class="modal-confirm" id="confirmReport">Report</button>
+        </div>
+    </div>
+</div>
 
 <script src="/js/friends.js"></script>
 </body>

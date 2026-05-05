@@ -29,11 +29,16 @@
     </div>
 
     <ul class="chat-list" id="chatList">
-        <li th:each="chat : ${chats}">
+        <li th:each="chat : ${chats}" class="chat-item-container" th:data-chat-id="${chat.groupChatId}">
             <a class="chat-list-item" th:href="@{/chat/{id}(id=${chat.groupChatId})}">
                 <span class="chat-list-icon">💬</span>
                 <span th:text="${chat.groupTitle}">Chat Title</span>
             </a>
+            <button class="chat-menu-btn" aria-label="Chat options">...</button>
+            <div class="chat-menu" style="display:none;">
+                <button class="chat-menu-option" data-action="report" aria-label="Report">🚩</button>
+                <button class="chat-menu-option" data-action="delete" aria-label="Delete">🗑️</button>
+            </div>
         </li>
     </ul>
 </main>
@@ -49,6 +54,18 @@
         <div class="modal-actions">
             <button type="button" class="modal-cancel" id="cancelCreateChat">Cancel</button>
             <button type="button" class="modal-confirm" id="confirmCreateChat">Create</button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Chat Modal -->
+<div class="modal-overlay" id="reportChatModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Report Chat</h2>
+        <textarea id="reportReason" class="modal-input" placeholder="Why are you reporting this chat?" style="min-height: 100px; resize: vertical;"></textarea>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelReport">Cancel</button>
+            <button type="button" class="modal-confirm" id="confirmReport">Report</button>
         </div>
     </div>
 </div>

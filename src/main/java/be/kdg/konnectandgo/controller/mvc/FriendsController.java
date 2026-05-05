@@ -1,10 +1,12 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.controller.api.dto.UserDto;
+import be.kdg.konnectandgo.controller.api.dto.GroupChatDto;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;
@@ -22,14 +24,35 @@ public class FriendsController {
     }
 
     @GetMapping("/friends")
+    @Transactional(readOnly = true)
     public ModelAndView friendsPage(@AuthenticationPrincipal OidcUser oidcUser) {
         var mav = new ModelAndView("friends");
         var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
-        var allUsers = userService.getAllUsers().stream()
-                .filter(u -> !u.getUserId().equals(currentUser.getUserId()))
-                .map(u -> new UserDto(u.getUserId(), u.getFirstName(), u.getLastName(), u.getEmail()))
+        var directChats = chatService.getDirectChatsForUser(oidcUser.getEmail());
+
+        var directChatDtos = directChats.stream()
+                .map(chat -> {
+                    var otherUser = chat.getMembers().stream()
+                            .filter(m -> !m.getUser().getUserId().equals(currentUser.getUserId()))
+                            .findFirst()
+                            .map(m -> m.getUser());
+                    if (otherUser.isPresent()) {
+                        var u = otherUser.get();
+                        return new GroupChatDto(chat.getGroupChatId(), u.getFirstName() + " " + u.getLastName());
+                    }
+                    return null;
+                })
+                .filter(dto -> dto != null)
                 .toList();
-        mav.addObject("users", allUsers);
+
+        var existingChatUserIds = directChats.stream()
+                .flatMap(chat -> chat.getMembers().stream())
+                .map(m -> m.getUser().getUserId())
+                .filter(id -> !id.equals(currentUser.getUserId()))
+                .toList();
+
+        mav.addObject("chats", directChatDtos);
+        mav.addObject("existingChatUserIds", existingChatUserIds);
         return mav;
     }
 

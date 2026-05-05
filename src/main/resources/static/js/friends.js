@@ -6,6 +6,9 @@ document.getElementById('friendSearch').addEventListener('input', function() {
     });
 });
 
+let reportingChatId = null;
+const reportModal = document.getElementById('reportChatModal');
+
 // Start Conversation Modal
 const modal = document.getElementById('startConversationOverlay');
 const openBtn = document.getElementById('openStartConversation');
@@ -14,9 +17,11 @@ const searchInput = document.getElementById('conversationSearch');
 const resultsList = document.getElementById('searchResultsList');
 
 let allUsers = [];
+let existingChatUserIds = [];
 
 openBtn.addEventListener('click', () => {
     modal.style.display = 'flex';
+    existingChatUserIds = (modal.dataset.existingUserIds || '').split(',').filter(id => id.trim()).map(Number);
     loadAllUsers();
     searchInput.focus();
 });
@@ -35,6 +40,7 @@ async function loadAllUsers() {
         const res = await fetch('/api/chats/users');
         if (res.ok) {
             allUsers = await res.json();
+            allUsers = allUsers.filter(u => !existingChatUserIds.includes(u.userId));
             renderSearchResults(allUsers);
         }
     } catch (err) {
@@ -67,4 +73,92 @@ searchInput.addEventListener('input', function () {
         u.email.toLowerCase().includes(q)
     );
     renderSearchResults(filtered);
+});
+
+// Chat menu functionality
+function setupMenuHandlers(container) {
+    const btn = container.querySelector('.chat-menu-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const menu = container.querySelector('.chat-menu');
+        const isOpen = menu.style.display !== 'none';
+
+        document.querySelectorAll('.chat-menu').forEach(m => m.style.display = 'none');
+        menu.style.display = isOpen ? 'none' : 'flex';
+    });
+
+    const options = container.querySelectorAll('.chat-menu-option');
+    options.forEach(option => {
+        option.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const action = option.dataset.action;
+            const chatId = container.dataset.chatId;
+
+            if (action === 'delete') {
+                const res = await fetch(`/api/chats/${chatId}`, { method: 'DELETE' });
+                if (res.ok) {
+                    container.remove();
+                }
+            } else if (action === 'report') {
+                reportingChatId = chatId;
+                const reasonField = document.getElementById('reportReason');
+                if (reasonField) reasonField.value = '';
+                if (reportModal) {
+                    reportModal.classList.add('open');
+                }
+            }
+        });
+    });
+}
+
+document.querySelectorAll('.chat-item-container').forEach(container => {
+    setupMenuHandlers(container);
+});
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.chat-menu').forEach(m => m.style.display = 'none');
+});
+
+// Report modal handlers
+function closeReportModal() {
+    if (reportModal) {
+        reportModal.classList.remove('open');
+    }
+    const reasonField = document.getElementById('reportReason');
+    if (reasonField) reasonField.value = '';
+    reportingChatId = null;
+}
+
+const cancelReportBtn = document.getElementById('cancelReport');
+if (cancelReportBtn) {
+    cancelReportBtn.addEventListener('click', closeReportModal);
+}
+
+if (reportModal) {
+    reportModal.addEventListener('click', (e) => { if (e.target === reportModal) closeReportModal(); });
+}
+
+document.getElementById('confirmReport').addEventListener('click', async () => {
+    const reason = document.getElementById('reportReason').value.trim();
+    if (!reason || !reportingChatId) return;
+
+    try {
+        const res = await fetch(`/api/chats/${reportingChatId}/report-chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason })
+        });
+
+        if (res.ok) {
+            closeReportModal();
+        } else {
+            console.error('Report failed:', res.status, res.statusText);
+        }
+    } catch (err) {
+        console.error('Report error:', err);
+    }
 });

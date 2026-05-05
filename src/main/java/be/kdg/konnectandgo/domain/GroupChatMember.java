@@ -28,11 +28,13 @@ public class GroupChatMember {
 
     private boolean isAdmin;
     private LocalDateTime joinedAt;
+    private boolean isHidden = false;
 
     public GroupChatMember(User user, GroupChat groupChat) {
         this.user = user;
         this.groupChat = groupChat;
         this.isAdmin = false;
         this.joinedAt = LocalDateTime.now();
+        this.isHidden = false;
     }
 }
