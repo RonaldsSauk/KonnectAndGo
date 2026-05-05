@@ -351,6 +351,7 @@ async function loadUsers() {
     const res = await fetch('/api/chats/users');
     if (res.ok) {
         allUsers = await res.json();
+        allUsers = allUsers.filter(u => u.userId !== currentUserId);
         renderUsers(allUsers);
     }
 }
@@ -368,7 +369,7 @@ function renderUsers(users) {
             </span>
             <button style="background:var(--color-accent); color:var(--color-bg); border:none; border-radius:20px; padding:4px 14px; cursor:pointer; font-size:0.85rem;">Add</button>
         `;
-        li.querySelector('button').addEventListener('click', () => addMember(user.userId));
+        li.querySelector('button').addEventListener('click', () => addMember(user.userId, li));
         list.appendChild(li);
     });
 }
@@ -378,18 +379,18 @@ document.getElementById('memberSearchInput').addEventListener('input', function 
     renderUsers(allUsers.filter(u => u.email.toLowerCase().includes(q)));
 });
 
-async function addMember(userId) {
+async function addMember(userId, listItem) {
     const res = await fetch(`/api/chats/${groupChatId}/members`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId })
     });
     if (res.status === 201) {
-        alert('Member added!');
+        allUsers = allUsers.filter(u => u.userId !== userId);
+        listItem.remove();
     } else if (res.status === 409) {
-        alert('Already a member.');
-    } else {
-        alert('Failed to add member.');
+        allUsers = allUsers.filter(u => u.userId !== userId);
+        listItem.remove();
     }
 }
 

@@ -93,4 +93,21 @@ public class ChatApiController {
 
         return ResponseEntity.status(CREATED).build();
     }
+
+    @DeleteMapping("/{groupChatId}")
+    public ResponseEntity<Void> deleteChat(@PathVariable Long groupChatId,
+                                           @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        chatService.hideChat(groupChatId, currentUser.getUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{groupChatId}/report-chat")
+    public ResponseEntity<Void> reportChat(@PathVariable Long groupChatId,
+                                           @RequestBody @Valid ReportChatRequest request,
+                                           @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        reportService.createChatReport(currentUser.getUserId(), groupChatId, request.reason());
+        return ResponseEntity.status(CREATED).build();
+    }
 }

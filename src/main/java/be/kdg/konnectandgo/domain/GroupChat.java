@@ -35,9 +35,12 @@ public class GroupChat {
     @Nullable
     private TravelGroup travelGroup;
 
+    private boolean isDirect = false;
+
     public GroupChat(String groupTitle, @Nullable TravelGroup travelGroup) {
         this.groupTitle = groupTitle;
         this.travelGroup = travelGroup;
+        this.isDirect = false;
     }
 
     public void addMember(User user) {
