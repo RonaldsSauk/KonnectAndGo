@@ -676,6 +676,79 @@ fieldset.endpoint legend {
     color: var(--color-muted);
 }
 
+/* ── Map Overlay ────────────────────────────────────── */
+
+#map-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: var(--color-bg);
+    display: none;
+    flex-direction: column;
+}
+
+#map-overlay:not([hidden]) {
+    display: flex;
+}
+
+#map-picker {
+    flex: 1;
+    border-radius: 0;
+}
+
+#map-overlay-bar {
+    height: 80px;
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+#map-selected-address {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#map-overlay-bar .btn {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+}
+
+#map-cancel-btn {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+#map-cancel-btn:active {
+    opacity: 0.8;
+    transform: scale(0.95);
+}
+
+#map-confirm-btn {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 600;
+}
+
+#map-confirm-btn:active:not(:disabled) {
+    opacity: 0.8;
+    transform: scale(0.95);
+}
+
+#map-confirm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Responsive Design */
 @media (max-width: 480px) {
     .page-content {
