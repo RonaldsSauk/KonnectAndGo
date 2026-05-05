@@ -117,4 +117,17 @@ public class ChatService {
         groupChatMemberRepository.save(new GroupChatMember(user.get(), groupChat.get()));
         return true;
     }
+
+    @Transactional
+    public GroupChat getOrCreateDmChat(Long currentUserId, Long otherUserId) {
+        return groupChatRepository.findDmChatBetweenUsers(currentUserId, otherUserId)
+                .orElseGet(() -> {
+                    var chat = new GroupChat("", null);
+                    chat.setDirect(true);
+                    var saved = groupChatRepository.save(chat);
+                    addMember(saved.getGroupChatId(), currentUserId);
+                    addMember(saved.getGroupChatId(), otherUserId);
+                    return saved;
+                });
+    }
 }

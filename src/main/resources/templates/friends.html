@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KonnectAndGo – Friends</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/chats-list.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+    <div style="display: flex; gap: 12px; align-items: center;">
+        <button class="add-btn" id="openStartConversation" aria-label="Start conversation" style="width: 44px; height: 44px;">+</button>
+        <a href="/menu" class="hamburger-btn" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </a>
+    </div>
+</header>
+
+<main class="page-content">
+    <div class="chats-list-header">
+        <h1 class="page-heading">Friends</h1>
+    </div>
+
+    <input type="text" id="friendSearch" class="modal-input" placeholder="Search friends..."/>
+
+    <ul class="chat-list" id="friendList">
+        <li th:each="user : ${users}">
+            <a class="chat-list-item" th:href="@{/dm/{id}(id=${user.userId})}">
+                <span class="chat-list-icon" th:text="${user.firstName.charAt(0)}">A</span>
+                <span th:text="${user.firstName} + ' ' + ${user.lastName}">Friend Name</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Start Conversation Modal -->
+    <div id="startConversationOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:flex-end; justify-content:center;">
+        <div style="background:var(--color-surface); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:1.1rem;">Start Conversation</strong>
+                <button id="closeStartConversation" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
+            </div>
+            <input id="conversationSearch" type="text" placeholder="Search friends..."
+                   style="background:var(--color-bg); border:none; border-radius:12px; padding:10px 14px; color:var(--color-text); font-family:inherit; font-size:0.9rem; outline:none;"/>
+            <ul id="searchResultsList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="/js/friends.js"></script>
+</body>
+</html>
