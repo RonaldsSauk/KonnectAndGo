@@ -94,7 +94,11 @@ public class ChatService {
     }
 
     public List<GroupChat> getGroupChatsForUser(String email) {
-        return groupChatRepository.findByMembers_User_EmailIgnoreCase(email);
+        return groupChatRepository.findGroupChatsForUser(email);
+    }
+
+    public List<GroupChat> getDirectChatsForUser(String email) {
+        return groupChatRepository.findDirectChatsForUser(email);
     }
 
     public Optional<GroupChat> getGroupChat(Long groupChatId) {
@@ -116,5 +120,30 @@ public class ChatService {
         }
         groupChatMemberRepository.save(new GroupChatMember(user.get(), groupChat.get()));
         return true;
+    }
+
+    @Transactional
+    public GroupChat getOrCreateDmChat(Long currentUserId, Long otherUserId) {
+        return groupChatRepository.findDmChatBetweenUsers(currentUserId, otherUserId)
+                .orElseGet(() -> {
+                    var chat = new GroupChat("", null);
+                    chat.setDirect(true);
+                    var saved = groupChatRepository.save(chat);
+                    addMember(saved.getGroupChatId(), currentUserId);
+                    addMember(saved.getGroupChatId(), otherUserId);
+                    return saved;
+                });
+    }
+
+    @Transactional
+    public void hideChat(Long chatId, Long userId) {
+        var member = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(chatId, userId);
+        if (member.isPresent()) {
+            member.get().setHidden(true);
+            groupChatMemberRepository.save(member.get());
+            if (groupChatRepository.areAllMembersHidden(chatId)) {
+                groupChatRepository.deleteById(chatId);
+            }
+        }
     }
 }

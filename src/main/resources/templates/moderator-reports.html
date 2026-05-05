@@ -57,13 +57,44 @@
                     </div>
                 </div>
 
-                <div class="user-info">
+                <!-- Message Report -->
+                <div th:if="${report.message}">
+                    <div class="user-info">
+                        <div class="report-field">
+                            <span class="report-label">Reported User</span>
+                            <div class="report-value reported-user">
+                                User ID: <span th:text="${report.reportedUser.userId}">123</span>
+                                <br/>
+                                <small th:text="${report.reportedUser.email}">user@student.kdg.be</small>
+                            </div>
+                        </div>
+
+                        <div class="report-field">
+                            <span class="report-label">Reported By</span>
+                            <div class="report-value reported-by">
+                                User ID: <span th:text="${report.reportedBy.userId}">456</span>
+                                <br/>
+                                <small th:text="${report.reportedBy.email}">reporter@student.kdg.be</small>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="report-field">
-                        <span class="report-label">Reported User</span>
-                        <div class="report-value reported-user">
-                            User ID: <span th:text="${report.reportedUser.userId}">123</span>
+                        <span class="report-label">Reported Message</span>
+                        <div class="report-value" th:text="${report.message.content}">
+                            The message content...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Report -->
+                <div th:if="${report.groupChat}">
+                    <div class="report-field">
+                        <span class="report-label">Reported Chat</span>
+                        <div class="report-value">
+                            Chat ID: <span th:text="${report.groupChat.groupChatId}">123</span>
                             <br/>
-                            <small th:text="${report.reportedUser.email}">user@student.kdg.be</small>
+                            <small th:text="${report.groupChat.groupTitle}">Chat Name</small>
                         </div>
                     </div>
 
@@ -74,13 +105,6 @@
                             <br/>
                             <small th:text="${report.reportedBy.email}">reporter@student.kdg.be</small>
                         </div>
-                    </div>
-                </div>
-
-                <div class="report-field" th:if="${report.message}">
-                    <span class="report-label">Reported Message</span>
-                    <div class="report-value" th:text="${report.message.content}">
-                        The message content...
                     </div>
                 </div>
             </div>
