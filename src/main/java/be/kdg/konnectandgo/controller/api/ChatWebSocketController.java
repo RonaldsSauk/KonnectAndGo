@@ -41,14 +41,17 @@ public class ChatWebSocketController {
             return;
         }
 
-        var user = userService.getUserByOriginalId(principal.getName())
-                .orElseThrow(() -> new IllegalStateException("No user found for originalId: " + principal.getName()));
+        var user = userService.getUserByOriginalId(principal.getName());
+        if (user.isEmpty()) {
+            log.warn("User not found for originalId: {} — WebSocket message rejected", principal.getName());
+            return;
+        }
 
-        chatService.sendMessage(user.getUserId(), groupChatId, request.content())
+        chatService.sendMessage(user.get().getUserId(), groupChatId, request.content())
                 .ifPresentOrElse(message -> {
                     var dto = MessageDto.from(message);
                     log.debug("Broadcasting message {} to /topic/chat/{}", message.getMessageId(), groupChatId);
                     messagingTemplate.convertAndSend("/topic/chat/" + groupChatId, dto);
-                }, () -> log.warn("sendMessage returned empty for userId={}, groupChatId={}", user.getUserId(), groupChatId));
+                }, () -> log.warn("sendMessage returned empty for userId={}, groupChatId={}", user.get().getUserId(), groupChatId));
     }
 }

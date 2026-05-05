@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
-    @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message WHERE r.status = :status")
+    @Query("SELECT r FROM Report r JOIN FETCH r.reportedBy LEFT JOIN FETCH r.reportedUser LEFT JOIN FETCH r.message LEFT JOIN FETCH r.groupChat WHERE r.status = :status")
     List<Report> findByStatus(ReportStatus status);
 
-    @Query("SELECT r FROM Report r JOIN FETCH r.reportedUser JOIN FETCH r.reportedBy LEFT JOIN FETCH r.message")
+    @Query("SELECT r FROM Report r JOIN FETCH r.reportedBy LEFT JOIN FETCH r.reportedUser LEFT JOIN FETCH r.message LEFT JOIN FETCH r.groupChat")
     List<Report> findAll();
 
     void deleteByReportedUserUserId(Long userId);
