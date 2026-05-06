@@ -46,7 +46,8 @@ body {
 
 .page-content {
     flex: 1;
-    padding: 24px 20px 100px 20px;
+    padding: 24px 20px;
+    padding-bottom: 140px;
     max-width: 480px;
     width: 100%;
     margin: 0 auto;
@@ -146,7 +147,14 @@ html.light-mode .back-btn {
     display: flex;
     justify-content: center;
     padding: 12px 20px 20px 20px;
-    background: var(--color-bg);
+    background: transparent;
+    z-index: 500;
+}
+
+.edit-modal,
+[role="dialog"],
+.modal {
+    z-index: 1001 !important;
 }
 
 .footer-nav {

@@ -15,19 +15,17 @@
     <a href="/" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
-    <div style="display: flex; gap: 12px; align-items: center;">
-        <button class="add-btn" id="openStartConversation" aria-label="Start conversation" style="width: 44px; height: 44px;">+</button>
-        <a href="/menu" class="hamburger-btn" aria-label="Menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </a>
-    </div>
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
 </header>
 
 <main class="page-content">
     <div class="chats-list-header">
         <h1 class="page-heading">Friends</h1>
+        <button class="add-btn" id="openStartConversation" aria-label="Start conversation">+</button>
     </div>
 
     <input type="text" id="friendSearch" class="modal-input" placeholder="Search conversations..."/>
@@ -47,16 +45,16 @@
     </ul>
 
     <!-- Start Conversation Modal -->
-    <div id="startConversationOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:flex-end; justify-content:center;"
+    <div id="startConversationOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; flex-direction:column;" onmousedown="if(event.target===this) this.style.display='none';" class="modal-overlay"
          th:data-existing-user-ids="${#strings.listJoin(existingChatUserIds, ',')}">
-        <div style="background:var(--color-surface); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
+        <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="font-size:1.1rem;">New Chat</strong>
                 <button id="closeStartConversation" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
             </div>
             <input id="conversationSearch" type="text" placeholder="Find someone to chat with..."
                    style="background:var(--color-bg); border:none; border-radius:12px; padding:10px 14px; color:var(--color-text); font-family:inherit; font-size:0.9rem; outline:none;"/>
-            <ul id="searchResultsList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+            <ul id="searchResultsList" style="list-style:none; overflow-y:auto; max-height:280px; display:flex; flex-direction:column; gap:8px;"></ul>
         </div>
     </div>
 </main>
