@@ -119,7 +119,49 @@ public class ChatService {
             return false;
         }
         groupChatMemberRepository.save(new GroupChatMember(user.get(), groupChat.get()));
+
         return true;
+    }
+
+    public Optional<GroupChat> addMemberAndCreateGroupIfNeeded(Long groupChatId, Long userId) {
+        var chat = groupChatRepository.findById(groupChatId);
+        if (chat.isEmpty()) {
+            return Optional.empty();
+        }
+
+        var currentChat = chat.get();
+        if (!currentChat.isDirect()) {
+            addMember(groupChatId, userId);
+            return Optional.empty();
+        }
+
+        var members = groupChatMemberRepository.findByGroupChat_GroupChatId(groupChatId);
+        if (members.size() != 2) {
+            addMember(groupChatId, userId);
+            return Optional.empty();
+        }
+
+        var newUser = userRepository.findById(userId);
+        if (newUser.isEmpty()) {
+            return Optional.empty();
+        }
+
+        var newGroupChat = new GroupChat("", null);
+        newGroupChat.setDirect(false);
+        var savedGroupChat = groupChatRepository.save(newGroupChat);
+
+        var sortedMembers = members.stream()
+                .sorted((a, b) -> a.getJoinedAt().compareTo(b.getJoinedAt()))
+                .toList();
+
+        for (int i = 0; i < sortedMembers.size(); i++) {
+            var newMember = new GroupChatMember(sortedMembers.get(i).getUser(), savedGroupChat);
+            newMember.setAdmin(i == 0);
+            groupChatMemberRepository.save(newMember);
+        }
+        groupChatMemberRepository.save(new GroupChatMember(newUser.get(), savedGroupChat));
+
+        return Optional.of(savedGroupChat);
     }
 
     @Transactional
@@ -138,12 +180,61 @@ public class ChatService {
     @Transactional
     public void hideChat(Long chatId, Long userId) {
         var member = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(chatId, userId);
-        if (member.isPresent()) {
-            member.get().setHidden(true);
-            groupChatMemberRepository.save(member.get());
-            if (groupChatRepository.areAllMembersHidden(chatId)) {
-                groupChatRepository.deleteById(chatId);
-            }
+        if (member.isEmpty()) {
+            return;
         }
+
+        member.get().setHidden(true);
+        groupChatMemberRepository.save(member.get());
+        groupChatMemberRepository.flush();
+
+        var nonHiddenMembers = groupChatMemberRepository.findByGroupChat_GroupChatId(chatId).stream()
+                .filter(m -> !m.isHidden())
+                .toList();
+
+        if (nonHiddenMembers.isEmpty()) {
+            var allMembers = groupChatMemberRepository.findByGroupChat_GroupChatId(chatId);
+            for (var m : allMembers) {
+                groupChatMemberRepository.deleteById(m.getId());
+            }
+            groupChatRepository.deleteById(chatId);
+        }
+    }
+
+    public List<GroupChatMember> getMembersForChat(Long chatId) {
+        return groupChatMemberRepository.findByGroupChat_GroupChatId(chatId);
+    }
+
+    public void updateChatTitle(Long chatId, String title) {
+        var chat = groupChatRepository.findById(chatId);
+        if (chat.isPresent()) {
+            chat.get().setGroupTitle(title);
+            groupChatRepository.save(chat.get());
+        }
+    }
+
+    public boolean isUserAdmin(Long chatId, Long userId) {
+        var member = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(chatId, userId);
+        return member.isPresent() && member.get().isAdmin();
+    }
+
+    @Transactional
+    public boolean removeMember(Long chatId, Long userIdToRemove, Long requestingUserId) {
+        var requestingMember = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(chatId, requestingUserId);
+        if (requestingMember.isEmpty()) {
+            return false;
+        }
+
+        if (!requestingMember.get().isAdmin()) {
+            return false;
+        }
+
+        var memberToRemove = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(chatId, userIdToRemove);
+        if (memberToRemove.isEmpty()) {
+            return false;
+        }
+
+        groupChatMemberRepository.deleteById(memberToRemove.get().getId());
+        return true;
     }
 }

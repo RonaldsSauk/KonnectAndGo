@@ -164,6 +164,28 @@ html, body {
     transform: scale(0.9);
 }
 
+.add-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.1s ease;
+}
+
+.add-btn:active {
+    transform: scale(0.9);
+}
+
 .location-link {
     color: inherit;
     text-decoration: underline;
