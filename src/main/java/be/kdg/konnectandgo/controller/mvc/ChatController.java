@@ -26,11 +26,13 @@ public class ChatController {
 
     @GetMapping("/chats")
     public ModelAndView chatsPage(@AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
         var mav = new ModelAndView("chats");
         var chats = chatService.getGroupChatsForUser(oidcUser.getEmail()).stream()
                 .map(gc -> new GroupChatDto(gc.getGroupChatId(), gc.getGroupTitle()))
                 .toList();
         mav.addObject("chats", chats);
+        mav.addObject("currentUserId", currentUser.getUserId());
         return mav;
     }
 
