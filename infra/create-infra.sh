@@ -20,6 +20,7 @@ gcloud compute instances create $VM_NAME \
     --image-family=ubuntu-2404-lts-amd64 \
     --image-project=ubuntu-os-cloud \
     --tags=web-server \
+    --scopes=storage-rw \
     --metadata=ssh-keys="ubuntu:$SSH_PUBLIC_KEY" || true
 
 echo "3. Fetching VM IP..."

@@ -41,4 +41,15 @@ server {
 EOF
 
 sudo systemctl restart nginx
-sudo certbot --nginx -d $DOMAIN --non-interactive --agree-tos -m $EMAIL || true
+
+# Pull backup if it exists
+if gsutil ls gs://konnect-and-go-certs/certs.tar.gz; then
+    echo "Restoring certificates from backup..."
+    gsutil cp gs://konnect-and-go-certs/certs.tar.gz /tmp/
+    sudo tar -xzf /tmp/certs.tar.gz -C /etc
+else
+    echo "No backup found, proceeding to check Let's Encrypt..."
+fi
+# If the backup was restored, it keeps it and configures Nginx for 443.
+# If no backup existed, it requests a new cert and configures Nginx.
+sudo certbot --nginx -d $DOMAIN --non-interactive --agree-tos -m $EMAIL --keep-until-expiring
