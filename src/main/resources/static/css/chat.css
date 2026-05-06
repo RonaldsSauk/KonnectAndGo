@@ -27,7 +27,7 @@ html, body {
     overflow-y: auto;
     background: var(--color-surface);
     border-radius: 20px;
-    padding: 16px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
