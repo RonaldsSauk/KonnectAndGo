@@ -27,7 +27,7 @@ html, body {
     overflow-y: auto;
     background: var(--color-surface);
     border-radius: 20px;
-    padding: 16px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -161,6 +161,28 @@ html, body {
 }
 
 .chat-icon-btn:active {
+    transform: scale(0.9);
+}
+
+.add-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.1s ease;
+}
+
+.add-btn:active {
     transform: scale(0.9);
 }
 

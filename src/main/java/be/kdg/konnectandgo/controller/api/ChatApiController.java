@@ -39,15 +39,20 @@ public class ChatApiController {
     }
 
     @PostMapping("/{groupChatId}/members")
-    public ResponseEntity<Void> addMember(@PathVariable Long groupChatId,
-                                          @RequestBody @Valid AddMemberRequest request) {
+    public ResponseEntity<AddMemberResponseDto> addMember(@PathVariable Long groupChatId,
+                                                           @RequestBody @Valid AddMemberRequest request) {
         var user = userService.getUserById(request.userId());
         if (user.isEmpty()) return ResponseEntity.notFound().build();
+
+        var newGroupChat = chatService.addMemberAndCreateGroupIfNeeded(groupChatId, request.userId());
+        if (newGroupChat.isPresent()) {
+            return ResponseEntity.status(CREATED).body(new AddMemberResponseDto(newGroupChat.get().getGroupChatId(), true));
+        }
 
         boolean added = chatService.addMember(groupChatId, request.userId());
         if (!added) return ResponseEntity.status(CONFLICT).build();
 
-        return ResponseEntity.status(CREATED).build();
+        return ResponseEntity.status(CREATED).body(new AddMemberResponseDto(null, false));
     }
 
     @GetMapping("/{groupChatId}/messages")
@@ -92,5 +97,68 @@ public class ChatApiController {
         );
 
         return ResponseEntity.status(CREATED).build();
+    }
+
+    @DeleteMapping("/{groupChatId}")
+    public ResponseEntity<Void> deleteChat(@PathVariable Long groupChatId,
+                                           @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        chatService.hideChat(groupChatId, currentUser.getUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{groupChatId}/report-chat")
+    public ResponseEntity<Void> reportChat(@PathVariable Long groupChatId,
+                                           @RequestBody @Valid ReportChatRequest request,
+                                           @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        reportService.createChatReport(currentUser.getUserId(), groupChatId, request.reason());
+        return ResponseEntity.status(CREATED).build();
+    }
+
+    @GetMapping("/{groupChatId}/members")
+    public ResponseEntity<List<MemberDto>> getChatMembers(@PathVariable Long groupChatId,
+                                                           @AuthenticationPrincipal OidcUser oidcUser) {
+        var members = chatService.getMembersForChat(groupChatId);
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail());
+        boolean currentUserIsAdmin = currentUser.isPresent() && chatService.isUserAdmin(groupChatId, currentUser.get().getUserId());
+
+        var memberDtos = members.stream()
+                .map(m -> new MemberDto(
+                        m.getUser().getUserId(),
+                        m.getUser().getFirstName(),
+                        m.getUser().getLastName(),
+                        m.getUser().getEmail(),
+                        m.isAdmin()
+                ))
+                .toList();
+        return ResponseEntity.ok(memberDtos);
+    }
+
+    @PutMapping("/{groupChatId}/title")
+    public ResponseEntity<Void> updateChatTitle(@PathVariable Long groupChatId,
+                                                 @RequestBody @Valid UpdateChatTitleRequest request) {
+        chatService.updateChatTitle(groupChatId, request.title());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{groupChatId}/info")
+    public ResponseEntity<ChatInfoDto> getChatInfo(@PathVariable Long groupChatId) {
+        var chat = chatService.getGroupChat(groupChatId);
+        if (chat.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        var members = chatService.getMembersForChat(groupChatId);
+        return ResponseEntity.ok(new ChatInfoDto(chat.get().isDirect(), members.size()));
+    }
+
+    @DeleteMapping("/{groupChatId}/members/{userIdToRemove}")
+    public ResponseEntity<Void> removeMember(@PathVariable Long groupChatId,
+                                             @PathVariable Long userIdToRemove,
+                                             @AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
+        boolean removed = chatService.removeMember(groupChatId, userIdToRemove, currentUser.getUserId());
+        if (!removed) return ResponseEntity.status(403).build();
+        return ResponseEntity.noContent().build();
     }
 }

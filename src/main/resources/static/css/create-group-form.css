@@ -6,6 +6,137 @@ body {
     min-height: 100vh;
 }
 
+/* ── Form primitives ────────────────────────────────── */
+
+.form-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-input {
+    background: var(--color-surface);
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.form-input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.form-input option {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+textarea.form-input {
+    resize: none;
+    min-height: 80px;
+}
+
+.form-hint {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+}
+
+.form-error {
+    color: var(--color-danger);
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    background: rgba(232, 82, 82, 0.1);
+    border-radius: 10px;
+}
+
+/* ── Fieldset / Endpoint ────────────────────────────── */
+
+fieldset.endpoint {
+    border: none;
+    background: var(--color-surface);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+fieldset.endpoint legend {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--color-muted);
+    padding: 0;
+    margin-bottom: 4px;
+}
+
+.mode-toggle {
+    display: flex;
+    gap: 16px;
+    font-size: 0.88rem;
+    color: var(--color-muted);
+}
+
+.mode-toggle label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.mode-toggle input[type="radio"] {
+    accent-color: var(--color-accent);
+}
+
+.mode-panel .form-input {
+    background: var(--color-bg);
+}
+
+.address-row {
+    display: flex;
+    gap: 8px;
+}
+
+.address-row .form-input {
+    flex: 1;
+}
+
+.address-row .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.address-feedback {
+    font-size: 0.78rem;
+    min-height: 1em;
+}
+
+.address-feedback.ok { color: #48c774; }
+.address-feedback.err { color: var(--color-danger); }
+
 .create-group-page {
     display: flex;
     flex-direction: column;
@@ -543,6 +674,79 @@ body {
 .car-route-badge--alt {
     background: rgba(150, 150, 150, 0.15);
     color: var(--color-muted);
+}
+
+/* ── Map Overlay ────────────────────────────────────── */
+
+#map-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: var(--color-bg);
+    display: none;
+    flex-direction: column;
+}
+
+#map-overlay:not([hidden]) {
+    display: flex;
+}
+
+#map-picker {
+    flex: 1;
+    border-radius: 0;
+}
+
+#map-overlay-bar {
+    height: 80px;
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+#map-selected-address {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#map-overlay-bar .btn {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+}
+
+#map-cancel-btn {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+#map-cancel-btn:active {
+    opacity: 0.8;
+    transform: scale(0.95);
+}
+
+#map-confirm-btn {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 600;
+}
+
+#map-confirm-btn:active:not(:disabled) {
+    opacity: 0.8;
+    transform: scale(0.95);
+}
+
+#map-confirm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* Responsive Design */

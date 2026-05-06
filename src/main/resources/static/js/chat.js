@@ -4,6 +4,12 @@ const currentUserId = parseInt(dataEl.dataset.currentUserId);
 
 let stompClient = null;
 let allUsers = [];
+let newGroupChatId = null;
+
+// Confirmation modal state
+let pendingRemovalChatId = null;
+let pendingRemovalUserId = null;
+let pendingRemovalListItem = null;
 
 // activeLiveSessions: sessionId -> { sessionId, userId, senderFirstName, endTime (Date), latitude, longitude, mine }
 const activeLiveSessions = new Map();
@@ -333,10 +339,22 @@ window.addEventListener('beforeunload', () => {
 // ---------------- Existing member management ----------------
 
 const overlay = document.getElementById('addMemberOverlay');
+const addMemberBtn = document.getElementById('addMemberBtn');
 
-document.getElementById('addMemberBtn').addEventListener('click', () => {
-    overlay.style.display = 'flex';
-    loadUsers();
+addMemberBtn.addEventListener('click', async () => {
+    const infoRes = await fetch(`/api/chats/${groupChatId}/info`);
+    if (infoRes.ok) {
+        const info = await infoRes.json();
+        if (!info.isDirect) {
+            await loadAndShowMembers(groupChatId);
+        } else {
+            overlay.style.display = 'flex';
+            loadUsers();
+        }
+    } else {
+        overlay.style.display = 'flex';
+        loadUsers();
+    }
 });
 
 document.getElementById('closeAddMember').addEventListener('click', () => {
@@ -351,6 +369,7 @@ async function loadUsers() {
     const res = await fetch('/api/chats/users');
     if (res.ok) {
         allUsers = await res.json();
+        allUsers = allUsers.filter(u => u.userId !== currentUserId);
         renderUsers(allUsers);
     }
 }
@@ -368,7 +387,7 @@ function renderUsers(users) {
             </span>
             <button style="background:var(--color-accent); color:var(--color-bg); border:none; border-radius:20px; padding:4px 14px; cursor:pointer; font-size:0.85rem;">Add</button>
         `;
-        li.querySelector('button').addEventListener('click', () => addMember(user.userId));
+        li.querySelector('button').addEventListener('click', () => addMember(user.userId, li));
         list.appendChild(li);
     });
 }
@@ -378,18 +397,26 @@ document.getElementById('memberSearchInput').addEventListener('input', function 
     renderUsers(allUsers.filter(u => u.email.toLowerCase().includes(q)));
 });
 
-async function addMember(userId) {
+async function addMember(userId, listItem) {
     const res = await fetch(`/api/chats/${groupChatId}/members`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId })
     });
     if (res.status === 201) {
-        alert('Member added!');
+        const data = await res.json();
+        allUsers = allUsers.filter(u => u.userId !== userId);
+        listItem.remove();
+
+        if (data.groupChatCreated) {
+            newGroupChatId = data.newGroupChatId;
+            overlay.style.display = 'none';
+            document.getElementById('groupTitleInput').value = '';
+            setGroupTitleOverlay.style.display = 'flex';
+        }
     } else if (res.status === 409) {
-        alert('Already a member.');
-    } else {
-        alert('Failed to add member.');
+        allUsers = allUsers.filter(u => u.userId !== userId);
+        listItem.remove();
     }
 }
 
@@ -401,6 +428,8 @@ document.getElementById('messageInput').addEventListener('keypress', e => {
 // -------------------- Report Message --------------------
 
 const reportOverlay = document.getElementById('reportOverlay');
+const setGroupTitleOverlay = document.getElementById('setGroupTitleOverlay');
+const chatMembersModal = document.getElementById('chatMembersModal');
 let reportingMessageId = null;
 let contextMenu = null;
 
@@ -491,6 +520,186 @@ document.getElementById('submitReportBtn').addEventListener('click', async () =>
         alert('Failed to submit report.');
     }
 });
+
+// Set Group Title Modal handlers
+setGroupTitleOverlay.addEventListener('click', (e) => {
+    if (e.target === setGroupTitleOverlay) {
+        e.preventDefault();
+    }
+});
+
+document.getElementById('submitGroupTitleBtn').addEventListener('click', async () => {
+    const title = document.getElementById('groupTitleInput').value.trim();
+    if (!title) {
+        alert('Please enter a title for the group chat.');
+        return;
+    }
+
+    try {
+        const chatId = newGroupChatId || groupChatId;
+        const res = await fetch(`/api/chats/${chatId}/title`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title })
+        });
+
+        if (res.ok) {
+            setGroupTitleOverlay.style.display = 'none';
+            if (newGroupChatId) {
+                window.location.href = `/chat/${newGroupChatId}`;
+            } else {
+                document.querySelector('.chat-title').textContent = title;
+            }
+        } else {
+            alert('Failed to set group chat title.');
+        }
+    } catch (err) {
+        console.error('Error setting group title:', err);
+        alert('Failed to set group chat title.');
+    }
+});
+
+document.getElementById('groupTitleInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        document.getElementById('submitGroupTitleBtn').click();
+    }
+});
+
+// Members modal handlers
+async function loadAndShowMembers(chatId) {
+    try {
+        const res = await fetch(`/api/chats/${chatId}/members`);
+        if (res.ok) {
+            const members = await res.json();
+            console.log('Loaded members:', members);
+            console.log('Current user ID:', currentUserId);
+            const currentUserIsAdmin = members.some(m => m.userId === currentUserId && m.isAdmin);
+            console.log('Current user is admin:', currentUserIsAdmin);
+
+            const membersList = document.getElementById('chatMembersList');
+            membersList.innerHTML = '';
+            members.forEach(member => {
+                const li = document.createElement('li');
+                li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--color-bg); border-radius:12px; padding:10px 14px;';
+                const canRemove = currentUserIsAdmin && member.userId !== currentUserId && !member.isAdmin;
+                console.log('Member:', member.firstName, 'canRemove:', canRemove, 'isAdmin:', member.isAdmin);
+                li.innerHTML = `
+                    <span>
+                        <strong>${member.firstName} ${member.lastName}</strong>
+                        <small style="color:var(--color-muted); margin-left:8px;">${member.email}</small>
+                        ${member.isAdmin ? '<small style="color:var(--color-accent); margin-left:8px; font-weight:500;">👑 Host</small>' : ''}
+                    </span>
+                    ${canRemove ? `<button data-user-id="${member.userId}" style="background:none; border:none; color:var(--color-muted); cursor:pointer; font-size:1.2rem; padding:4px;">✕</button>` : ''}
+                `;
+                membersList.appendChild(li);
+
+                const removeBtn = li.querySelector('button[data-user-id]');
+                if (removeBtn) {
+                    console.log('Setting up remove button for user:', removeBtn.dataset.userId);
+                    removeBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const userIdToRemove = removeBtn.dataset.userId;
+                        console.log('Remove button clicked for user:', userIdToRemove);
+                        pendingRemovalChatId = chatId;
+                        pendingRemovalUserId = userIdToRemove;
+                        pendingRemovalListItem = li;
+                        document.getElementById('confirmRemoveModal').style.display = 'flex';
+                    });
+                } else {
+                    console.log('No remove button found for member:', member.userId);
+                }
+            });
+            if (chatMembersModal) {
+                chatMembersModal.style.display = 'flex';
+            }
+        } else {
+            console.error('Failed to load members:', res.status);
+        }
+    } catch (err) {
+        console.error('Error loading members:', err);
+    }
+}
+
+async function removeMemberFromChat(chatId, userIdToRemove, listItem) {
+    console.log('Removing member:', userIdToRemove, 'from chat:', chatId);
+    try {
+        const res = await fetch(`/api/chats/${chatId}/members/${userIdToRemove}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        console.log('Remove response status:', res.status);
+
+        if (res.ok) {
+            console.log('Member removed successfully');
+            listItem.remove();
+            alert('Member removed');
+        } else if (res.status === 403) {
+            console.error('Permission denied');
+            alert('You do not have permission to remove members');
+        } else {
+            console.error('Remove failed with status:', res.status);
+            const text = await res.text();
+            console.error('Response text:', text);
+            alert('Failed to remove member: ' + res.status);
+        }
+    } catch (err) {
+        console.error('Error removing member:', err);
+        alert('Error removing member: ' + err.message);
+    }
+}
+
+document.getElementById('closeChatMembers').addEventListener('click', () => {
+    if (chatMembersModal) {
+        chatMembersModal.style.display = 'none';
+    }
+});
+
+if (chatMembersModal) {
+    chatMembersModal.addEventListener('click', (e) => {
+        if (e.target === chatMembersModal) {
+            chatMembersModal.style.display = 'none';
+        }
+    });
+}
+
+// Confirmation modal handlers
+document.getElementById('closeConfirmRemoveModal').addEventListener('click', () => {
+    document.getElementById('confirmRemoveModal').style.display = 'none';
+    pendingRemovalChatId = null;
+    pendingRemovalUserId = null;
+    pendingRemovalListItem = null;
+});
+
+document.getElementById('cancelRemoveBtn').addEventListener('click', () => {
+    document.getElementById('confirmRemoveModal').style.display = 'none';
+    pendingRemovalChatId = null;
+    pendingRemovalUserId = null;
+    pendingRemovalListItem = null;
+});
+
+document.getElementById('confirmRemoveBtn').addEventListener('click', async () => {
+    document.getElementById('confirmRemoveModal').style.display = 'none';
+    if (pendingRemovalChatId && pendingRemovalUserId && pendingRemovalListItem) {
+        await removeMemberFromChat(pendingRemovalChatId, pendingRemovalUserId, pendingRemovalListItem);
+        pendingRemovalChatId = null;
+        pendingRemovalUserId = null;
+        pendingRemovalListItem = null;
+    }
+});
+
+const confirmRemoveModal = document.getElementById('confirmRemoveModal');
+if (confirmRemoveModal) {
+    confirmRemoveModal.addEventListener('click', (e) => {
+        if (e.target === confirmRemoveModal) {
+            confirmRemoveModal.style.display = 'none';
+            pendingRemovalChatId = null;
+            pendingRemovalUserId = null;
+            pendingRemovalListItem = null;
+        }
+    });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     scrollToBottom();

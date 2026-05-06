@@ -135,6 +135,25 @@
     opacity: 0.8;
 }
 
+.review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.review-label {
+    font-size: 0.95rem;
+    color: var(--color-text);
+}
+
+.review-stars {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
 /* Confirmation modal */
 .modal-overlay {
     position: fixed;

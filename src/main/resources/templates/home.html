@@ -8,10 +8,15 @@
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/map.css}">
+    <link rel="stylesheet" th:href="@{/css/events.css}">
 </head>
 <body>
 
 <header class="top-bar">
+    <a href="/map" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
     <a href="/menu" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
@@ -20,35 +25,435 @@
 </header>
 
 <main class="page-content">
-    <h1 class="welcome-heading">
-        Welcome, <span th:text="${firstName}">User</span>!<br>
-        What would you like to do?
-    </h1>
+    <h2 class="page-heading">Events</h2>
 
-    <ul class="action-list">
-        <li>
-            <a href="/travel" class="action-btn">
-                <span class="btn-emoji-wrapper">👥</span>
-                <span class="btn-label">Travel with others</span>
-            </a>
-        </li>
-        <li>
-            <a href="/host-group" class="action-btn">
-                <span class="btn-emoji-wrapper">💁‍♀️</span>
-                <span class="btn-label">Host a travel group</span>
-            </a>
-        </li>
-        <li>
-            <a href="/events" class="action-btn">
-                <span class="btn-emoji-wrapper">🎉</span>
-                <span class="btn-label">See the events</span>
+    <div style="margin-bottom: 1rem;">
+        <a href="/new-event" class="map-btn" style="display: block; width: 100%; text-align: center;">
+            <span style="margin-right: 0.5rem;">✨</span>Add Event
+        </a>
+    </div>
+
+    <h3 style="margin: 2rem 0 1rem 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">Ongoing events</h3>
+
+    <div class="event-filters" style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+        <button class="filter-btn filter-active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="LECTURE">Lecture</button>
+        <button class="filter-btn" data-filter="COUNCIL">Council</button>
+        <button class="filter-btn" data-filter="PARTY">Party</button>
+        <button class="filter-btn" data-filter="OTHER">Other</button>
+    </div>
+
+    <!-- Hosted Events Section -->
+    <div th:if="${not #lists.isEmpty(hostedEvents)}" style="margin-bottom: 1.5rem;">
+        <h3 style="margin: 1rem 0 0.5rem 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">Your Events</h3>
+        <div th:each="event : ${hostedEvents}"
+             th:id="'hosted-event-' + ${event.eventId}"
+             style="padding: 1rem; background: var(--color-surface); border-radius: 12px; margin-bottom: 0.75rem; border-left: 4px solid var(--color-accent);">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                <div>
+                    <h4 class="hosted-event-description" style="margin: 0 0 0.25rem 0; font-size: 1rem; font-weight: 600; color: var(--color-text);" th:text="${event.description}">Event</h4>
+                    <p style="margin: 0; font-size: 0.85rem; color: var(--color-muted);">
+                        <span class="hosted-event-emoji" th:text="${event.eventType.emoji}"></span>
+                        <span class="hosted-event-type" th:text="${event.eventType}"></span>
+                        <span th:if="${!event.verified}" style="margin-left: 0.5rem; padding: 0.25rem 0.5rem; background: rgba(255, 211, 105, 0.2); border-radius: 4px; font-size: 0.75rem; color: var(--color-text);">Pending Review</span>
+                    </p>
+                </div>
+            </div>
+            <p class="hosted-event-address" style="margin: 0.5rem 0; font-size: 0.85rem; color: var(--color-muted);">
+                <span>📍</span> <span th:text="${event.location.address}">Address</span>
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem;">
+                <button type="button" class="map-btn" style="padding: 0.5rem; text-align: center; cursor: pointer;" th:data-event-id="${event.eventId}" data-action="edit-hosted">
+                    ✏️ Edit
+                </button>
+                <button type="button" class="map-btn" style="padding: 0.5rem; text-align: center; cursor: pointer; background-color: #ff6b6b; color: white;" th:data-event-id="${event.eventId}" data-action="delete-hosted">
+                    🗑️ Delete
+                </button>
+            </div>
+
+            <!-- Edit Modal for Hosted Event -->
+            <div th:id="'editHostedModal' + ${event.eventId}" class="edit-modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+                <div class="modal-content" style="background-color: var(--color-surface); margin: 10% auto; padding: 1.5rem; border-radius: 12px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;">
+                    <span class="close" style="color: var(--color-muted); float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="this.closest('.edit-modal').style.display='none'">&times;</span>
+                    <h2 style="margin: 0 0 1rem 0; color: var(--color-text);">Edit Event</h2>
+                    <form class="edit-form" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <input type="hidden" class="event-id-input" th:value="${event.eventId}">
+                        <div class="form-group" style="display: flex; flex-direction: column;">
+                            <label style="margin-bottom: 0.5rem; font-weight: 600; color: var(--color-text);">Event Type</label>
+                            <select class="edit-event-type" th:value="${event.eventType}" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-input); color: var(--color-text);">
+                                <option value="LECTURE">Lecture</option>
+                                <option value="COUNCIL">Council</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; flex-direction: column;">
+                            <label style="margin-bottom: 0.5rem; font-weight: 600; color: var(--color-text);">Hosted By</label>
+                            <input type="text" class="edit-hosted-by" th:value="${event.hostedBy}" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-input); color: var(--color-text);">
+                        </div>
+                        <div class="form-group" style="display: flex; flex-direction: column;">
+                            <label style="margin-bottom: 0.5rem; font-weight: 600; color: var(--color-text);">Description</label>
+                            <textarea class="edit-description" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-input); color: var(--color-text); min-height: 80px;" th:text="${event.description}"></textarea>
+                        </div>
+                        <div class="form-group" style="display: flex; flex-direction: column;">
+                            <label style="margin-bottom: 0.5rem; font-weight: 600; color: var(--color-text);">Address</label>
+                            <input type="text" class="edit-address" th:value="${event.location.address}" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-input); color: var(--color-text);">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                            <button type="button" class="map-btn" style="padding: 0.75rem; cursor: pointer;" data-action="save-hosted-edit">Save</button>
+                            <button type="button" class="map-btn" style="padding: 0.75rem; cursor: pointer; opacity: 0.7;" onclick="this.closest('.edit-modal').style.display='none'">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
+        <li th:each="event : ${events}" class="event-list-container" th:attr="data-event-type=${event.eventType}">
+            <a href="#" class="map-btn event-list-item" th:data-event-id="${event.eventId}">
+                <span class="map-icon" th:text="${event.eventType.emoji}"></span>
+                <span th:text="${event.description}"></span>
             </a>
         </li>
     </ul>
+
+    <p class="no-events-msg" th:if="${#lists.isEmpty(events)}">No events available.</p>
 </main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:inline="javascript">
+    window.mapEvents = [[${events}]];
+    window.mapEventsData = {
+        'events': [[${events}]],
+        'groups': [[${groups}]],
+        'hostedEvents': [[${hostedEvents}]]
+    };
+</script>
+
+<script>
+document.querySelectorAll('.event-list-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const eventId = parseInt(item.dataset.eventId);
+
+        // Check if card for this event already exists
+        const existingCard = item.parentElement.nextElementSibling;
+        if (existingCard && existingCard.classList.contains('event-detail-card-inline') &&
+            existingCard.dataset.eventId == eventId) {
+            // Card exists for this event, remove it
+            existingCard.remove();
+            return;
+        }
+
+        // Remove any other open cards
+        document.querySelectorAll('.event-detail-card-inline').forEach(card => card.remove());
+
+        const event = window.mapEventsData.events.find(e => e.eventId === eventId);
+        if (event) {
+            // Create the detail card
+            const card = document.createElement('div');
+            card.className = 'event-detail-card-inline';
+            card.dataset.eventId = eventId;
+            card.style.cssText = 'margin-top: 0.75rem; padding: 1rem; background: var(--color-surface); border-radius: 16px;';
+            card.innerHTML = `
+                <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; font-weight: 600; color: var(--color-text);">${event.description}</h3>
+                <p style="margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--color-muted);">
+                    <span>📍</span> ${event.location?.address || 'Location not available'}
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <a href="/map/event-transport?eventId=${eventId}&direction=to" class="events-btn events-btn-secondary" style="margin: 0; text-decoration: none;">
+                        ➡️ Going to
+                    </a>
+                    <a href="/map/event-transport?eventId=${eventId}&direction=from" class="events-btn events-btn-secondary" style="margin: 0; text-decoration: none;">
+                        ⬅️ Coming from
+                    </a>
+                </div>
+            `;
+
+            // Insert the card after the list item
+            item.parentElement.insertAdjacentElement('afterend', card);
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+});
+
+// Hosted Events Management
+document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    const eventId = target.dataset.eventId;
+
+    if (action === 'edit-hosted') {
+        const modal = document.getElementById('editHostedModal' + eventId);
+        if (modal) {
+            modal.style.display = 'block';
+        }
+    } else if (action === 'delete-hosted') {
+        if (confirm('Are you sure you want to delete this event? This cannot be undone.')) {
+            deleteHostedEvent(eventId);
+        }
+    } else if (action === 'save-hosted-edit') {
+        e.preventDefault();
+        saveHostedEventEdit(e);
+    }
+});
+
+async function deleteHostedEvent(eventId) {
+    try {
+        const response = await fetch(`/api/events/${eventId}/delete`, {
+            method: 'DELETE'
+        });
+
+        if (response.status === 204) {
+            const eventElement = document.getElementById('hosted-event-' + eventId);
+            const container = eventElement.closest('div[style*="margin-bottom: 1.5rem"]');
+            eventElement.remove();
+
+            // Also remove from public events list if it exists there
+            const publicEventItem = document.querySelector(`.event-list-item[data-event-id="${eventId}"]`);
+            if (publicEventItem) {
+                const listItem = publicEventItem.closest('li');
+                listItem.remove();
+            }
+
+            // Remove the detail card if it was open
+            const detailCard = document.querySelector(`.event-detail-card-inline[data-event-id="${eventId}"]`);
+            if (detailCard) {
+                detailCard.remove();
+            }
+
+            // Remove from map events data
+            if (window.mapEvents) {
+                window.mapEvents = window.mapEvents.filter(e => e.eventId !== parseInt(eventId));
+            }
+
+            // Check if there are any remaining hosted events
+            const remainingEvents = container.querySelectorAll('[id^="hosted-event-"]');
+            if (remainingEvents.length === 0) {
+                // Remove the entire hosted events section
+                container.remove();
+            }
+
+            // Check if public events list is empty
+            const mapList = document.querySelector('.map-list');
+            if (mapList && mapList.querySelectorAll('li').length === 0) {
+                mapList.style.display = 'none';
+            }
+        } else if (response.status === 403) {
+            alert('You can only delete your own events');
+        } else {
+            alert('Could not delete event');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+async function saveHostedEventEdit(event) {
+    const button = event.target.closest('[data-action="save-hosted-edit"]');
+    const form = button.closest('.edit-form');
+    const eventId = form.querySelector('.event-id-input').value;
+    const eventType = form.querySelector('.edit-event-type').value;
+    const hostedBy = form.querySelector('.edit-hosted-by').value;
+    const description = form.querySelector('.edit-description').value;
+    const address = form.querySelector('.edit-address').value;
+
+    try {
+        // Geocode the address
+        const geocodeRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+        if (!geocodeRes.ok) {
+            alert('Could not geocode address. Please enter a valid address.');
+            return;
+        }
+        const geocodeData = await geocodeRes.json();
+        if (!geocodeData.valid) {
+            alert(`Address error: ${geocodeData.message}`);
+            return;
+        }
+
+        const response = await fetch(`/api/events/${eventId}/edit`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                eventType: eventType,
+                hostedBy: hostedBy,
+                description: description,
+                location: {
+                    address: geocodeData.address,
+                    latitude: geocodeData.latitude,
+                    longitude: geocodeData.longitude
+                }
+            })
+        });
+
+        if (response.status === 204) {
+            const eventCard = document.getElementById('hosted-event-' + eventId);
+            const descField = eventCard.querySelector('.hosted-event-description');
+            const addressField = eventCard.querySelector('.hosted-event-address');
+            const typeField = eventCard.querySelector('.hosted-event-type');
+
+            descField.textContent = description;
+            addressField.innerHTML = '<span>📍</span> <span>' + geocodeData.address + '</span>';
+            typeField.textContent = eventType;
+
+            // Add pending badge if not already there
+            const typeInfoDiv = eventCard.querySelector('div:first-of-type');
+            const typeInfo = typeInfoDiv.querySelector('p');
+            const existingBadge = typeInfo.querySelector('span:nth-of-type(3)');
+            const wasApproved = !existingBadge;
+
+            if (!existingBadge) {
+                const badge = document.createElement('span');
+                badge.style.cssText = 'margin-left: 0.5rem; padding: 0.25rem 0.5rem; background: rgba(255, 211, 105, 0.2); border-radius: 4px; font-size: 0.75rem; color: var(--color-text);';
+                badge.textContent = 'Pending Review';
+                typeInfo.appendChild(badge);
+            }
+
+            // If event was approved and is now pending, remove from public events list
+            if (wasApproved) {
+                const publicEventItem = document.querySelector(`.event-list-item[data-event-id="${eventId}"]`);
+                if (publicEventItem) {
+                    const listItem = publicEventItem.closest('li');
+                    listItem.remove();
+                }
+                const detailCard = document.querySelector(`.event-detail-card-inline[data-event-id="${eventId}"]`);
+                if (detailCard) {
+                    detailCard.remove();
+                }
+                // Remove from map events data since it's no longer verified
+                if (window.mapEvents) {
+                    window.mapEvents = window.mapEvents.filter(e => e.eventId !== parseInt(eventId));
+                }
+            }
+
+            form.closest('.edit-modal').style.display = 'none';
+        } else if (response.status === 403) {
+            alert('You can only edit your own events');
+        } else {
+            alert('Could not update event');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    if (event.target.classList.contains('edit-modal')) {
+        event.target.style.display = 'none';
+    }
+});
+
+// Filter functionality
+const filterButtons = document.querySelectorAll('.filter-btn');
+const eventContainers = document.querySelectorAll('.event-list-container');
+
+function applyEventFilter(filter) {
+    eventContainers.forEach(container => {
+        const eventType = container.dataset.eventType;
+        let shouldShow = false;
+
+        if (filter === 'all') {
+            shouldShow = true;
+        } else if (filter === eventType) {
+            shouldShow = true;
+        }
+
+        container.style.display = shouldShow ? '' : 'none';
+    });
+}
+
+filterButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        const filter = this.dataset.filter;
+
+        filterButtons.forEach(b => b.classList.remove('filter-active'));
+        this.classList.add('filter-active');
+
+        applyEventFilter(filter);
+    });
+});
+
+// Add CSS for filter buttons if not already in stylesheet
+const style = document.createElement('style');
+style.textContent = `
+.event-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--color-text);
+    font-weight: 500;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
+    flex-basis: calc(33.333% - 8px);
+}
+
+.filter-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 40%, transparent 70%);
+    pointer-events: none;
+}
+
+.filter-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.filter-btn:hover {
+    border-color: rgba(255, 211, 105, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+html.light-mode .filter-btn {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+html.light-mode .filter-btn::after {
+    background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.15) 40%, transparent 70%);
+}
+
+.filter-btn.filter-active {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border-color: var(--color-accent);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+html.light-mode .filter-btn.filter-active {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(230, 168, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+`;
+document.head.appendChild(style);
+</script>
 
 </body>
 </html>

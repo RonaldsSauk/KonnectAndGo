@@ -7,6 +7,7 @@ import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;
@@ -25,15 +26,18 @@ public class ChatController {
 
     @GetMapping("/chats")
     public ModelAndView chatsPage(@AuthenticationPrincipal OidcUser oidcUser) {
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
         var mav = new ModelAndView("chats");
         var chats = chatService.getGroupChatsForUser(oidcUser.getEmail()).stream()
                 .map(gc -> new GroupChatDto(gc.getGroupChatId(), gc.getGroupTitle()))
                 .toList();
         mav.addObject("chats", chats);
+        mav.addObject("currentUserId", currentUser.getUserId());
         return mav;
     }
 
     @GetMapping("/chat/{groupChatId}")
+    @Transactional(readOnly = true)
     public ModelAndView chatPage(@PathVariable Long groupChatId,
                                  @AuthenticationPrincipal OidcUser oidcUser) {
         if (!chatService.isUserMemberOfChat(oidcUser.getEmail(), groupChatId)) {
@@ -48,9 +52,14 @@ public class ChatController {
                 .map(MessageDto::from)
                 .toList();
 
-        var groupTitle = chatService.getGroupChat(groupChatId)
-                .map(GroupChat::getGroupTitle)
-                .orElse("Group Chat");
+        var groupChat = chatService.getGroupChat(groupChatId).orElseThrow();
+        var groupTitle = groupChat.isDirect() ?
+                groupChat.getMembers().stream()
+                        .filter(m -> !m.getUser().getUserId().equals(currentUser.getUserId()))
+                        .findFirst()
+                        .map(m -> m.getUser().getFirstName() + " " + m.getUser().getLastName())
+                        .orElse("Direct Message")
+                : groupChat.getGroupTitle();
 
         mav.addObject("groupChatId", groupChatId);
         mav.addObject("groupTitle", groupTitle);

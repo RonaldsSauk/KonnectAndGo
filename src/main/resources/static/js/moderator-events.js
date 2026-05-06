@@ -98,32 +98,52 @@ async function saveEventEdit(event) {
     const description = form.querySelector(".edit-description").value
     const address = form.querySelector(".edit-address").value
 
-    const response = await fetch(`/api/events/${eventId}`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            eventType: eventType,
-            hostedBy: hostedBy,
-            description: description,
-            address: address
+    try {
+        // Geocode the address
+        const geocodeRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`)
+        if (!geocodeRes.ok) {
+            alert("Could not geocode address. Please enter a valid address.")
+            return
+        }
+        const geocodeData = await geocodeRes.json()
+        if (!geocodeData.valid) {
+            alert(`Address error: ${geocodeData.message}`)
+            return
+        }
+
+        const response = await fetch(`/api/events/${eventId}`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                eventType: eventType,
+                hostedBy: hostedBy,
+                description: description,
+                location: {
+                    address: geocodeData.address,
+                    latitude: geocodeData.latitude,
+                    longitude: geocodeData.longitude
+                }
+            })
         })
-    })
 
-    if (response.status === 204) {
-        const eventCard = document.getElementById("event-" + eventId)
-        const eventTypeSpan = eventCard.querySelector(".event-type")
-        const descField = eventCard.querySelector(".event-field:nth-child(2) .event-value")
-        const addrField = eventCard.querySelector(".event-field:nth-child(3) .event-value")
+        if (response.status === 204) {
+            const eventCard = document.getElementById("event-" + eventId)
+            const eventTypeSpan = eventCard.querySelector(".event-type")
+            const descField = eventCard.querySelector(".event-field:nth-child(2) .event-value")
+            const addrField = eventCard.querySelector(".event-field:nth-child(3) .event-value")
 
-        eventTypeSpan.textContent = eventType
-        descField.textContent = description
-        addrField.textContent = address
+            eventTypeSpan.textContent = eventType
+            descField.textContent = description
+            addrField.textContent = geocodeData.address
 
-        form.closest(".edit-modal").style.display = "none"
-    } else {
-        alert("Could not update event")
+            form.closest(".edit-modal").style.display = "none"
+        } else {
+            alert("Could not update event")
+        }
+    } catch (error) {
+        alert("Error: " + error.message)
     }
 }
 

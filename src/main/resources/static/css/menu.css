@@ -55,9 +55,17 @@ button.menu-link {
 }
 
 .menu-link.moderator-link {
-    color: #4c6ef5;
+    color: var(--color-muted);
+}
+
+.menu-link.moderator-link:hover {
+    color: var(--color-accent);
 }
 
 .menu-link.admin-link {
-    color: #ff922b;
+    color: var(--color-muted);
+}
+
+.menu-link.admin-link:hover {
+    color: var(--color-accent);
 }

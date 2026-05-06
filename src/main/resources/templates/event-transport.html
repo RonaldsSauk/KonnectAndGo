@@ -12,7 +12,7 @@
 <body>
 
 <header class="top-bar">
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+    <a th:href="@{/map/event-direction(eventId=${event.eventId})}" class="hamburger-btn" aria-label="Back">
         <span></span>
         <span></span>
         <span></span>
@@ -20,40 +20,26 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading" th:text="${'Going to ' + event.description}"></h1>
+    <h1 class="page-heading"
+        th:text="${direction == 'to' ? 'Going to ' + event.description : 'Coming from ' + event.description}"></h1>
     <p class="page-subtitle">How would you like to travel?</p>
 
-    <ul class="options-list">
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=CAR)}" class="options-btn">
-                <span class="options-icon">🚗</span><span>Car</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=BUS)}" class="options-btn">
-                <span class="options-icon">🚌</span><span>Bus</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=BICYCLE)}" class="options-btn">
-                <span class="options-icon">🚲</span><span>Bike</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=WALK)}" class="options-btn">
-                <span class="options-icon">🚶</span><span>Walking</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=TRAIN)}" class="options-btn">
-                <span class="options-icon">🚇</span><span>Train</span>
-            </a>
-        </li>
-        <li>
-            <a th:href="@{/groups(eventId=${event.eventId},transport=TRAM)}" class="options-btn">
-                <span class="options-icon">🚊</span><span>Tram</span>
-            </a>
-        </li>
+    <!-- Going TO the event: event is the destination -->
+    <ul class="options-list" th:if="${direction == 'to'}">
+        <li><a th:href="@{/groups(dest=${event.eventId},transport=CAR)}"              class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
+        <li><a th:href="@{/map/event-transit(eventId=${event.eventId},direction=to)}" class="options-btn"><span class="options-icon">🚌</span><span>Public Transport</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(dest=${event.eventId},transport=BICYCLE)}"          class="options-btn"><span class="options-icon">🚲</span><span>Bike</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(dest=${event.eventId},transport=WALK)}"             class="options-btn"><span class="options-icon">🚶</span><span>Walking</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(dest=${event.eventId},transport=TRAIN)}"            class="options-btn"><span class="options-icon">🚇</span><span>Train</span><span style="margin-left: auto;">🍃</span></a></li>
+    </ul>
+
+    <!-- Coming FROM the event: event is the starting point -->
+    <ul class="options-list" th:if="${direction == 'from'}">
+        <li><a th:href="@{/groups(start=${event.eventId},transport=CAR)}"              class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
+        <li><a th:href="@{/map/event-transit(eventId=${event.eventId},direction=from)}" class="options-btn"><span class="options-icon">🚌</span><span>Public Transport</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(start=${event.eventId},transport=BICYCLE)}"          class="options-btn"><span class="options-icon">🚲</span><span>Bike</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(start=${event.eventId},transport=WALK)}"             class="options-btn"><span class="options-icon">🚶</span><span>Walking</span><span style="margin-left: auto;">🍃</span></a></li>
+        <li><a th:href="@{/groups(start=${event.eventId},transport=TRAIN)}"            class="options-btn"><span class="options-icon">🚇</span><span>Train</span><span style="margin-left: auto;">🍃</span></a></li>
     </ul>
 </main>
 
@@ -62,4 +48,3 @@
 
 </body>
 </html>
-

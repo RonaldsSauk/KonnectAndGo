@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Choose Transport – KonnectAndGo</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content">
+    <h1>Choose Transport</h1>
+
+    <div th:if="${startEndpoint.isSet()}">
+        <p>
+            From:
+            <span th:if="${startEndpoint.isEvent()}">Event</span>
+            <span th:if="${startEndpoint.isAddressBased()}" th:text="${startEndpoint.getCustomLocation()}">Custom Location</span>
+        </p>
+    </div>
+
+    <div th:if="${destEndpoint.isSet()}">
+        <p>
+            To:
+            <span th:if="${destEndpoint.isEvent()}">Event</span>
+            <span th:if="${destEndpoint.isAddressBased()}" th:text="${destEndpoint.getCustomLocation()}">Custom Location</span>
+        </p>
+    </div>
+
+    <div class="transport-options">
+        <h2>Select Transport Type</h2>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=CAR)}" class="transport-option">🚗 Car</a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BUS)}" class="transport-option">🚌 Bus</a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAM)}" class="transport-option">🚊 Tram</a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAIN)}" class="transport-option">🚂 Train</a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BICYCLE)}" class="transport-option">🚴 Bicycle</a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=WALK)}" class="transport-option">🚶 Walk</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

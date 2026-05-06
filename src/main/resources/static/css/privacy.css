@@ -14,16 +14,32 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-accent);
+    border-radius: 12px;
+    padding: 20px;
 }
 
 .privacy-section h2 {
     font-size: 1rem;
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-accent);
+    margin: 0 0 8px 0;
 }
 
 .privacy-section p {
     font-size: 0.9rem;
     color: var(--color-muted);
     line-height: 1.6;
+    margin: 0;
+}
+
+.privacy-section ul {
+    margin: 1rem 0;
+    padding-left: 1.5rem;
+    color: var(--color-text);
+}
+
+.privacy-section li {
+    margin-bottom: 0.75rem;
 }

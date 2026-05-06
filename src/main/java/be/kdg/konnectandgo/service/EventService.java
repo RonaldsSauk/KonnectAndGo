@@ -2,7 +2,9 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Event;
 import be.kdg.konnectandgo.domain.EventType;
+import be.kdg.konnectandgo.domain.Location;
 import be.kdg.konnectandgo.repository.EventRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,16 +23,28 @@ public class EventService {
         return eventRepository.findAll();
     }
 
+    public List<Event> getVerifiedEvents() {
+        return eventRepository.findAllByVerifiedTrue();
+    }
+
+    public List<Event> getEventsByHost(String hostedBy) {
+        return eventRepository.findAllByHostedBy(hostedBy);
+    }
+
+    public List<Event> getEventsByOwner(String ownerId) {
+        return eventRepository.findAllByOwnerId(ownerId);
+    }
+
     public Optional<Event> getEventById(Long eventId) {
         return eventRepository.findById(eventId);
     }
 
-    public Event createEvent(EventType eventType, String hostedBy, String description, String address) {
-        var event = new Event(eventType, hostedBy, description, address);
+    public Event createEvent(EventType eventType, String hostedBy, String description, Location location, String ownerId) {
+        var event = new Event(eventType, hostedBy, description, location, ownerId);
         return eventRepository.save(event);
     }
 
-    public boolean updateEvent(Long eventId, EventType eventType, String hostedBy, String description, String address) {
+    public boolean updateEvent(Long eventId, EventType eventType, String hostedBy, String description, Location location) {
         var eventOptional = eventRepository.findById(eventId);
         if (eventOptional.isEmpty()) {
             return false;
@@ -39,7 +53,7 @@ public class EventService {
         event.setEventType(eventType);
         event.setHostedBy(hostedBy);
         event.setDescription(description);
-        event.setAddress(address);
+        event.setLocation(location);
         event.setVerified(false); // by default if an event gets changed, then it needs to get verified again
         eventRepository.save(event);
         return true;

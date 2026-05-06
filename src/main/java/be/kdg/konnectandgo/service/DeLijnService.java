@@ -51,125 +51,105 @@ public class DeLijnService {
         double[] destCoords = geocodeAddress(destination);
         if (destCoords == null) return null;
 
-        // Fetch several nearby destination stops in one call — first is the primary (for departures/map),
-        // the rest widen the set of lines we consider "reachable" at the destination.
-        List<JsonNode> nearbyDestStops = getNearestStops(destCoords[0], destCoords[1], 5);
-        if (nearbyDestStops.isEmpty()) return null;
-        JsonNode nearestStop = nearbyDestStops.get(0);
-
-        String stopId = nearestStop.path("id").asText();
-        String stopName = nearestStop.path("naam").asText("Unknown stop");
-        int distance = nearestStop.path("afstand").asInt(0);
-        String realTimeUrl = extractLinkUrl(nearestStop, "real-time");
-
-        double stopLat = nearestStop.path("geoCoordinaat").path("latitude").asDouble(0);
-        double stopLon = nearestStop.path("geoCoordinaat").path("longitude").asDouble(0);
-        if (stopLat == 0 || stopLon == 0) {
-            stopLat = destCoords[0];
-            stopLon = destCoords[1];
-        }
-
         double[] originCoords;
         if (startLat != null && startLon != null) {
             originCoords = new double[]{startLat, startLon};
-            log.info("Using provided coordinates for origin: lat={}, lon={}", startLat, startLon);
         } else {
             originCoords = (startingLocation != null && !startingLocation.isBlank())
                     ? geocodeAddress(startingLocation) : null;
         }
+        if (originCoords == null) return null;
 
-        // Union lines from all nearby destination stops — the direct bus may serve a different
-        // stop than the single nearest one (e.g. Ekeren Districtshuis vs Ekeren Markt).
-        Set<Integer> exitLines = new HashSet<>();
-        for (JsonNode ds : nearbyDestStops) {
-            exitLines.addAll(getLinesForStop(ds.path("id").asText()));
-        }
-        log.info("Exit lines (union of {} nearby dest stops): {}", nearbyDestStops.size(), exitLines);
+        log.info("========== DELIJN DEPARTURE SUMMARY ==========");
+        log.info("Origin: {},{}", originCoords[0], originCoords[1]);
+        log.info("Destination: {},{}", destCoords[0], destCoords[1]);
+        log.info("Transport: {}", transportType);
 
-        // Scan nearby origin stops to find one that shares a bus/tram line with the exit area.
-        // The nearest physical stop is often a metro platform that doesn't serve surface lines.
-        JsonNode originStop = null;
-        Set<Integer> directLines = Collections.emptySet();
-        if (originCoords != null) {
-            List<JsonNode> originCandidates = getNearestStops(originCoords[0], originCoords[1], 10);
-            for (JsonNode candidate : originCandidates) {
-                String candidateId = candidate.path("id").asText();
-                Set<Integer> candidateLines = getLinesForStop(candidateId);
-                Set<Integer> common = new HashSet<>(candidateLines);
-                common.retainAll(exitLines);
-                if (!common.isEmpty()) {
-                    originStop = candidate;
-                    directLines = common;
-                    log.info("Selected origin stop {} '{}' with direct lines: {}",
-                            candidateId, candidate.path("naam").asText(), common);
-                    break;
+        try {
+            // Get destination stop name (for reference)
+            JsonNode destStop = getNearestStop(destCoords[0], destCoords[1]);
+            String destStopName = (destStop != null) ? destStop.path("naam").asText() : "Destination";
+            log.info("Destination: {}", destStopName);
+
+            // Collect all departures from nearby origin stops, filtered by transport type only
+            // TODO: Implement transfer/routing logic (option 3) to suggest multi-leg journeys
+            List<JsonNode> originStops = getNearestStops(originCoords[0], originCoords[1], 15);
+            List<DeLijnDepartureDto> allDepartures = new ArrayList<>();
+            String originStopName = "Origin";
+
+            for (JsonNode stop : originStops) {
+                String stopId = stop.path("id").asText();
+                String stopName = stop.path("naam").asText();
+                if (originStopName.equals("Origin")) {
+                    originStopName = stopName;
                 }
-            }
-            // Fall back to the single nearest stop when no direct-line match is found
-            if (originStop == null && !originCandidates.isEmpty()) {
-                originStop = originCandidates.get(0);
-                log.info("No direct-line origin stop found; using nearest: {} '{}'",
-                        originStop.path("id").asText(), originStop.path("naam").asText());
-            }
-        }
 
-        Double originStopLat = null, originStopLon = null;
-        String originStopName = null;
-        if (originStop != null) {
-            originStopLat = originStop.path("geoCoordinaat").path("latitude").asDouble(0);
-            originStopLon = originStop.path("geoCoordinaat").path("longitude").asDouble(0);
-            if (originStopLat == 0 || originStopLon == 0) {
-                originStopLat = originCoords[0];
-                originStopLon = originCoords[1];
-            }
-            originStopName = originStop.path("naam").asText("Origin stop");
-        }
+                String realTimePath = "/haltes/1/" + stopId + "/real-time";
+                List<DeLijnDepartureDto> stopDepartures = getRealTimeDepartures(realTimePath, departureTime, null);
 
-        List<DeLijnDepartureDto> departures = getRealTimeDepartures(realTimeUrl, departureTime, directLines);
-        List<String> interruptions = getInterruptions(stopId);
-
-        Double originLat = originCoords != null ? originCoords[0] : null;
-        Double originLon = originCoords != null ? originCoords[1] : null;
-
-        List<RouteStopDto> primaryRouteStops = null;
-        List<RouteStopDto> secondaryRouteStops = null;
-
-        if (originStop != null && !directLines.isEmpty()) {
-            String originStopId = originStop.path("id").asText(null);
-            String exitStopId   = nearestStop.path("id").asText(null);
-
-            // Use directLines (lines serving both origin and exit stop) for route drawing
-            List<Integer> lineNums = new ArrayList<>(directLines).stream()
-                    .limit(2).collect(Collectors.toList());
-            log.info("Route line numbers (direct): {} | Board: id={} name='{}' | Exit: id={} name='{}'",
-                    lineNums, originStopId, originStopName, exitStopId, stopName);
-
-            List<List<RouteStopDto>> routeOptions = new ArrayList<>();
-            for (int lineNum : lineNums) {
-                for (String richting : List.of("HEEN", "TERUG")) {
-                    List<RouteStopDto> lineStops = getStopsForLine(lineNum, richting);
-                    if (lineStops.isEmpty()) continue;
-                    List<RouteStopDto> segment = findRouteSegment(
-                            lineStops, originStopId, originStopName, exitStopId, stopName,
-                            originCoords[0], originCoords[1], destCoords[0], destCoords[1]);
-                    log.info("Segment for line {} {}: {} stops", lineNum, richting, segment.size());
-                    if (!segment.isEmpty()) {
-                        routeOptions.add(segment);
-                        break;
+                // Filter by transport type only
+                for (DeLijnDepartureDto d : stopDepartures) {
+                    try {
+                        int lineNum = Integer.parseInt(d.lineNumber());
+                        boolean isTram = lineNum < 100;
+                        boolean isBus = lineNum >= 100;
+                        boolean matches = (transportType == TransportType.TRAM && isTram) || (transportType == TransportType.BUS && isBus);
+                        if (matches) {
+                            allDepartures.add(d);
+                        }
+                    } catch (NumberFormatException e) {
+                        log.debug("Could not parse line number: {}", d.lineNumber());
                     }
                 }
-                if (routeOptions.size() == 2) break;
+
+                log.info("Stop {} ({} {} departures)", stopName, stopDepartures.size(), transportType);
+
+                if (allDepartures.size() >= 15) break;
             }
 
-            if (!routeOptions.isEmpty()) primaryRouteStops = routeOptions.get(0);
-            if (routeOptions.size() > 1) secondaryRouteStops = routeOptions.get(1);
-        }
+            if (allDepartures.isEmpty()) {
+                log.warn("No departures found for {} to destination", transportType);
+                return null;
+            }
 
-        return new DeLijnStopSummaryDto(stopName, distance, departures, interruptions,
-                stopLat, stopLon, destCoords[0], destCoords[1],
-                originLat, originLon, originStopLat, originStopLon, originStopName,
-                primaryRouteStops, secondaryRouteStops);
+            allDepartures.sort((a, b) -> {
+                try {
+                    return a.scheduledTime().compareTo(b.scheduledTime());
+                } catch (Exception e) {
+                    return 0;
+                }
+            });
+
+            if (allDepartures.size() > 10) {
+                allDepartures = new ArrayList<>(allDepartures.subList(0, 10));
+            }
+
+            log.info("Total departures: {}", allDepartures.size());
+            for (DeLijnDepartureDto d : allDepartures) {
+                log.info("  Line {} → {} at {}", d.lineNumber(), d.destination(), d.scheduledTime());
+            }
+            log.info("==============================================");
+
+            return new DeLijnStopSummaryDto(
+                destStopName,
+                0,
+                allDepartures,
+                Collections.emptyList(),
+                destCoords[0], destCoords[1],
+                destCoords[0], destCoords[1],
+                originCoords[0], originCoords[1],
+                originCoords[0], originCoords[1],
+                originStopName,
+                null,
+                null
+            );
+
+        } catch (Exception e) {
+            log.error("Error getting departure summary: {}", e.getMessage(), e);
+            return null;
+        }
     }
+
 
     private Set<Integer> resolveDirectLines(JsonNode originStop, String destinationStopId) {
         if (originStop == null) return Collections.emptySet();
@@ -215,15 +195,35 @@ public class DeLijnService {
 
             JsonNode result = objectMapper.readTree(raw);
 
-            if (result == null || !result.isArray() || result.isEmpty()) {
-                log.warn("Nominatim returned no results for: {}", address);
-                return null;
+            if (result != null && result.isArray() && !result.isEmpty()) {
+                double lat = result.get(0).path("lat").asDouble();
+                double lon = result.get(0).path("lon").asDouble();
+                log.info("Geocoded '{}' → lat={}, lon={}", address, lat, lon);
+                return new double[]{lat, lon};
             }
 
-            double lat = result.get(0).path("lat").asDouble();
-            double lon = result.get(0).path("lon").asDouble();
-            log.info("Geocoded '{}' → lat={}, lon={}", address, lat, lon);
-            return new double[]{lat, lon};
+            // Fallback: try with just the last part (e.g., just "Antwerp" if input was "KdG Humaniora, Antwerp")
+            log.warn("Nominatim returned no results for '{}', trying fallback...", address);
+            String[] parts = address.split(",");
+            if (parts.length > 1) {
+                String fallbackAddress = parts[parts.length - 1].trim();
+                log.info("Fallback geocoding with: {}", fallbackAddress);
+                raw = nominatimClient.get()
+                        .uri("/search?q={q}&format=json&limit=1&countrycodes=be", fallbackAddress + ", Belgium")
+                        .retrieve()
+                        .body(String.class);
+
+                result = objectMapper.readTree(raw);
+                if (result != null && result.isArray() && !result.isEmpty()) {
+                    double lat = result.get(0).path("lat").asDouble();
+                    double lon = result.get(0).path("lon").asDouble();
+                    log.info("Geocoded fallback '{}' → lat={}, lon={}", fallbackAddress, lat, lon);
+                    return new double[]{lat, lon};
+                }
+            }
+
+            log.warn("All geocoding attempts failed for: {}", address);
+            return null;
         } catch (Exception e) {
             log.warn("Geocoding failed for '{}': {}", address, e.getMessage());
             return null;
@@ -276,9 +276,15 @@ public class DeLijnService {
         return null;
     }
 
-    private List<DeLijnDepartureDto> getRealTimeDepartures(String realTimePath, String departureTime, Set<Integer> directLines) {
-        if (realTimePath == null) return Collections.emptyList();
+    private List<DeLijnDepartureDto> getRealTimeDepartures(String realTimePath, String departureTime, Set<Integer> destLines) {
+        log.info("getRealTimeDepartures called: realTimePath={}, destLines={}", realTimePath, destLines);
 
+        if (realTimePath == null) {
+            log.warn("realTimePath is null, returning empty");
+            return Collections.emptyList();
+        }
+
+        java.time.LocalDateTime cutoffTime = java.time.LocalDateTime.now().plusMinutes(20);
         java.time.LocalTime targetTime = null;
         if (departureTime != null && !departureTime.isBlank()) {
             try {
@@ -294,19 +300,44 @@ public class DeLijnService {
 
             JsonNode response = objectMapper.readTree(raw);
 
-            if (response == null) return Collections.emptyList();
+            if (response == null) {
+                log.warn("Response is null");
+                return Collections.emptyList();
+            }
 
             List<DeLijnDepartureDto> departures = new ArrayList<>();
             JsonNode halteDoorkomsten = response.path("halteDoorkomsten");
-            if (!halteDoorkomsten.isArray() || halteDoorkomsten.isEmpty()) return Collections.emptyList();
+            if (!halteDoorkomsten.isArray() || halteDoorkomsten.isEmpty()) {
+                log.warn("No halteDoorkomsten in response");
+                return Collections.emptyList();
+            }
 
             JsonNode doorkomsten = halteDoorkomsten.get(0).path("doorkomsten");
-            if (!doorkomsten.isArray()) return Collections.emptyList();
+            if (!doorkomsten.isArray()) {
+                log.warn("No doorkomsten array");
+                return Collections.emptyList();
+            }
+
+            log.info("Found {} total doorkomsten", doorkomsten.size());
 
             for (JsonNode d : doorkomsten) {
-                if (departures.size() >= 2) break;
                 String status = d.path("status").asText("");
-                if ("CANCELLED".equals(status)) continue;
+                if ("CANCELLED".equals(status)) {
+                    log.debug("Skipping cancelled departure");
+                    continue;
+                }
+
+                int lineNumberInt = d.path("lijnnummer").asInt();
+
+                // Only filter by destLines if they're provided (non-null and non-empty)
+                if (destLines != null && !destLines.isEmpty()) {
+                    log.debug("Checking line {}: in destLines? {}", lineNumberInt, destLines.contains(lineNumberInt));
+                    if (!destLines.contains(lineNumberInt)) {
+                        log.debug("Line {} not in destination lines, skipping", lineNumberInt);
+                        continue;
+                    }
+                }
+
                 String scheduled = d.path("dienstregelingTijdstip").asText(null);
 
                 if (targetTime != null && scheduled != null) {
@@ -316,13 +347,22 @@ public class DeLijnService {
                     } catch (Exception ignored) {}
                 }
 
-                int lineNumberInt = d.path("lijnnummer").asInt();
+                // Filter to only departures within next 20 minutes
+                if (scheduled != null) {
+                    try {
+                        java.time.LocalDateTime departureTime_dt = java.time.LocalDateTime.parse(scheduled);
+                        if (departureTime_dt.isAfter(cutoffTime)) {
+                            log.debug("Departure {} is after 20-minute window, skipping", scheduled);
+                            continue;
+                        }
+                    } catch (Exception ignored) {}
+                }
+
                 String lineNumber = String.valueOf(lineNumberInt);
                 String dest = d.path("bestemming").asText(null);
                 String realTime = d.path("real-timeTijdstip").asText(scheduled);
                 boolean delayed = realTime != null && scheduled != null && !realTime.equals(scheduled);
-                boolean direct = !directLines.isEmpty() && directLines.contains(lineNumberInt);
-                departures.add(new DeLijnDepartureDto(lineNumber, dest, scheduled, realTime, delayed, direct));
+                departures.add(new DeLijnDepartureDto(lineNumber, dest, scheduled, realTime, delayed, true));
             }
             return departures;
         } catch (Exception e) {
@@ -484,5 +524,30 @@ public class DeLijnService {
 
     private boolean isSupportedByDeLijn(TransportType type) {
         return type == TransportType.TRAM || type == TransportType.BUS;
+    }
+
+    public List<RouteStopDto> getStopsForLinePublic(int lineNumber) {
+        log.info("Fetching stops for line number: {}", lineNumber);
+
+        for (String richting : List.of("HEEN", "TERUG")) {
+            List<RouteStopDto> lineStops = getStopsForLine(lineNumber, richting);
+            log.info("Line {} direction {}: {} stops", lineNumber, richting, lineStops.size());
+            if (!lineStops.isEmpty()) {
+                log.info("Returning {} stops for line {}", lineStops.size(), lineNumber);
+                return lineStops;
+            }
+        }
+
+        log.warn("No stops found for line {}", lineNumber);
+        return Collections.emptyList();
+    }
+
+    private String extractCity(String address) {
+        if (address == null || address.isBlank()) return null;
+        String[] parts = address.split(",");
+        if (parts.length > 1) {
+            return parts[parts.length - 1].trim();
+        }
+        return null;
     }
 }

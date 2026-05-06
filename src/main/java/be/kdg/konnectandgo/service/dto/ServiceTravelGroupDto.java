@@ -1,0 +1,19 @@
+package be.kdg.konnectandgo.service.dto;
+
+import be.kdg.konnectandgo.domain.TransportType;
+
+public record ServiceTravelGroupDto(
+        Long startEventId,
+        String startAddress,
+        Double startLatitude,
+        Double startLongitude,
+        Long destEventId,
+        String destAddress,
+        Double destLatitude,
+        Double destLongitude,
+        TransportType transport,
+        Integer availableSeats,
+        String departureTime,
+        String notes
+){
+}

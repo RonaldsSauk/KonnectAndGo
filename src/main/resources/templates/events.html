@@ -1,40 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Events – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/events.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
-
 <body>
 
 <header class="top-bar">
-    <a href="/" class="back-btn">← Back</a>
+    <a href="/" class="back-btn" aria-label="Go back"></a>
 </header>
 
-<div class="events-container">
-    <div class="events-header">
-        <h1>📅 Events</h1>
+<main class="page-content">
+    <h1 class="page-heading">📅 Events</h1>
 
-        <div class="events-actions">
-            <a href="/map" class="btn btn-secondary">
-                🗺️ Map
-            </a>
-            <a href="/new-event" class="btn btn-primary">
-                ✨ Add Event
-            </a>
-        </div>
+    <div class="events-actions">
+        <a href="/map" class="events-btn events-btn-secondary">🗺️ Map</a>
+        <a href="/new-event" class="events-btn events-btn-primary">✨ Add Event</a>
     </div>
 
     <div th:if="${#lists.isEmpty(allEvents)}" class="empty-state">
         <div class="empty-state-icon">📭</div>
-        <p>No events available at the moment</p>
-        <a href="/new-event" class="btn btn-primary">Create the first event</a>
+        <p>No events right now</p>
+        <a href="/new-event" class="events-btn events-btn-primary">Create the first event</a>
     </div>
 
-    <div th:if="${!#lists.isEmpty(allEvents)}" class="events-grid">
+    <div th:if="${!#lists.isEmpty(allEvents)}" class="events-list">
         <div th:each="event : ${allEvents}"
              th:if="${event.verified}"
              th:id="'event-' + ${event.eventId}"
@@ -42,27 +38,20 @@
 
             <span class="event-type-badge" th:text="${event.eventType}">LECTURE</span>
 
-            <div class="event-header">
-                <div class="event-title" th:text="${event.hostedBy}">Event Organizer</div>
-                <div class="event-organizer" th:text="'Event #' + ${event.eventId}">Event #123</div>
-            </div>
+            <div class="event-title" th:text="${event.hostedBy}">Event Organizer</div>
+            <div class="event-organizer" th:text="'Event #' + ${event.eventId}">Event #123</div>
 
-            <div class="event-description" th:text="${event.description}">Event description goes here</div>
+            <p class="event-description" th:text="${event.description}">Description</p>
 
             <div class="event-address">
                 <span class="event-address-icon">📍</span>
-                <span th:text="${event.address}">123 Main Street</span>
+                <span th:text="${event.location.address}">123 Main Street</span>
             </div>
 
-            <div class="event-actions">
-                <a class="btn-details"
-                   th:href="@{/event(id=${event.eventId})}">
-                    View Details
-                </a>
-            </div>
+            <a class="btn-details" th:href="@{/event(id=${event.eventId})}">View Details</a>
         </div>
     </div>
-</div>
+</main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>

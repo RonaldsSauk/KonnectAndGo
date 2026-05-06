@@ -1,5 +1,6 @@
 package be.kdg.konnectandgo.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -25,28 +27,39 @@ public class Event {
 
     private String hostedBy;
     private String description;
-    private String address;
+
+    @Embedded
+    private Location location;
 
     private boolean verified;
 
-    @OneToMany(mappedBy = "event")
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    private List<TravelGroup> travelGroups;
+    private String ownerId;
 
-    public Event(EventType eventType, String hostedBy, String description, String address) {
+    @OneToMany(mappedBy = "startEvent")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
+    private List<TravelGroup> travelGroupsAsStart = new ArrayList<>();
+
+    @OneToMany(mappedBy = "destEvent")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
+    private List<TravelGroup> travelGroupsAsDest = new ArrayList<>();
+
+    public Event(EventType eventType, String hostedBy, String description, Location location, String ownerId) {
         this.eventType = eventType;
         this.hostedBy = hostedBy;
         this.description = description;
-        this.address = address;
         this.verified = false;
+        this.location = location;
+        this.ownerId = ownerId;
     }
 
     public void verify() {
         this.verified = true;
     }
 
-    public void updateDetails(String description, String address) {
+    public void updateDetails(String description, Location location) {
         this.description = description;
-        this.address = address;
+        this.location = location;
     }
 }

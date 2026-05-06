@@ -14,881 +14,493 @@
 <body>
 
 <header class="top-bar">
-    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
 
 <main class="page-content create-group-page">
-    <form id="create-group-form" method="post" th:action="@{/groups/create}" class="create-group-form">
-        <input type="hidden" name="transport" th:value="${transport}">
-
-        <!-- Car Route Map — edge-to-edge hero, first in flow for CAR -->
-        <div id="car-route-section" style="display:none;">
-            <div id="car-map" class="car-map"></div>
-            <div id="car-stats" class="car-stats" style="display:none;"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <h1 class="form-title" style="margin: 0;">Host a Travel Group</h1>
+        <div th:if="${transport != null}" style="font-size: 2rem;" th:switch="${transport}">
+            <span th:case="'CAR'">🚗</span>
+            <span th:case="'BUS'">🚌</span>
+            <span th:case="'TRAIN'">🚇</span>
+            <span th:case="'TRAM'">🚊</span>
+            <span th:case="'BICYCLE'">🚲</span>
+            <span th:case="'WALK'">🚶</span>
         </div>
+    </div>
 
-        <!-- Walk Route Map — edge-to-edge hero, first in flow for WALK -->
-        <div id="walk-route-section" style="display:none;">
-            <div id="walk-map" class="walk-map"></div>
-            <div id="walk-stats" class="walk-stats" style="display:none;"></div>
-        </div>
+    <form id="create-group-form" method="post"
+          th:action="@{/groups/create(ctxStart=${start},ctxDest=${dest},ctxTransport=${transport})}"
+          class="create-group-form" novalidate>
 
-        <!-- Cycle Route Map — edge-to-edge hero, first in flow for BICYCLE -->
-        <div id="cycle-route-section" style="display:none;">
-            <div id="cycle-map" class="cycle-map"></div>
-            <div id="cycle-stats" class="cycle-stats" style="display:none;"></div>
-        </div>
+        <fieldset class="endpoint" data-role="start" th:attr="hidden=${start == null} ? 'hidden' : null">
+            <legend>Starting point</legend>
 
-        <!-- Route Input Card -->
-        <div class="route-input-card">
-            <div class="route-input-row">
-                <span class="route-dot route-dot--origin"></span>
-                <input type="text" id="startingLocation" name="startingLocation"
-                       th:value="${startingLocation}" placeholder="Starting location"
-                       required class="route-input">
+            <!-- Read-only display if pre-filled from URL -->
+            <div th:if="${start != null and start != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
+                <th:block th:if="${!startEndpoint.addressBased}">
+                    <th:block th:each="e : ${events}" th:if="${e.eventId == startEndpoint.eventId}">
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:text="${e.description}"></p>
+                        <p style="margin: 0.2rem 0 0 0; font-size: 0.8rem; color: var(--color-muted);" th:text="${e.location.address}"></p>
+                    </th:block>
+                </th:block>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:if="${startEndpoint.addressBased}" th:text="${startEndpoint.customLocation}"></p>
+                <input type="hidden" name="startEventId" th:if="${!startEndpoint.addressBased}" th:value="${startEndpoint.eventId}">
+                <input type="hidden" name="startAddress" th:if="${startEndpoint.addressBased}" th:value="${startEndpoint.customLocation}">
             </div>
-            <div class="route-separator">
-                <div class="route-connector-line"></div>
-            </div>
-            <div class="route-input-row">
-                <span class="route-dot route-dot--dest"></span>
-                <input type="text" id="destination" name="destination"
-                       th:value="${destination}" placeholder="Destination"
-                       required class="route-input">
-            </div>
-        </div>
 
-        <!-- De Lijn Stop Info (BUS / TRAM) -->
-        <div id="delijn-suggestions" style="display:none;">
-            <div id="delijn-map" class="delijn-map"></div>
-            <div id="delijn-map-stats" class="delijn-map-stats" style="display:none;"></div>
-            <div id="delijn-suggestions-list"></div>
-        </div>
+            <!-- Full form if not pre-filled -->
+            <div th:if="${start == null or start == ''}">
+            <div class="mode-toggle">
+                <label><input type="radio" name="startMode" value="event"
+                              th:checked="${!startEndpoint.addressBased}"> Event</label>
+                <label><input type="radio" name="startMode" value="custom"
+                              th:checked="${startEndpoint.addressBased}"> Custom address</label>
+                <label><input type="radio" name="startMode" value="map"> Map</label>
+            </div>
 
-        <!-- Trip Details Card -->
-        <div class="trip-details-card">
-            <div th:if="${transport != null && transport.toUpperCase() == 'CAR'}" class="trip-detail-row">
-                <div class="trip-detail-label">
-                    <span>💺</span>
-                    <span>Seats</span>
+            <div class="mode-panel mode-event">
+                <select name="startEventId" class="form-input">
+                    <option value="">— select an event —</option>
+                    <option th:each="e : ${events}"
+                            th:value="${e.eventId}"
+                            th:text="${e.description}"
+                            th:selected="${startEndpoint.eventId != null and startEndpoint.eventId == e.eventId}"></option>
+                </select>
+            </div>
+
+            <div class="mode-panel mode-custom" th:attr="hidden=${!startEndpoint.addressBased} ? 'hidden' : null">
+                <div class="address-row">
+                    <input type="text" name="startAddress" class="form-input address-input"
+                           th:value="${startEndpoint.customLocation}"
+                           placeholder="Enter starting address" autocomplete="off">
+                    <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
-                <div class="seat-selector">
-                    <button type="button" class="seat-btn" onclick="decrementSeats()">−</button>
-                    <input type="number" id="availableSeats" name="availableSeats"
-                           min="1" max="7" value="3" readonly class="seat-input">
-                    <button type="button" class="seat-btn" onclick="incrementSeats()">+</button>
-                </div>
+                <p class="address-feedback" aria-live="polite"></p>
+                <input type="hidden" name="startLatitude">
+                <input type="hidden" name="startLongitude">
             </div>
-            <div class="trip-detail-divider" th:if="${transport != null && transport.toUpperCase() == 'CAR'}"></div>
-            <div class="trip-detail-row">
-                <div class="trip-detail-label">
-                    <span>⏰</span>
-                    <span>Departure</span>
-                </div>
-                <input type="time" id="departureTime" name="departureTime" required class="time-input">
+
+            <div class="mode-panel mode-map" hidden>
+                <button type="button" class="btn btn-secondary open-map-btn" style="width: 100%;">Open Map</button>
+                <p class="map-selected-address" style="font-size: 0.85rem; color: var(--color-muted); margin-top: 0.5rem;"></p>
             </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="endpoint" data-role="dest" th:attr="hidden=${dest == null} ? 'hidden' : null">
+            <legend>Destination</legend>
+
+            <!-- Read-only display if pre-filled from URL -->
+            <div th:if="${dest != null and dest != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
+                <th:block th:if="${!destEndpoint.addressBased}">
+                    <th:block th:each="e : ${events}" th:if="${e.eventId == destEndpoint.eventId}">
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:text="${e.description}"></p>
+                        <p style="margin: 0.2rem 0 0 0; font-size: 0.8rem; color: var(--color-muted);" th:text="${e.location.address}"></p>
+                    </th:block>
+                </th:block>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:if="${destEndpoint.addressBased}" th:text="${destEndpoint.customLocation}"></p>
+                <input type="hidden" name="destEventId" th:if="${!destEndpoint.addressBased}" th:value="${destEndpoint.eventId}">
+                <input type="hidden" name="destAddress" th:if="${destEndpoint.addressBased}" th:value="${destEndpoint.customLocation}">
+            </div>
+
+            <!-- Full form if not pre-filled -->
+            <div th:if="${dest == null or dest == ''}">
+            <div class="mode-toggle">
+                <label><input type="radio" name="destMode" value="event"
+                              th:checked="${!destEndpoint.addressBased}"> Event</label>
+                <label><input type="radio" name="destMode" value="custom"
+                              th:checked="${destEndpoint.addressBased}"> Custom address</label>
+                <label><input type="radio" name="destMode" value="map"> Map</label>
+            </div>
+
+            <div class="mode-panel mode-event">
+                <select name="destEventId" class="form-input">
+                    <option value="">— select an event —</option>
+                    <option th:each="e : ${events}"
+                            th:value="${e.eventId}"
+                            th:text="${e.description}"
+                            th:selected="${destEndpoint.eventId != null and destEndpoint.eventId == e.eventId}"></option>
+                </select>
+            </div>
+
+            <div class="mode-panel mode-custom" th:attr="hidden=${!destEndpoint.addressBased} ? 'hidden' : null">
+                <div class="address-row">
+                    <input type="text" name="destAddress" class="form-input address-input"
+                           th:value="${destEndpoint.customLocation}"
+                           placeholder="Enter destination address" autocomplete="off">
+                    <button type="button" class="btn btn-secondary validate-btn">Validate</button>
+                </div>
+                <p class="address-feedback" aria-live="polite"></p>
+                <input type="hidden" name="destLatitude">
+                <input type="hidden" name="destLongitude">
+            </div>
+
+            <div class="mode-panel mode-map" hidden>
+                <button type="button" class="btn btn-secondary open-map-btn" style="width: 100%;">Open Map</button>
+                <p class="map-selected-address" style="font-size: 0.85rem; color: var(--color-muted); margin-top: 0.5rem;"></p>
+            </div>
+            </div>
+        </fieldset>
+
+        <input type="hidden" name="transport" th:value="${transport}" th:if="${transport != null}">
+
+        <div class="form-group" th:if="${transport == null}">
+            <label for="transport-select">Transport:</label>
+            <select id="transport-select" name="transport" class="form-input" required>
+                <option th:each="t : ${transportTypes}"
+                        th:value="${t}"
+                        th:text="${t.emoji() + ' ' + t.name()}"></option>
+            </select>
         </div>
 
-        <!-- Notes -->
-        <textarea id="notes" name="notes"
-                  placeholder="Notes (optional) — e.g. need to stop for gas, prefer a quiet ride…"
-                  class="form-input notes-input"></textarea>
+        <div id="seats-group" class="form-group" hidden>
+            <label for="availableSeats">Available Seats:</label>
+            <input type="number" id="availableSeats" name="availableSeats"
+                   min="1" max="7" value="3" class="form-input">
+            <span class="form-hint">Total seats including driver</span>
+        </div>
 
+        <div class="form-group">
+            <label for="departureTime">Estimated Departure Time:</label>
+            <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                const departureInput = document.getElementById('departureTime');
+                if (!departureInput.value) {
+                    departureInput.value = now.toISOString().slice(0, 16);
+                }
+            });
+        </script>
+
+        <div class="form-group">
+            <label for="notes">Notes (Optional):</label>
+            <textarea id="notes" name="notes" class="form-input"
+                      placeholder="E.g., Need to stop for gas, prefer quiet ride…"></textarea>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
     </form>
+
+    <div id="map-overlay" hidden>
+        <div id="map-picker"></div>
+        <div id="map-overlay-bar">
+            <div id="map-selected-address">Tap the map to select a location</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" id="map-cancel-btn" class="btn btn-secondary" style="padding: 10px 16px; min-width: 70px;">Cancel</button>
+                <button type="button" id="map-confirm-btn" class="btn btn-success" style="padding: 10px 16px; min-width: 100px;" disabled>Confirm</button>
+            </div>
+        </div>
+    </div>
 </main>
 
-<!-- Action Buttons - OUTSIDE FORM, USING form ATTRIBUTE -->
 <div class="form-actions">
     <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
     <button type="submit" form="create-group-form" class="btn btn-success">Create Group</button>
 </div>
 
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
-<script>
-    const MY_LOC_LAT = sessionStorage.getItem('myLocationLat');
-    const MY_LOC_LON = sessionStorage.getItem('myLocationLon');
-    function isMyLocation() {
-        const val = document.getElementById('startingLocation')?.value?.trim();
-        return val === 'My location' && MY_LOC_LAT && MY_LOC_LON;
+<script th:inline="javascript">
+(function () {
+    console.log('Create group form script initializing');
+    const form = document.getElementById('create-group-form');
+    const formError = document.getElementById('form-error');
+    const transportSelect = document.getElementById('transport-select');
+    const seatsGroup = document.getElementById('seats-group');
+    const seatsInput = document.getElementById('availableSeats');
+
+    // Map mode state
+    let leafletMap = null;
+    let pickerMarker = null;
+    let pickerRole = null;
+    let pickerPreviousMode = null;
+    let pickerConfirmedCoords = {};
+    let pendingPick = null;
+
+    function syncSeatsVisibility() {
+        const transport = transportSelect ? transportSelect.value : document.querySelector('input[name="transport"]').value;
+        const isCar = transport === 'CAR';
+        seatsGroup.hidden = !isCar;
+        seatsInput.required = isCar;
+        if (!isCar) seatsInput.value = '';
+        else if (!seatsInput.value) seatsInput.value = '3';
     }
-
-    function incrementSeats() {
-        const input = document.getElementById('availableSeats');
-        const current = parseInt(input.value);
-        if (current < 7) {
-            input.value = current + 1;
-        }
+    if (transportSelect) {
+        transportSelect.addEventListener('change', syncSeatsVisibility);
     }
+    syncSeatsVisibility();
 
-    function decrementSeats() {
-        const input = document.getElementById('availableSeats');
-        const current = parseInt(input.value);
-        if (current > 1) {
-            input.value = current - 1;
-        }
-    }
+    form.querySelectorAll('.endpoint').forEach(setupEndpoint);
 
+    function setupEndpoint(fieldset) {
+        const role = fieldset.dataset.role;
+        const radios = fieldset.querySelectorAll(`input[name="${role}Mode"]`);
+        const eventPanel = fieldset.querySelector('.mode-event');
+        const customPanel = fieldset.querySelector('.mode-custom');
+        const mapPanel = fieldset.querySelector('.mode-map');
 
-    (function initDeLijn() {
-        const transport = document.querySelector('input[name="transport"]')?.value;
-        if (!['BUS', 'TRAM'].includes((transport || '').toUpperCase())) return;
+        // Skip setup if panels don't exist (pre-filled endpoint case)
+        if (!eventPanel || !customPanel || !mapPanel) return;
 
-        const section = document.getElementById('delijn-suggestions');
-        const list    = document.getElementById('delijn-suggestions-list');
-        const mapEl   = document.getElementById('delijn-map');
-        const statsEl = document.getElementById('delijn-map-stats');
-        let debounceTimer = null;
-        let leafletMap = null;
+        const eventSelect = eventPanel.querySelector('select');
+        const addressInput = customPanel.querySelector('.address-input');
+        const latInput = customPanel.querySelector(`input[name="${role}Latitude"]`);
+        const lngInput = customPanel.querySelector(`input[name="${role}Longitude"]`);
+        const validateBtn = customPanel.querySelector('.validate-btn');
+        const feedback = customPanel.querySelector('.address-feedback');
+        const openMapBtn = mapPanel.querySelector('.open-map-btn');
+        const mapSelectedAddress = mapPanel.querySelector('.map-selected-address');
 
-        // Antwerp-area fallback coordinates for known neighbourhoods
-        const ANTWERP_FALLBACKS = {
-            'zuid':             [51.1975, 4.3978],
-            'hoboken':          [51.1769, 4.3457],
-            'centraal station': [51.2172, 4.4210],
-            'central station':  [51.2172, 4.4210],
-            'berchem':          [51.1989, 4.4307],
-            'merksem':          [51.2490, 4.4227],
-            'deurne':           [51.2197, 4.4621],
-            'mortsel':          [51.1667, 4.4500],
-        };
+        function applyMode() {
+            const mode = fieldset.querySelector(`input[name="${role}Mode"]:checked`).value;
+            const isEvent = mode === 'event';
+            const isCustom = mode === 'custom';
+            const isMap = mode === 'map';
 
-        function fallbackCoords(text) {
-            const key = (text || '').toLowerCase().trim();
-            for (const [place, coords] of Object.entries(ANTWERP_FALLBACKS)) {
-                if (key.includes(place)) return coords;
-            }
-            return null;
-        }
+            eventPanel.hidden = !isEvent;
+            customPanel.hidden = !isCustom;
+            mapPanel.hidden = !isMap;
 
-        function haversineKm(lat1, lon1, lat2, lon2) {
-            const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        }
+            eventSelect.disabled = !isEvent;
+            addressInput.disabled = !isCustom;
+            validateBtn.disabled = !isCustom;
 
-        function renderStats(originStopLat, originStopLon, destStopLat, destStopLon, distanceMeters) {
-            const km = haversineKm(originStopLat, originStopLon, destStopLat, destStopLon);
-            const avgSpeedKmh = transport.toUpperCase() === 'TRAM' ? 18 : 25;
-            const minutes = Math.round((km / avgSpeedKmh) * 60);
-            const distDisplay = km >= 1 ? km.toFixed(1) + ' km' : Math.round(km * 1000) + ' m';
-
-            statsEl.innerHTML = `
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">📏</span>
-                    <span class="delijn-stat-value">${distDisplay}</span>
-                    <span class="delijn-stat-label">route distance</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">⏱</span>
-                    <span class="delijn-stat-value">~${minutes} min</span>
-                    <span class="delijn-stat-label">travel time</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">🚶</span>
-                    <span class="delijn-stat-value">${distanceMeters} m</span>
-                    <span class="delijn-stat-label">walk to stop</span>
-                </div>`;
-            statsEl.style.display = 'flex';
-        }
-
-        function renderMap(originLat, originLon, destLat, destLon,
-                           boardLat, boardLon, boardName,
-                           exitLat, exitLon, exitName,
-                           primaryRouteStops, secondaryRouteStops, hasTransfer) {
-            if (leafletMap) {
-                leafletMap.remove();
-                leafletMap = null;
-            }
-
-            mapEl.style.display = 'block';
-            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
-
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19
-            }).addTo(leafletMap);
-
-            function makeIcon(cls) {
-                return L.divIcon({
-                    className: '',
-                    html: `<div class="delijn-map-marker ${cls}"></div>`,
-                    iconSize: [16, 16],
-                    iconAnchor: [8, 8]
-                });
-            }
-
-            const originPoint = [originLat, originLon];
-            const destPoint   = [destLat,   destLon];
-            const boardPoint  = [boardLat,  boardLon];
-            const exitPoint   = [exitLat,   exitLon];
-
-            // Faint journey context line
-            L.polyline([originPoint, destPoint], {
-                color: '#aaaaaa',
-                weight: 1.5,
-                opacity: 0.35,
-                dashArray: '4 6'
-            }).addTo(leafletMap);
-
-            // Build route polyline points from actual stops, or fall back to board→exit
-            const primaryPoints = (primaryRouteStops && primaryRouteStops.length >= 2)
-                ? primaryRouteStops.map(s => [s.lat, s.lon])
-                : [boardPoint, exitPoint];
-
-            L.polyline(primaryPoints, {
-                color: '#FFD369',
-                weight: 4,
-                opacity: 0.9
-            }).addTo(leafletMap);
-
-            // Draw secondary route (different line option) if available
-            if (secondaryRouteStops && secondaryRouteStops.length >= 2) {
-                const secondaryPoints = secondaryRouteStops.map(s => [s.lat, s.lon]);
-                L.polyline(secondaryPoints, {
-                    color: '#88BFFF',
-                    weight: 3,
-                    opacity: 0.65,
-                    dashArray: '6 4'
-                }).addTo(leafletMap);
-
-                // Find and mark common stops between the two routes
-                const primaryIdSet = new Set((primaryRouteStops || []).map(s => s.id).filter(Boolean));
-                const commonStops = secondaryRouteStops.filter(s => s.id && primaryIdSet.has(s.id));
-                commonStops.forEach(s => {
-                    L.marker([s.lat, s.lon], { icon: makeIcon('delijn-map-marker--common') })
-                        .bindPopup(`<strong>${s.name}</strong><br>🔄 Shared stop`)
-                        .addTo(leafletMap);
-                });
-            }
-
-            // Small dots for intermediate stops on the primary route
-            if (primaryRouteStops && primaryRouteStops.length > 2) {
-                primaryRouteStops.slice(1, -1).forEach(s => {
-                    L.circleMarker([s.lat, s.lon], {
-                        radius: 3,
-                        color: '#FFD369',
-                        fillColor: '#FFD369',
-                        fillOpacity: 0.8,
-                        weight: 1
-                    }).bindPopup(`<strong>${s.name}</strong>`).addTo(leafletMap);
-                });
-            }
-
-            // Origin address dot
-            L.marker(originPoint, { icon: makeIcon('delijn-map-marker--origin') })
-                .bindPopup('Your starting point')
-                .addTo(leafletMap);
-
-            // Board-here stop
-            L.marker(boardPoint, { icon: makeIcon('delijn-map-marker--board') })
-                .bindPopup(`<strong>${boardName}</strong><br>🟢 Board here`)
-                .addTo(leafletMap);
-
-            // Exit-here stop
-            L.marker(exitPoint, { icon: makeIcon('delijn-map-marker--exit') })
-                .bindPopup(`<strong>${exitName}</strong><br>🔴 Exit here`)
-                .addTo(leafletMap);
-
-            // Destination address dot
-            L.marker(destPoint, { icon: makeIcon('delijn-map-marker--dest') })
-                .bindPopup('Your destination')
-                .addTo(leafletMap);
-
-            leafletMap.fitBounds(L.latLngBounds(originPoint, destPoint), { padding: [36, 36] });
-
-            const usedStraightLine = !primaryRouteStops || primaryRouteStops.length < 2;
-            if (usedStraightLine && hasTransfer) {
-                const overlay = document.createElement('div');
-                overlay.className = 'delijn-map-transfer-overlay';
-                overlay.innerHTML =
-                    '<div class="delijn-map-transfer-title">This route has a transfer.</div>' +
-                    '<div class="delijn-map-transfer-subtitle">(We are working on it. Coming soon!)</div>';
-                mapEl.appendChild(overlay);
-            }
-        }
-
-        async function fetchDeLijnSummary(destination) {
-            if (!destination || !destination.trim()) {
-                section.style.display = 'none';
-                return;
-            }
-
-            const departureTime = document.getElementById('departureTime')?.value || '';
-
-            section.style.display = 'block';
-            list.innerHTML = '<span class="form-hint">Loading De Lijn info…</span>';
-            mapEl.style.display = 'none';
-            statsEl.style.display = 'none';
-
-            try {
-                const startingLocation = document.getElementById('startingLocation')?.value || '';
-                let url = `/api/delijn/summary?destination=${encodeURIComponent(destination)}&transport=${encodeURIComponent(transport)}`
-                    + (departureTime ? `&departureTime=${encodeURIComponent(departureTime)}` : '')
-                    + (startingLocation ? `&startingLocation=${encodeURIComponent(startingLocation)}` : '');
-                if (isMyLocation()) url += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
-                const res = await fetch(url);
-                if (res.status === 204 || !res.ok) { section.style.display = 'none'; return; }
-
-                const data = await res.json();
-                list.innerHTML = '';
-
-                const stopHeader = document.createElement('div');
-                stopHeader.className = 'delijn-stop-header';
-                stopHeader.innerHTML = `📍 <strong>${data.stopName ?? 'Nearest stop'}</strong> <span class="form-hint">${data.distanceMeters ?? '?'}m away</span>`;
-                list.appendChild(stopHeader);
-
-                // Origin address coords
-                let originLat = data.originLat;
-                let originLon = data.originLon;
-                if (!originLat || !originLon) {
-                    const fb = fallbackCoords(startingLocation);
-                    if (fb) { originLat = fb[0]; originLon = fb[1]; }
-                }
-
-                // Destination address coords
-                let destLat = data.destLat;
-                let destLon = data.destLon;
-                if (!destLat || !destLon) {
-                    const fb = fallbackCoords(destination);
-                    if (fb) { destLat = fb[0]; destLon = fb[1]; }
-                }
-
-                // Board-here stop (near origin)
-                let boardLat = data.originStopLat;
-                let boardLon = data.originStopLon;
-                const boardName = data.originStopName || 'Board here';
-                if (!boardLat || !boardLon) { boardLat = originLat; boardLon = originLon; }
-
-                // Exit-here stop (near destination)
-                const exitLat  = data.stopLat  || destLat;
-                const exitLon  = data.stopLon  || destLon;
-                const exitName = data.stopName || 'Exit here';
-
-                const hasTransfer = (data.nextDepartures ?? []).some(d => d.direct === false);
-
-                if (originLat && originLon && destLat && destLon) {
-                    renderMap(originLat, originLon, destLat, destLon,
-                              boardLat, boardLon, boardName,
-                              exitLat, exitLon, exitName,
-                              data.primaryRouteStops, data.secondaryRouteStops, hasTransfer);
-                    if (boardLat && boardLon && exitLat && exitLon) {
-                        renderStats(boardLat, boardLon, exitLat, exitLon, data.distanceMeters ?? 0);
-                    }
-                }
-
-                const departures = data.nextDepartures ?? [];
-                if (departures.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'form-hint';
-                    empty.textContent = 'No upcoming departures found.';
-                    list.appendChild(empty);
+            if (isEvent) {
+                addressInput.value = '';
+                latInput.value = '';
+                lngInput.value = '';
+                clearFeedback();
+            } else if (isCustom) {
+                eventSelect.value = '';
+            } else if (isMap) {
+                eventSelect.value = '';
+                // If no prior selection, open map; otherwise show the selection
+                const hasPriorSelection = latInput.value && lngInput.value;
+                if (hasPriorSelection && pickerConfirmedCoords[role]) {
+                    mapSelectedAddress.textContent = pickerConfirmedCoords[role].addr;
                 } else {
-                    departures.forEach(d => {
-                        const time = (d.realTime ?? d.scheduledTime ?? '').substring(11, 16) || '--:--';
-                        const scheduledTime = (d.scheduledTime ?? '').substring(11, 16) || '--:--';
-                        const delayBadge = d.delayed ? `<span class="delijn-badge delijn-badge--delayed">⚠ Delayed (sched. ${scheduledTime})</span>` : '';
-                        const routeBadge = d.direct
-                            ? `<span class="delijn-badge delijn-badge--direct">🟢 Direct</span>`
-                            : `<span class="delijn-badge delijn-badge--transfer">🔄 Transfer</span>`;
-
-                        const card = document.createElement('div');
-                        card.className = 'delijn-departure-card';
-                        card.innerHTML = `
-                            <div class="delijn-departure-left">
-                                <div class="delijn-line-badge">Line ${d.lineNumber ?? '?'}</div>
-                            </div>
-                            <div class="delijn-departure-right">
-                                <div class="delijn-departure-time">${time}</div>
-                                <div class="delijn-departure-dest">${d.destination ?? ''}</div>
-                                <div class="delijn-departure-badges">${routeBadge}${delayBadge}</div>
-                            </div>`;
-                        list.appendChild(card);
-                    });
+                    mapSelectedAddress.textContent = '';
+                    openMapOverlay(role);
                 }
-
-                const interruptionsHtml = (data.interruptions ?? []).length > 0
-                    ? '<div class="delijn-interruptions">' +
-                      (data.interruptions ?? []).map(i => `⚠️ ${i}`).join('<br>') +
-                      '</div>'
-                    : '';
-                if (interruptionsHtml) list.insertAdjacentHTML('beforeend', interruptionsHtml);
-            } catch (_) {
-                section.style.display = 'none';
             }
         }
 
-        // Fetch when user types in destination field (debounced)
-        document.getElementById('destination')?.addEventListener('input', function () {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => fetchDeLijnSummary(this.value), 800);
-        });
-
-        // Re-fetch when departure time changes
-        document.getElementById('departureTime')?.addEventListener('change', function () {
-            const destination = document.getElementById('destination')?.value;
-            if (destination && destination.trim()) fetchDeLijnSummary(destination);
-        });
-    })();
-
-    (function initCarRouting() {
-        const transport = document.querySelector('input[name="transport"]')?.value;
-        if ((transport || '').toUpperCase() !== 'CAR') return;
-
-        const section = document.getElementById('car-route-section');
-        const mapEl   = document.getElementById('car-map');
-        const statsEl = document.getElementById('car-stats');
-        let leafletMap = null;
-
-        const STYLE_SELECTED = { color: '#FFD369', weight: 5, opacity: 0.95, dashArray: null };
-        const STYLE_ALT      = { color: '#666666', weight: 3, opacity: 0.5,  dashArray: '8 6' };
-
-        function formatStats(distanceM, durationS) {
-            const km  = (distanceM / 1000).toFixed(1);
-            const min = Math.round(durationS / 60);
-            const timeLabel = min >= 60
-                ? Math.floor(min / 60) + 'h ' + (min % 60) + 'min'
-                : min + ' min';
-            const avgSpeed = Math.round(distanceM / durationS * 3.6);
-            return { km, timeLabel, avgSpeed };
+        function clearFeedback() {
+            feedback.textContent = '';
+            feedback.className = 'address-feedback';
         }
 
-        function renderCarStats(distanceM, durationS, isAlternative) {
-            const { km, timeLabel, avgSpeed } = formatStats(distanceM, durationS);
-            const badge = isAlternative
-                ? '<span class="car-route-badge car-route-badge--alt">Alternative</span>'
-                : '<span class="car-route-badge car-route-badge--primary">Primary</span>';
-
-            statsEl.innerHTML = `
-                <div class="delijn-stat" style="flex:none;align-self:center;padding-left:12px;">${badge}</div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">📏</span>
-                    <span class="delijn-stat-value">${km} km</span>
-                    <span class="delijn-stat-label">distance</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">⏱</span>
-                    <span class="delijn-stat-value">${timeLabel}</span>
-                    <span class="delijn-stat-label">drive time</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">🚗</span>
-                    <span class="delijn-stat-value">${avgSpeed} km/h</span>
-                    <span class="delijn-stat-label">avg speed</span>
-                </div>`;
-            statsEl.style.display = 'flex';
+        function setFeedback(ok, text) {
+            feedback.textContent = text;
+            feedback.className = 'address-feedback ' + (ok ? 'ok' : 'err');
         }
 
-        function renderCarMap(startLat, startLon, endLat, endLon, routes) {
-            if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+        radios.forEach(r => r.addEventListener('change', applyMode));
+        applyMode();
 
-            mapEl.style.display = 'block';
-            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
+        openMapBtn.addEventListener('click', () => openMapOverlay(role));
 
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        let validationTimeout = null;
+
+        function autoValidate() {
+            const addr = addressInput.value.trim();
+            if (!addr) {
+                clearFeedback();
+                latInput.value = '';
+                lngInput.value = '';
+                return;
+            }
+
+            setFeedback(true, 'Validating…');
+            fetch(`/api/geocode?address=${encodeURIComponent(addr)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.valid) {
+                        addressInput.value = data.address;
+                        latInput.value = data.latitude;
+                        lngInput.value = data.longitude;
+                        setFeedback(true, `✓ ${data.address} (${data.latitude.toFixed(5)}, ${data.longitude.toFixed(5)})`);
+                    } else {
+                        latInput.value = '';
+                        lngInput.value = '';
+                        setFeedback(false, `✗ ${data.message}`);
+                    }
+                })
+                .catch(e => {
+                    setFeedback(false, '✗ Could not reach geocoding service');
+                });
+        }
+
+        addressInput.addEventListener('input', () => {
+            latInput.value = '';
+            lngInput.value = '';
+            clearFeedback();
+            clearTimeout(validationTimeout);
+            // Auto-validate after user stops typing for 800ms
+            validationTimeout = setTimeout(autoValidate, 800);
+        });
+
+        addressInput.addEventListener('blur', () => {
+            clearTimeout(validationTimeout);
+            autoValidate();
+        });
+
+        validateBtn.addEventListener('click', autoValidate);
+        validateBtn.style.display = 'none';
+    }
+
+    form.addEventListener('submit', (e) => {
+        formError.hidden = true;
+        formError.textContent = '';
+
+        const startMode = form.querySelector('input[name="startMode"]:checked').value;
+        const destMode  = form.querySelector('input[name="destMode"]:checked').value;
+
+        if (startMode !== 'event' && destMode !== 'event') {
+            return reject(e, 'At least one endpoint must be an event.');
+        }
+
+        for (const role of ['start', 'dest']) {
+            const mode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
+            if (mode === 'event') {
+                const sel = form.querySelector(`select[name="${role}EventId"]`);
+                if (!sel.value) return reject(e, `Please select a ${role === 'start' ? 'starting' : 'destination'} event.`);
+            } else {
+                const addr = form.querySelector(`input[name="${role}Address"]`).value.trim();
+                const lat  = form.querySelector(`input[name="${role}Latitude"]`).value;
+                if (!addr) return reject(e, `Please enter a ${role === 'start' ? 'starting' : 'destination'} address.`);
+                if (!lat)  return reject(e, `Please ${mode === 'map' ? 'select a location on the map' : 'validate the address'} before submitting.`);
+            }
+        }
+    });
+
+    function reject(e, msg) {
+        e.preventDefault();
+        formError.textContent = msg;
+        formError.hidden = false;
+        formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Map mode functions
+    function openMapOverlay(role) {
+        const mapOverlay = document.getElementById('map-overlay');
+        pickerRole = role;
+        pickerPreviousMode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
+        mapOverlay.removeAttribute('hidden');
+
+        // Init map if not already done
+        if (!leafletMap) {
+            const mapPicker = document.getElementById('map-picker');
+            leafletMap = L.map(mapPicker).setView([51.2194, 4.4025], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
                 maxZoom: 19
             }).addTo(leafletMap);
+            leafletMap.on('click', (e) => handleMapClick(e.latlng));
+        }
 
-            function makeIcon(cls) {
-                return L.divIcon({
-                    className: '',
-                    html: `<div class="delijn-map-marker ${cls}"></div>`,
-                    iconSize: [16, 16],
-                    iconAnchor: [8, 8]
-                });
-            }
+        // If prior selection exists, restore marker
+        if (pickerConfirmedCoords[role]) {
+            const { lat, lng } = pickerConfirmedCoords[role];
+            if (pickerMarker) leafletMap.removeLayer(pickerMarker);
+            pickerMarker = L.marker([lat, lng]).addTo(leafletMap);
+            leafletMap.setView([lat, lng], 15);
+        }
 
-            const startPoint = [startLat, startLon];
-            const endPoint   = [endLat,   endLon];
-            const hasAlt     = routes.length > 1;
+        // Reset UI
+        document.getElementById('map-selected-address').textContent = 'Tap the map to select a location';
+        document.getElementById('map-confirm-btn').disabled = true;
+        pendingPick = null;
+    }
 
-            // Track which layer is currently selected
-            let primaryLayer = null;
-            let altLayer     = null;
-            let selectedIdx  = 0;  // 0 = primary selected
+    function handleMapClick(latlng) {
+        // Place marker
+        if (pickerMarker) leafletMap.removeLayer(pickerMarker);
+        pickerMarker = L.marker([latlng.lat, latlng.lng]).addTo(leafletMap);
 
-            function selectRoute(idx) {
-                selectedIdx = idx;
-                if (primaryLayer) primaryLayer.setStyle(idx === 0 ? STYLE_SELECTED : STYLE_ALT);
-                if (altLayer)     altLayer.setStyle(idx === 1 ? STYLE_SELECTED : STYLE_ALT);
-                // bring selected to front
-                if (idx === 0 && primaryLayer) primaryLayer.bringToFront();
-                if (idx === 1 && altLayer)     altLayer.bringToFront();
-                renderCarStats(routes[idx].distance, routes[idx].duration, idx === 1);
-            }
+        // Show loading state
+        const addressEl = document.getElementById('map-selected-address');
+        addressEl.textContent = 'Fetching address…';
+        document.getElementById('map-confirm-btn').disabled = true;
 
-            // Draw alternative first so primary renders on top initially
-            if (hasAlt) {
-                altLayer = L.geoJSON(routes[1].geometry, { style: STYLE_ALT })
-                    .on('click', () => selectRoute(1))
-                    .addTo(leafletMap);
-                altLayer.getContainer && (altLayer.getContainer().style.cursor = 'pointer');
-            }
-
-            primaryLayer = L.geoJSON(routes[0].geometry, { style: STYLE_SELECTED })
-                .on('click', () => selectRoute(0))
-                .addTo(leafletMap);
-
-            // Make lines show pointer cursor on hover
-            [primaryLayer, altLayer].forEach(layer => {
-                if (!layer) return;
-                layer.on('mouseover', () => mapEl.style.cursor = 'pointer');
-                layer.on('mouseout',  () => mapEl.style.cursor = '');
+        // Reverse geocode via Nominatim
+        const url = `https://nominatim.openstreetmap.org/reverse?lat=${latlng.lat}&lon=${latlng.lng}&format=json&addressdetails=1`;
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                const displayName = data.display_name || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+                addressEl.textContent = displayName;
+                document.getElementById('map-confirm-btn').disabled = false;
+                pendingPick = { lat: latlng.lat, lng: latlng.lng, addr: displayName };
+            })
+            .catch(err => {
+                addressEl.textContent = 'Could not resolve address';
+                console.error('Nominatim error:', err);
             });
+    }
 
-            // Markers on top of both lines
-            L.marker(startPoint, { icon: makeIcon('delijn-map-marker--origin') })
-                .bindPopup('Starting point')
-                .addTo(leafletMap);
+    const confirmBtn = document.getElementById('map-confirm-btn');
+    const cancelBtn = document.getElementById('map-cancel-btn');
+    console.log('Map buttons found. Confirm:', confirmBtn, 'Cancel:', cancelBtn);
 
-            L.marker(endPoint, { icon: makeIcon('delijn-map-marker--dest') })
-                .bindPopup('Destination')
-                .addTo(leafletMap);
-
-            leafletMap.fitBounds(L.latLngBounds(startPoint, endPoint), { padding: [36, 36] });
-
-            // Show stats for the initially selected (primary) route
-            renderCarStats(routes[0].distance, routes[0].duration, false);
+    confirmBtn.addEventListener('click', () => {
+        console.log('Confirm button clicked. pendingPick:', pendingPick, 'pickerRole:', pickerRole);
+        if (!pendingPick || !pickerRole) {
+            console.log('Early return - no pending pick or role');
+            return;
         }
 
-        async function fetchCarRoute() {
-            const startingLocation = document.getElementById('startingLocation')?.value?.trim() || '';
-            const destination      = document.getElementById('destination')?.value?.trim()      || '';
+        const latInput = form.querySelector(`input[name="${pickerRole}Latitude"]`);
+        const lngInput = form.querySelector(`input[name="${pickerRole}Longitude"]`);
+        const addressInput = form.querySelector(`input[name="${pickerRole}Address"]`);
+        const mapPanel = form.querySelector(`.endpoint[data-role="${pickerRole}"] .mode-map`);
+        const modeRadio = form.querySelector(`input[name="${pickerRole}Mode"][value="custom"]`);
 
-            if (!startingLocation || !destination) {
-                section.style.display = 'none';
-                statsEl.style.display = 'none';
-                return;
-            }
+        latInput.value = pendingPick.lat;
+        lngInput.value = pendingPick.lng;
+        addressInput.value = pendingPick.addr;
+        mapPanel.querySelector('.map-selected-address').textContent = pendingPick.addr;
 
-            section.style.display = 'block';
-            mapEl.style.display   = 'none';
-            statsEl.style.display = 'none';
+        // Switch to custom mode so backend recognizes it
+        modeRadio.checked = true;
+        modeRadio.dispatchEvent(new Event('change', { bubbles: true }));
 
-            try {
-                let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`;
-                if (isMyLocation()) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
-                const coordsRes = await fetch(coordsUrl);
-                if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
+        pickerConfirmedCoords[pickerRole] = pendingPick;
 
-                const coords = await coordsRes.json();
+        document.getElementById('map-overlay').setAttribute('hidden', '');
+        pickerMarker = null;
+        pendingPick = null;
+        pickerRole = null;
+    });
 
-                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/` +
-                    `${coords.startLon},${coords.startLat};${coords.endLon},${coords.endLat}` +
-                    `?overview=full&geometries=geojson&alternatives=true`;
-                const osrmRes = await fetch(osrmUrl);
-                if (!osrmRes.ok) { section.style.display = 'none'; return; }
+    cancelBtn.addEventListener('click', () => {
+        console.log('Cancel button clicked');
+        document.getElementById('map-overlay').setAttribute('hidden', '');
 
-                const osrm = await osrmRes.json();
-                if (!osrm.routes || osrm.routes.length === 0) { section.style.display = 'none'; return; }
-
-                renderCarMap(coords.startLat, coords.startLon, coords.endLat, coords.endLon, osrm.routes);
-
-            } catch (_) {
-                section.style.display = 'none';
+        // Revert to previous mode if no confirmed selection, else stay on map
+        if (pickerRole) {
+            const latInput = form.querySelector(`input[name="${pickerRole}Latitude"]`);
+            const hasSelection = latInput.value;
+            if (!hasSelection && pickerPreviousMode) {
+                form.querySelector(`input[name="${pickerRole}Mode"][value="${pickerPreviousMode}"]`).checked = true;
+                form.querySelector(`.endpoint[data-role="${pickerRole}"]`).dispatchEvent(new Event('change', { bubbles: true }));
             }
         }
 
-        let inputDebounce = null;
-        function onInput() {
-            clearTimeout(inputDebounce);
-            inputDebounce = setTimeout(fetchCarRoute, 800);
-        }
-
-        document.getElementById('startingLocation')?.addEventListener('input', onInput);
-        document.getElementById('destination')?.addEventListener('input', onInput);
-    })();
-
-    (function initWalkRouting() {
-        const transport = document.querySelector('input[name="transport"]')?.value;
-        if ((transport || '').toUpperCase() !== 'WALK') return;
-
-        const section = document.getElementById('walk-route-section');
-        const mapEl   = document.getElementById('walk-map');
-        const statsEl = document.getElementById('walk-stats');
-        let leafletMap = null;
-
-        // Valhalla encodes shape as polyline6 (precision 1e-6)
-        function decodePolyline6(encoded) {
-            const coords = [];
-            let index = 0, lat = 0, lng = 0;
-            while (index < encoded.length) {
-                let b, shift = 0, result = 0;
-                do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-                lat += (result & 1) ? ~(result >> 1) : (result >> 1);
-                shift = result = 0;
-                do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-                lng += (result & 1) ? ~(result >> 1) : (result >> 1);
-                coords.push([lat / 1e6, lng / 1e6]);
-            }
-            return coords;
-        }
-
-        function renderWalkStats(distanceKm, durationS) {
-            const km    = distanceKm.toFixed(1);
-            const min   = Math.round(durationS / 60);
-            const timeLabel = min >= 60
-                ? Math.floor(min / 60) + 'h ' + (min % 60) + 'min'
-                : min + ' min';
-            const steps = Math.round(distanceKm * 1000 * 1.4).toLocaleString();
-
-            statsEl.innerHTML = `
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">📏</span>
-                    <span class="delijn-stat-value">${km} km</span>
-                    <span class="delijn-stat-label">distance</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">⏱</span>
-                    <span class="delijn-stat-value">${timeLabel}</span>
-                    <span class="delijn-stat-label">walk time</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">👟</span>
-                    <span class="delijn-stat-value">~${steps}</span>
-                    <span class="delijn-stat-label">steps</span>
-                </div>`;
-            statsEl.style.display = 'flex';
-        }
-
-        function renderWalkMap(startLat, startLon, endLat, endLon, shape, distanceKm, durationS) {
-            if (leafletMap) { leafletMap.remove(); leafletMap = null; }
-
-            mapEl.style.display = 'block';
-            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
-
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19
-            }).addTo(leafletMap);
-
-            function makeIcon(cls) {
-                return L.divIcon({
-                    className: '',
-                    html: `<div class="delijn-map-marker ${cls}"></div>`,
-                    iconSize: [16, 16],
-                    iconAnchor: [8, 8]
-                });
-            }
-
-            const startPoint = [startLat, startLon];
-            const endPoint   = [endLat,   endLon];
-
-            L.polyline(decodePolyline6(shape), {
-                color: '#48c774', weight: 5, opacity: 0.9
-            }).addTo(leafletMap);
-
-            L.marker(startPoint, { icon: makeIcon('delijn-map-marker--origin') })
-                .bindPopup('Starting point')
-                .addTo(leafletMap);
-
-            L.marker(endPoint, { icon: makeIcon('delijn-map-marker--dest') })
-                .bindPopup('Destination')
-                .addTo(leafletMap);
-
-            leafletMap.fitBounds(L.latLngBounds(startPoint, endPoint), { padding: [36, 36] });
-
-            renderWalkStats(distanceKm, durationS);
-        }
-
-        async function fetchWalkRoute() {
-            const startingLocation = document.getElementById('startingLocation')?.value?.trim() || '';
-            const destination      = document.getElementById('destination')?.value?.trim()      || '';
-
-            if (!startingLocation || !destination) {
-                section.style.display = 'none';
-                statsEl.style.display = 'none';
-                return;
-            }
-
-            section.style.display = 'block';
-            mapEl.style.display   = 'none';
-            statsEl.style.display = 'none';
-
-            try {
-                let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`;
-                if (isMyLocation()) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
-                const coordsRes = await fetch(coordsUrl);
-                if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
-
-                const coords = await coordsRes.json();
-
-                // Valhalla pedestrian routing — uses footpaths, pedestrian zones, cut-throughs
-                const valhallaRes = await fetch('https://valhalla1.openstreetmap.de/route', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        locations: [
-                            { lon: coords.startLon, lat: coords.startLat },
-                            { lon: coords.endLon,   lat: coords.endLat }
-                        ],
-                        costing: 'pedestrian',
-                        units: 'km'
-                    })
-                });
-                if (!valhallaRes.ok) { section.style.display = 'none'; return; }
-
-                const valhalla = await valhallaRes.json();
-                const leg = valhalla?.trip?.legs?.[0];
-                if (!leg) { section.style.display = 'none'; return; }
-
-                const summary = valhalla.trip.summary;
-                renderWalkMap(
-                    coords.startLat, coords.startLon,
-                    coords.endLat,   coords.endLon,
-                    leg.shape,
-                    summary.length,  // km
-                    summary.time     // seconds
-                );
-
-            } catch (_) {
-                section.style.display = 'none';
-            }
-        }
-
-        let inputDebounce = null;
-        function onInput() {
-            clearTimeout(inputDebounce);
-            inputDebounce = setTimeout(fetchWalkRoute, 800);
-        }
-
-        document.getElementById('startingLocation')?.addEventListener('input', onInput);
-        document.getElementById('destination')?.addEventListener('input', onInput);
-    })();
-
-    (function initCycleRouting() {
-        const transport = document.querySelector('input[name="transport"]')?.value;
-        if ((transport || '').toUpperCase() !== 'BICYCLE') return;
-
-        const section = document.getElementById('cycle-route-section');
-        const mapEl   = document.getElementById('cycle-map');
-        const statsEl = document.getElementById('cycle-stats');
-        let leafletMap = null;
-
-        function renderCycleStats(distanceM, durationS) {
-            const km    = (distanceM / 1000).toFixed(1);
-            const min   = Math.round(durationS / 60);
-            const timeLabel = min >= 60
-                ? Math.floor(min / 60) + 'h ' + (min % 60) + 'min'
-                : min + ' min';
-            const calories = Math.round(distanceM / 1000 * 35);
-
-            statsEl.innerHTML = `
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">📏</span>
-                    <span class="delijn-stat-value">${km} km</span>
-                    <span class="delijn-stat-label">distance</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">⏱</span>
-                    <span class="delijn-stat-value">${timeLabel}</span>
-                    <span class="delijn-stat-label">ride time</span>
-                </div>
-                <div class="delijn-stat">
-                    <span class="delijn-stat-icon">🔥</span>
-                    <span class="delijn-stat-value">~${calories} kcal</span>
-                    <span class="delijn-stat-label">calories</span>
-                </div>`;
-            statsEl.style.display = 'flex';
-        }
-
-        function renderCycleMap(startLat, startLon, endLat, endLon, geojson, distanceM, durationS) {
-            if (leafletMap) { leafletMap.remove(); leafletMap = null; }
-
-            mapEl.style.display = 'block';
-            leafletMap = L.map(mapEl, { zoomControl: false, attributionControl: false });
-
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19
-            }).addTo(leafletMap);
-
-            function makeIcon(cls) {
-                return L.divIcon({
-                    className: '',
-                    html: `<div class="delijn-map-marker ${cls}"></div>`,
-                    iconSize: [16, 16],
-                    iconAnchor: [8, 8]
-                });
-            }
-
-            L.geoJSON(geojson, {
-                style: { color: '#61afef', weight: 5, opacity: 0.9 }
-            }).addTo(leafletMap);
-
-            L.marker([startLat, startLon], { icon: makeIcon('delijn-map-marker--origin') })
-                .bindPopup('Starting point').addTo(leafletMap);
-
-            L.marker([endLat, endLon], { icon: makeIcon('delijn-map-marker--dest') })
-                .bindPopup('Destination').addTo(leafletMap);
-
-            leafletMap.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [36, 36] });
-
-            renderCycleStats(distanceM, durationS);
-        }
-
-        async function fetchCycleRoute() {
-            const startingLocation = document.getElementById('startingLocation')?.value?.trim() || '';
-            const destination      = document.getElementById('destination')?.value?.trim()      || '';
-
-            if (!startingLocation || !destination) {
-                section.style.display = 'none';
-                statsEl.style.display = 'none';
-                return;
-            }
-
-            section.style.display = 'block';
-            mapEl.style.display   = 'none';
-            statsEl.style.display = 'none';
-
-            try {
-                let coordsUrl = `/api/routing/coordinates?startingLocation=${encodeURIComponent(startingLocation)}&destination=${encodeURIComponent(destination)}`;
-                if (isMyLocation()) coordsUrl += `&startLat=${MY_LOC_LAT}&startLon=${MY_LOC_LON}`;
-                const coordsRes = await fetch(coordsUrl);
-                if (!coordsRes.ok || coordsRes.status === 204) { section.style.display = 'none'; return; }
-
-                const coords = await coordsRes.json();
-
-                // BRouter: purpose-built cycling router using OSM bike infrastructure data
-                const brouterUrl = `https://brouter.de/brouter` +
-                    `?lonlats=${coords.startLon},${coords.startLat}|${coords.endLon},${coords.endLat}` +
-                    `&profile=trekking&alternativeidx=0&format=geojson`;
-                const brouterRes = await fetch(brouterUrl);
-                if (!brouterRes.ok) { section.style.display = 'none'; return; }
-
-                const geojson = await brouterRes.json();
-                const feature = geojson?.features?.[0];
-                if (!feature) { section.style.display = 'none'; return; }
-
-                const distanceM = parseInt(feature.properties['track-length'] ?? '0', 10);
-                const durationS = parseInt(feature.properties['total-time']   ?? '0', 10);
-
-                renderCycleMap(
-                    coords.startLat, coords.startLon,
-                    coords.endLat,   coords.endLon,
-                    feature.geometry, distanceM, durationS
-                );
-
-            } catch (_) {
-                section.style.display = 'none';
-            }
-        }
-
-        let inputDebounce = null;
-        function onInput() {
-            clearTimeout(inputDebounce);
-            inputDebounce = setTimeout(fetchCycleRoute, 800);
-        }
-
-        document.getElementById('startingLocation')?.addEventListener('input', onInput);
-        document.getElementById('destination')?.addEventListener('input', onInput);
-    })();
+        pickerMarker = null;
+        pendingPick = null;
+        pickerRole = null;
+    });
+})();
 </script>
 
 </body>
 </html>
-

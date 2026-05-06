@@ -196,7 +196,7 @@ public class AnalyticsService {
     private List<EventPopularity> activityPopularity(List<TravelGroup> groups) {
         Map<Event, Long> counts = new LinkedHashMap<>();
         for (TravelGroup g : groups) {
-            Event e = g.getEvent();
+            Event e = g.getStartEvent() != null ? g.getStartEvent() : g.getDestEvent();
             if (e == null) continue;
             long members = g.getMembers() == null ? 0 : g.getMembers().size();
             counts.merge(e, members, Long::sum);
@@ -204,7 +204,8 @@ public class AnalyticsService {
         return counts.entrySet().stream()
                 .sorted(Map.Entry.<Event, Long>comparingByValue().reversed())
                 .map(en -> new EventPopularity(
-                        en.getKey().getDescription() != null ? en.getKey().getDescription() : en.getKey().getAddress(),
+                        en.getKey().getDescription() != null ? en.getKey().getDescription() :
+                                (en.getKey().getLocation() != null ? en.getKey().getLocation().getAddress() : "Unknown"),
                         en.getValue(),
                         en.getKey().getEventType()))
                 .collect(Collectors.toList());

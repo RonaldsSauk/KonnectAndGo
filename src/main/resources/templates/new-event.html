@@ -1,56 +1,66 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title>KonnectAndGo</title>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Create Event – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
-    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
-
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/new-event.css}">
     <script src="/js/events.js" type="module"></script>
 </head>
 <body>
 
 <header class="top-bar">
-    <a href="javascript:history.back()" class="back-btn" aria-label="Back">
-        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
-    </a>
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back"></a>
 </header>
 
 <main class="page-content new-event-page">
-    <h1 class="page-heading" style="margin-bottom: 20px;">Create Event</h1>
+    <h1 class="page-heading">Create Event</h1>
 
     <div class="event-form">
         <div class="form-card">
             <div class="form-field">
-                <label for="eventTypeInput" class="form-label">Event Type</label>
-                <input id="eventTypeInput" class="form-input" placeholder="e.g. Concert, Festival…">
+                <label for="eventTypeInput" class="form-label">Event Type *</label>
+                <select id="eventTypeInput" class="form-input" required>
+                    <option value="">Select an event type</option>
+                    <option value="LECTURE">📚 Lecture</option>
+                    <option value="COUNCIL">🏛️ Council</option>
+                    <option value="PARTY">🍹 Party</option>
+                    <option value="OTHER">✨ Other</option>
+                </select>
             </div>
             <div class="form-divider"></div>
             <div class="form-field">
-                <label for="hostedByInput" class="form-label">Hosted By</label>
-                <input id="hostedByInput" class="form-input" placeholder="Organiser name">
+                <label for="hostedByInput" class="form-label">Hosted By *</label>
+                <input id="hostedByInput" class="form-input" placeholder="Organiser name" required>
             </div>
         </div>
 
         <div class="form-card">
             <div class="form-field">
-                <label for="descriptionInput" class="form-label">Description</label>
-                <input id="descriptionInput" class="form-input" placeholder="Short description">
+                <label for="descriptionInput" class="form-label">Description *</label>
+                <input id="descriptionInput" class="form-input" placeholder="Short description (e.g., Student Council Monthly Meeting)" required>
             </div>
             <div class="form-divider"></div>
             <div class="form-field">
-                <label for="addressInput" class="form-label">Address</label>
-                <input id="addressInput" class="form-input" placeholder="Event address">
+                <label for="addressInput" class="form-label">Address *</label>
+                <input id="addressInput" class="form-input" placeholder="Full address (e.g., Nationalestraat 5, Antwerp)" required>
+                <small style="font-size: 0.8rem; color: var(--color-muted); margin-top: 0.5rem; display: block;">Must be a valid Antwerp address for proper location mapping</small>
             </div>
         </div>
+
+        <div style="padding: 1rem; background: rgba(255, 211, 105, 0.1); border-radius: 8px; font-size: 0.85rem; color: var(--color-muted); margin-bottom: 1rem;">
+            <strong>Required fields:</strong> Event Type, Hosted By, Description, and Address
+        </div>
+    </div>
+
+    <div class="new-event-actions">
+        <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
+        <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
     </div>
 </main>
-
-<div class="new-event-actions">
-    <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
-    <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
-</div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 
