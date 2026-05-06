@@ -52,14 +52,16 @@ function renderSearchResults(users) {
     resultsList.innerHTML = '';
     users.forEach(user => {
         const li = document.createElement('li');
-        li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--color-bg); border-radius:12px; padding:10px 14px; cursor:pointer;';
+        li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--color-bg); border-radius:12px; padding:10px 14px;';
         li.innerHTML = `
             <span>
                 <strong>${user.firstName} ${user.lastName}</strong>
                 <small style="color:var(--color-muted); margin-left:8px;">${user.email}</small>
             </span>
+            <button style="background:var(--color-accent); color:var(--color-bg); border:none; border-radius:20px; padding:6px 16px; cursor:pointer; font-weight:500; font-size:0.9rem;">Chat</button>
         `;
-        li.addEventListener('click', () => {
+        const button = li.querySelector('button');
+        button.addEventListener('click', () => {
             window.location.href = `/dm/${user.userId}`;
         });
         resultsList.appendChild(li);
@@ -99,9 +101,17 @@ function setupMenuHandlers(container) {
             const chatId = container.dataset.chatId;
 
             if (action === 'delete') {
-                const res = await fetch(`/api/chats/${chatId}`, { method: 'DELETE' });
-                if (res.ok) {
-                    container.remove();
+                try {
+                    const res = await fetch(`/api/chats/${chatId}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        container.remove();
+                    } else {
+                        console.error('Delete failed:', res.status);
+                        alert('Failed to delete chat');
+                    }
+                } catch (err) {
+                    console.error('Delete error:', err);
+                    alert('Error deleting chat');
                 }
             } else if (action === 'report') {
                 reportingChatId = chatId;

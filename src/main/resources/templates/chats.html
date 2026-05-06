@@ -36,12 +36,15 @@
             </a>
             <button class="chat-menu-btn" aria-label="Chat options">...</button>
             <div class="chat-menu" style="display:none;">
+                <button class="chat-menu-option" data-action="members" aria-label="Members">👥</button>
                 <button class="chat-menu-option" data-action="report" aria-label="Report">🚩</button>
                 <button class="chat-menu-option" data-action="delete" aria-label="Delete">🗑️</button>
             </div>
         </li>
     </ul>
 </main>
+
+<div id="pageData" th:data-current-user-id="${currentUserId}" style="display:none;"></div>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
@@ -66,6 +69,32 @@
         <div class="modal-actions">
             <button type="button" class="modal-cancel" id="cancelReport">Cancel</button>
             <button type="button" class="modal-confirm" id="confirmReport">Report</button>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Members Modal -->
+<div class="modal-overlay" id="chatMembersModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Chat Members</h2>
+        <ul id="chatMembersList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="closeChatMembers">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Remove Member Modal -->
+<div id="confirmRemoveModal" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:flex-end; justify-content:center; display:none;">
+    <div style="background:var(--color-surface); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.1rem;">Remove Member</strong>
+            <button id="closeConfirmRemoveModal" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
+        </div>
+        <p style="color:var(--color-muted); font-size:0.9rem; margin:0;">Are you sure you want to remove this member from the chat?</p>
+        <div style="display:flex; gap:8px;">
+            <button id="confirmRemoveBtn" style="flex:1; background:var(--color-accent); color:var(--color-bg); border:none; border-radius:12px; padding:10px; cursor:pointer; font-weight:500;">Remove</button>
+            <button id="cancelRemoveBtn" style="flex:1; background:var(--color-bg); color:var(--color-text); border:none; border-radius:12px; padding:10px; cursor:pointer;">Cancel</button>
         </div>
     </div>
 </div>
