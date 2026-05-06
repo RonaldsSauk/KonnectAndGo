@@ -6,7 +6,7 @@ document.head.appendChild(link);
 var script = document.createElement('script');
 script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 script.onload = function () {
-    var map = L.map('map').setView([51.2194, 4.4025], 15);
+    var map = L.map('map', { zoomControl: false }).setView([51.2194, 4.4025], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: ''
     }).addTo(map);
