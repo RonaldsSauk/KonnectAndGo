@@ -12,7 +12,7 @@ VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraa
        ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', 51.2211, 4.4103, false);
 
 UPDATE users SET role='ADMIN' WHERE email='maxim.cepoi@student.kdg.be';
-UPDATE users SET role='ADMIN' WHERE email='alexander.orodoc@student.kdg.be';
+UPDATE users SET role='SUPERADMIN' WHERE email='alexander.orodoc@student.kdg.be';
 
 INSERT INTO reports (description, status, reported_by, reported_user)
 VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),

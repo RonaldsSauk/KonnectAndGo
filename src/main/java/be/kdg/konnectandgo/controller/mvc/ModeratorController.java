@@ -1,11 +1,14 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.domain.ReportStatus;
+import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.security.ModeratorOnly;
+import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.EventService;
 import be.kdg.konnectandgo.service.ReportService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,11 +22,13 @@ public class ModeratorController {
     private final ReportService reportService;
     private final EventService eventService;
     private final UserService userService;
+    private final ChatService chatService;
 
-    public ModeratorController(ReportService reportService, EventService eventService, UserService userService) {
+    public ModeratorController(ReportService reportService, EventService eventService, UserService userService, ChatService chatService) {
         this.reportService = reportService;
         this.eventService = eventService;
         this.userService = userService;
+        this.chatService = chatService;
     }
 
     @ModeratorOnly
@@ -64,6 +69,20 @@ public class ModeratorController {
     public ModelAndView manageUsers() {
         var mav = new ModelAndView("moderator-users");
         mav.addObject("users", userService.getAllUsers());
+        return mav;
+    }
+
+    @ModeratorOnly
+    @GetMapping("/chats/{chatId}/history")
+    public ModelAndView viewChatHistory(@PathVariable Long chatId) {
+        var mav = new ModelAndView("moderator-chat-history");
+        var chat = chatService.getGroupChat(chatId)
+                .orElseThrow(() -> new IllegalArgumentException("Chat not found: " + chatId));
+
+        var messages = chatService.getMessages(chatId);
+
+        mav.addObject("chat", chat);
+        mav.addObject("messages", messages);
         return mav;
     }
 

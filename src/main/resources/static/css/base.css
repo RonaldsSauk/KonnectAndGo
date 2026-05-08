@@ -47,10 +47,10 @@ body {
 .page-content {
     flex: 1;
     padding: 24px 20px;
-    padding-bottom: 140px;
     max-width: 480px;
     width: 100%;
     margin: 0 auto;
+    overflow-y: auto;
 }
 
 .top-bar {
@@ -140,15 +140,13 @@ html.light-mode .back-btn {
 }
 
 .app-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
     display: flex;
     justify-content: center;
     padding: 12px 20px 20px 20px;
     background: transparent;
+    flex-shrink: 0;
     z-index: 500;
+    margin-top: auto;
 }
 
 .edit-modal,
