@@ -1,49 +1,129 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transit Stops – KonnectAndGo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Transit Route – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <style>
-        .stops-list {
-            margin-top: 1rem;
+        .transit-card {
+            background: rgba(57, 62, 70, 0.55);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        .stop-item {
-            padding: 0.75rem;
-            background: var(--color-surface);
-            border-left: 2px solid var(--color-accent);
-            margin-bottom: 0.5rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
+
+        html.light-mode .transit-card {
+            background: rgba(255, 255, 255, 0.58);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-        .stop-name {
+
+        .transit-label {
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
             font-weight: 600;
+        }
+
+        .transit-value {
+            font-size: 1rem;
+            color: var(--color-text);
+            font-weight: 500;
+        }
+
+        .transit-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .transit-btn {
+            padding: 12px 16px;
+            border-radius: 50px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .transit-btn-secondary {
+            background: rgba(57, 62, 70, 0.55);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            color: var(--color-text);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .transit-btn-secondary:active {
+            transform: scale(0.95);
+        }
+
+        html.light-mode .transit-btn-secondary {
+            background: rgba(255, 255, 255, 0.58);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .transit-btn-primary {
+            background: var(--color-accent);
+            color: var(--color-bg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
+            font-weight: 600;
+        }
+
+        .transit-btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        html.light-mode .transit-btn-primary {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-heading {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 24px;
             color: var(--color-text);
         }
-        .stop-divider {
-            text-align: center;
-            color: var(--color-muted);
-            margin: 0.25rem 0;
-            font-size: 0.8rem;
+
+        .transit-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .transit-info-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
 <header class="top-bar">
-    <a onclick="history.back()" class="hamburger-btn" aria-label="Back">
-        <span></span>
-        <span></span>
-        <span></span>
-    </a>
+    <a href="javascript:history.back()" class="back-btn" aria-label="Back"></a>
 </header>
 
 <main class="page-content">
     <h1 class="page-heading" id="lineHeading"></h1>
     <div id="transitInfo"></div>
-    <div class="stops-list" id="stopsList"></div>
     <div id="actionButtons"></div>
 </main>
 
@@ -57,54 +137,43 @@ async function displayStops() {
     const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
 
     if (!transitData) {
-        document.getElementById('stopsList').innerHTML = '<div class="error">Route data not found. <a href="javascript:history.back()">Go back</a></div>';
+        document.getElementById('actionButtons').innerHTML = '<div class="transit-card" style="text-align: center; padding: 2rem;">Route data not found. <a href="javascript:history.back()" style="color: var(--color-accent);">Go back</a></div>';
         return;
     }
 
     const dep = transitData.dep;
-    const routeData = transitData.routeData || {};
-    let routeStops = routeData.routeStops || [];
-
-    // If no stops in routeData, fetch them from API
-    if (!routeStops || routeStops.length === 0) {
-        try {
-            const response = await fetch(`/api/delijn/line-stops?lineNumber=${dep.lineNumber}`);
-            if (response.ok) {
-                routeStops = await response.json();
-            }
-        } catch (e) {
-            console.error('Failed to fetch line stops:', e);
-        }
-    }
-
     const time = dep.scheduledTime || dep.realTime || '';
     const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
 
     document.getElementById('lineHeading').textContent = `Line ${dep.lineNumber}`;
 
     let infoHtml = `
-        <div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; margin-bottom: 1rem;">
-            <p style="margin: 0 0 0.5rem 0; color: var(--color-muted); font-size: 0.9rem;">
-                Departs: <strong>${displayTime}</strong>
-            </p>
-            <p style="margin: 0; color: var(--color-muted); font-size: 0.85rem;">
-                From: ${transitData.startAddress}<br>
-                To: ${transitData.endAddress}
-            </p>
+        <div class="transit-card">
+            <div class="transit-label">Departure Time</div>
+            <div class="transit-value">${displayTime}</div>
+        </div>
+        <div class="transit-card">
+            <div class="transit-info-grid">
+                <div>
+                    <div class="transit-label">From</div>
+                    <div class="transit-value">${transitData.startAddress}</div>
+                </div>
+                <div>
+                    <div class="transit-label">To</div>
+                    <div class="transit-value">${transitData.endAddress}</div>
+                </div>
+            </div>
         </div>
     `;
 
-    let stopsHtml = '<div style="padding: 1rem; background: var(--color-surface); border-radius: 12px; text-align: center; color: var(--color-muted);">Route stops will appear here</div>';
-
     let buttonsHtml = `
-        <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-            <a href="javascript:history.back()" class="events-btn events-btn-secondary" style="text-align: center;">Back</a>
-            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="events-btn events-btn-primary" style="text-align: center;">Find Group</a>
+        <div class="transit-buttons">
+            <a href="javascript:history.back()" class="transit-btn transit-btn-secondary">Back</a>
+            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="transit-btn transit-btn-primary">Find Group</a>
         </div>
     `;
 
     document.getElementById('transitInfo').innerHTML = infoHtml;
-    document.getElementById('stopsList').innerHTML = stopsHtml;
     document.getElementById('actionButtons').innerHTML = buttonsHtml;
 }
 
