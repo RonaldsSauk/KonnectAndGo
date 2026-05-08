@@ -21,6 +21,12 @@
     margin-bottom: 24px;
 }
 
+@media (max-width: 480px) {
+    #map {
+        border-radius: 0;
+    }
+}
+
 .map-list {
     display: flex;
     flex-direction: column;
