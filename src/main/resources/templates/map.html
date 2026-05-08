@@ -9,18 +9,19 @@
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/map.css}">
 </head>
-<body style="padding: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--color-bg);">
+<body style="padding: 0; overflow: hidden; margin: 0; height: 100vh;">
 
-<div style="width: 100%; max-width: 480px; height: 100vh; position: relative; display: flex; flex-direction: column;">
-    <header class="top-bar" style="position: absolute; top: 0; left: 0; right: 0; z-index: 1001; background: transparent;">
-        <a href="/menu" class="hamburger-btn-map" aria-label="Menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </a>
-    </header>
+<main id="map" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; margin: 0; padding: 0;"></main>
 
-    <div style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 40px); width: 440px;" class="greeting-bubble-container">
+<header class="top-bar" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1001; background: transparent; max-width: 100vw;">
+    <a href="/menu" class="hamburger-btn-map" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<div style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 40px); width: 440px;" class="greeting-bubble-container">
     <div class="greeting-bubble" style="display: flex; align-items: center; justify-content: space-between;">
         <div style="flex: 1;">
             <h1 class="welcome-heading" style="margin: 0; margin-bottom: 4px; color: var(--color-accent);">Hello, <span th:text="${firstName}">User</span>!</h1>
@@ -112,11 +113,8 @@ html.light-mode .hamburger-btn-map {
 }
 </style>
 
-    <main id="map" style="width: 100%; height: 100%; margin: 0; padding: 0; flex: 1;"></main>
-
-    <!-- Footer -->
-    <div th:replace="~{fragments/footer :: footer}"></div>
-</div>
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;"></div>
 
 <script th:inline="javascript">
     window.mapEvents = [[${events}]];
