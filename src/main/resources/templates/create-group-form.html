@@ -56,10 +56,10 @@
             <div th:if="${start == null or start == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="startMode" value="event"
-                              th:checked="${!startEndpoint.addressBased}"> Event</label>
+                              th:checked="${!startEndpoint.addressBased}"> <span>📍 Event</span></label>
                 <label><input type="radio" name="startMode" value="custom"
-                              th:checked="${startEndpoint.addressBased}"> Custom address</label>
-                <label><input type="radio" name="startMode" value="map"> Map</label>
+                              th:checked="${startEndpoint.addressBased}"> <span>🏠 Address</span></label>
+                <label><input type="radio" name="startMode" value="map"> <span>🗺️ Map</span></label>
             </div>
 
             <div class="mode-panel mode-event">
@@ -111,10 +111,10 @@
             <div th:if="${dest == null or dest == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="destMode" value="event"
-                              th:checked="${!destEndpoint.addressBased}"> Event</label>
+                              th:checked="${!destEndpoint.addressBased}"> <span>📍 Event</span></label>
                 <label><input type="radio" name="destMode" value="custom"
-                              th:checked="${destEndpoint.addressBased}"> Custom address</label>
-                <label><input type="radio" name="destMode" value="map"> Map</label>
+                              th:checked="${destEndpoint.addressBased}"> <span>🏠 Address</span></label>
+                <label><input type="radio" name="destMode" value="map"> <span>🗺️ Map</span></label>
             </div>
 
             <div class="mode-panel mode-event">
