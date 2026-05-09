@@ -1,5 +1,4 @@
 package be.kdg.konnectandgo.domain;
-
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import be.kdg.konnectandgo.config.EventTypeSerializer;
 

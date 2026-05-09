@@ -48,6 +48,7 @@ public class SecurityConfig {
                 )
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
+                        .defaultSuccessUrl("/map", true)
                         .authorizationEndpoint(authz -> authz
                                 .authorizationRequestResolver(resolver)
                         )
