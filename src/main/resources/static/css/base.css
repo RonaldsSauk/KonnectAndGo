@@ -41,12 +41,12 @@ html, body {
 body {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .page-content {
     flex: 1;
-    padding: 24px 20px;
+    padding: 24px 20px 120px 20px;
     max-width: 480px;
     width: 100%;
     margin: 0 auto;
@@ -142,11 +142,13 @@ html.light-mode .back-btn {
 .app-footer {
     display: flex;
     justify-content: center;
-    padding: 12px 20px 20px 20px;
+    padding: 12px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
     background: transparent;
-    flex-shrink: 0;
     z-index: 500;
-    margin-top: auto;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
 }
 
 .edit-modal,
