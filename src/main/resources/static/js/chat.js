@@ -656,10 +656,131 @@ document.getElementById('closeChatMembers').addEventListener('click', () => {
     }
 });
 
+document.getElementById('closeChatMembersBtn').addEventListener('click', () => {
+    if (chatMembersModal) {
+        chatMembersModal.style.display = 'none';
+    }
+});
+
 if (chatMembersModal) {
     chatMembersModal.addEventListener('click', (e) => {
         if (e.target === chatMembersModal) {
             chatMembersModal.style.display = 'none';
+        }
+    });
+}
+
+// Add members functionality
+const addMembersModal = document.getElementById('addMembersModal');
+let currentChatMembersSet = new Set();
+let allUsersForChat = [];
+
+document.getElementById('addMembersBtn').addEventListener('click', async () => {
+    if (chatMembersModal) {
+        chatMembersModal.style.display = 'none';
+    }
+    await loadAndShowAddMembersModal(groupChatId);
+});
+
+async function loadAndShowAddMembersModal(chatId) {
+    try {
+        const memberRes = await fetch(`/api/chats/${chatId}/members`);
+        if (!memberRes.ok) return;
+        const members = await memberRes.json();
+        currentChatMembersSet = new Set(members.map(m => m.userId));
+
+        const usersRes = await fetch('/api/chats/users');
+        if (!usersRes.ok) return;
+        allUsersForChat = await usersRes.json();
+
+        renderAvailableUsersForChat();
+        if (addMembersModal) {
+            addMembersModal.style.display = 'flex';
+        }
+    } catch (err) {
+        console.error('Error loading users:', err);
+    }
+}
+
+function renderAvailableUsersForChat(filter = '') {
+    const userList = document.getElementById('addMembersList');
+    userList.innerHTML = '';
+
+    const availableUsers = allUsersForChat.filter(user =>
+        !currentChatMembersSet.has(user.userId) &&
+        user.firstName &&
+        (user.firstName.toLowerCase().includes(filter.toLowerCase()) ||
+         user.lastName.toLowerCase().includes(filter.toLowerCase()) ||
+         user.email.toLowerCase().includes(filter.toLowerCase()))
+    );
+
+    if (availableUsers.length === 0) {
+        userList.innerHTML = '<li style="color:var(--color-muted); text-align:center; padding:20px;">No available users</li>';
+        return;
+    }
+
+    availableUsers.forEach(user => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--color-bg); border-radius:12px; padding:10px 14px;';
+        li.innerHTML = `
+            <span>
+                <strong>${user.firstName} ${user.lastName}</strong>
+                <small style="color:var(--color-muted); margin-left:8px;">${user.email}</small>
+            </span>
+            <button style="background:none; border:none; color:var(--color-accent); cursor:pointer; font-size:1.2rem; padding:4px;">+</button>
+        `;
+        li.addEventListener('click', async () => {
+            await addMemberToChatFromModal(groupChatId, user.userId);
+            currentChatMembersSet.add(user.userId);
+            renderAvailableUsersForChat(document.getElementById('addMemberSearchInput').value);
+        });
+        userList.appendChild(li);
+    });
+}
+
+async function addMemberToChatFromModal(chatId, userId) {
+    try {
+        const res = await fetch(`/api/chats/${chatId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId })
+        });
+
+        if (!res.ok) {
+            alert('Failed to add member');
+        }
+    } catch (err) {
+        console.error('Error adding member:', err);
+        alert('Error adding member: ' + err.message);
+    }
+}
+
+const addMemberSearchInput = document.getElementById('addMemberSearchInput');
+if (addMemberSearchInput) {
+    addMemberSearchInput.addEventListener('input', (e) => {
+        renderAvailableUsersForChat(e.target.value);
+    });
+}
+
+document.getElementById('closeAddMembersModal').addEventListener('click', () => {
+    if (addMembersModal) {
+        addMembersModal.style.display = 'none';
+    }
+    document.getElementById('addMemberSearchInput').value = '';
+});
+
+document.getElementById('cancelAddMembersBtn').addEventListener('click', () => {
+    if (addMembersModal) {
+        addMembersModal.style.display = 'none';
+    }
+    document.getElementById('addMemberSearchInput').value = '';
+});
+
+if (addMembersModal) {
+    addMembersModal.addEventListener('click', (e) => {
+        if (e.target === addMembersModal) {
+            addMembersModal.style.display = 'none';
+            document.getElementById('addMemberSearchInput').value = '';
         }
     });
 }

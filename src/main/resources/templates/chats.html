@@ -79,7 +79,20 @@
         <h2 class="modal-heading" th:text="#{chats.members.heading}">Chat Members</h2>
         <ul id="chatMembersList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
         <div class="modal-actions">
-            <button type="button" class="modal-cancel" id="closeChatMembers" th:text="#{chats.btn.close}">Close</button>
+            <button type="button" class="modal-cancel" id="addMembersBtn">Add Members</button>
+            <button type="button" class="modal-confirm" id="closeChatMembers">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Members Modal -->
+<div class="modal-overlay" id="addMembersModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Add Members</h2>
+        <input type="text" id="userSearchInput" class="modal-input" placeholder="Search users..." />
+        <ul id="userList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelAddMembers">Cancel</button>
         </div>
     </div>
 </div>
