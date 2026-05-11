@@ -14,6 +14,9 @@
 <body>
 
 <header class="top-bar">
+    <a href="/home" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
     <a href="/menu" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
@@ -36,13 +39,19 @@
                  th:attr="data-start=${group.startAddress},data-end=${group.destAddress},data-transport=${group.transportType.name()}">
 
                 <!-- Map preview -->
-                <div class="card-map"
-                     th:if="${group.startLocation != null and group.destLocation != null}"
-                     th:attr="data-startLat=${group.startLocation.latitude},
-                              data-startLon=${group.startLocation.longitude},
-                              data-endLat=${group.destLocation.latitude},
-                              data-endLon=${group.destLocation.longitude},
-                              data-transport=${group.transportType.name()}"></div>
+                <div style="position: relative;">
+                    <div class="card-map"
+                         th:if="${group.startLocation != null and group.destLocation != null}"
+                         th:attr="data-startLat=${group.startLocation.latitude},
+                                  data-startLon=${group.startLocation.longitude},
+                                  data-endLat=${group.destLocation.latitude},
+                                  data-endLon=${group.destLocation.longitude},
+                                  data-transport=${group.transportType.name()}"></div>
+                    <div class="map-zoom-controls">
+                        <button class="map-zoom-btn map-zoom-in">+</button>
+                        <button class="map-zoom-btn map-zoom-out">−</button>
+                    </div>
+                </div>
 
                 <!-- Badge + member count -->
                 <div class="card-top">
@@ -56,6 +65,25 @@
                     <span class="route-point" th:text="${group.startAddress ?: 'Unknown'}"></span>
                     <span class="route-arrow">→</span>
                     <span class="route-point" th:text="${group.destAddress ?: 'Unknown'}"></span>
+                </div>
+
+                <!-- Related Events -->
+                <div class="card-events" th:if="${group.startEvent != null or group.destEvent != null}"
+                     style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--color-muted); margin:8px 0;">
+                    <div th:if="${group.startEvent != null}" style="display:flex; flex-direction:column; gap:4px;">
+                        <span th:text="${group.startEvent.eventType.getEmoji()} + ' ' + ${group.startEvent.hostedBy}"
+                              style="font-weight:500; color:var(--color-text);"></span>
+                        <span th:if="${group.startEvent.description != null}"
+                              th:text="${group.startEvent.description}"
+                              style="font-size:0.75rem;"></span>
+                    </div>
+                    <div th:if="${group.destEvent != null}" style="display:flex; flex-direction:column; gap:4px;">
+                        <span th:text="${group.destEvent.eventType.getEmoji()} + ' ' + ${group.destEvent.hostedBy}"
+                              style="font-weight:500; color:var(--color-text);"></span>
+                        <span th:if="${group.destEvent.description != null}"
+                              th:text="${group.destEvent.description}"
+                              style="font-size:0.75rem;"></span>
+                    </div>
                 </div>
 
                 <!-- Host + departure + seats -->
@@ -164,7 +192,7 @@
     }
 
     function buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color) {
-        const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
+        const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
         if (routeCoords && routeCoords.length >= 2) {
             L.polyline(routeCoords, { color, weight: 3, opacity: 0.9 }).addTo(map);
@@ -175,6 +203,7 @@
         dot(startLat, startLon, '#FFD369');
         dot(endLat, endLon, '#999');
         map.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [16, 16] });
+        return map;
     }
 
     async function renderCardMap(card) {
@@ -202,7 +231,13 @@
             } else if (transport === 'BICYCLE') {
                 color = '#61afef';
             }
-            buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color);
+            const map = buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color);
+
+            // Attach zoom button handlers
+            const zoomInBtn = card.querySelector('.map-zoom-in');
+            const zoomOutBtn = card.querySelector('.map-zoom-out');
+            if (zoomInBtn) zoomInBtn.addEventListener('click', function(e) { e.stopPropagation(); map.zoomIn(); });
+            if (zoomOutBtn) zoomOutBtn.addEventListener('click', function(e) { e.stopPropagation(); map.zoomOut(); });
         } catch (_) { mapEl.style.display = 'none'; }
     }
 
