@@ -3,6 +3,7 @@ const isLightMode = document.documentElement.classList.contains('light-mode');
 const textCol = isLightMode ? '#1F2937' : '#EEEEEE';
 const gridCol = isLightMode ? 'rgba(31,41,55,0.1)' : 'rgba(238,238,238,0.12)';
 const borderCol = isLightMode ? '#E5E7EB' : '#1f2937';
+const tooltipTextCol = '#FFFFFF';
 const transportColors = { Car:'#FBBF24', Train:'#3B82F6', Walk:'#06B6D4',
                            Bicycle:'#8B5CF6', Bus:'#EC4899', Tram:'#3B82F6' };
 const typeColors = { LECTURE: '#3B82F6', COUNCIL: '#FBBF24', PARTY: '#EC4899', OTHER: '#FBBF24' };
@@ -29,7 +30,17 @@ const adminCo2 = new Chart(document.getElementById('adminCo2Chart'), {
     },
     options: {
         responsive: true,
-        plugins: { legend: { labels: { color: textCol, font: { size: 14 } } } },
+        plugins: {
+            legend: { labels: { color: textCol, font: { size: 14 } } },
+            tooltip: {
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                titleFont: { size: 13 },
+                titleColor: tooltipTextCol,
+                bodyFont: { size: 12 },
+                bodyColor: tooltipTextCol,
+                padding: 10
+            }
+        },
         scales: { x: { ticks:{color:textCol, font:{size:12}}, grid:{color:gridCol}, beginAtZero:true },
                   y: { ticks:{color:textCol, font:{size:12}}, grid:{color:gridCol}, beginAtZero:true } }
     }
@@ -62,11 +73,11 @@ new Chart(document.getElementById('transportChart'), {
         plugins: {
             legend: { labels: { color: textCol, font: { size: 13 }, padding: 15 } },
             tooltip: {
-                backgroundColor: isLightMode ? 'rgba(31,41,55,0.9)' : 'rgba(0,0,0,0.7)',
+                backgroundColor: 'rgba(0,0,0,0.8)',
                 titleFont: { size: 13 },
-                titleColor: textCol,
+                titleColor: tooltipTextCol,
                 bodyFont: { size: 12 },
-                bodyColor: textCol,
+                bodyColor: tooltipTextCol,
                 padding: 10,
                 callbacks: {
                     label: ctx => {
@@ -98,11 +109,11 @@ new Chart(document.getElementById('activityChart'), {
         plugins: {
             legend: { display: false },
             tooltip: {
-                backgroundColor: isLightMode ? 'rgba(31,41,55,0.9)' : 'rgba(0,0,0,0.7)',
+                backgroundColor: 'rgba(0,0,0,0.8)',
                 titleFont: { size: 13 },
-                titleColor: textCol,
+                titleColor: tooltipTextCol,
                 bodyFont: { size: 12 },
-                bodyColor: textCol,
+                bodyColor: tooltipTextCol,
                 padding: 10
             }
         },
