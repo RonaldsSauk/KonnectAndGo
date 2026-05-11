@@ -35,6 +35,14 @@
     <p class="profile-email" th:text="${user.email}">email@student.kdg.be</p>
 
     <section class="profile-card">
+        <h2 class="profile-section-title">Account Info</h2>
+        <div class="review-row">
+            <span class="review-label">Account age</span>
+            <span class="review-value" th:text="${accountAgeDays} + ' days'"></span>
+        </div>
+    </section>
+
+    <section class="profile-card">
         <h2 class="profile-section-title">My Reviews</h2>
         <div class="review-row">
             <span class="review-label">As a driver</span>

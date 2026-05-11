@@ -29,6 +29,13 @@ public class TravelGroup {
     private TransportType transportType;
 
     private double co2Usage;
+    private Double distanceKm;
+
+    @Enumerated(EnumType.STRING)
+    private VehicleType vehicleType;
+
+    @Enumerated(EnumType.STRING)
+    private OccupancyLevel occupancyLevel;
 
     private Integer availableSeats;
     private String departureTime;

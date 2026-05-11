@@ -6,6 +6,7 @@ import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,9 +25,15 @@ public class AdminController {
 
     @AdminOnly
     @GetMapping
-    public ModelAndView adminDashboard(@AuthenticationPrincipal OidcUser oidcUser) {
+    public String adminDashboard() {
+        return "admin-dashboard";
+    }
+
+    @AdminOnly
+    @GetMapping("/manage-users")
+    public ModelAndView manageUsers(@AuthenticationPrincipal OidcUser oidcUser) {
         var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
-        var mav = new ModelAndView("admin-dashboard");
+        var mav = new ModelAndView("admin-manage-users");
 
         var users = userService.getAllUsers();
         mav.addObject("users", users);
@@ -60,6 +67,6 @@ public class AdminController {
             }
         }
 
-        return new ModelAndView("redirect:/admin");
+        return new ModelAndView("redirect:/admin/manage-users");
     }
 }

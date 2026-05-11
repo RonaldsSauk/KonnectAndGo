@@ -8,6 +8,7 @@ import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import be.kdg.konnectandgo.service.dto.ServiceTravelGroupDto;
 import be.kdg.konnectandgo.service.transport.TransportTypeStrategyRegistry;
+import be.kdg.konnectandgo.util.DistanceCalculator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,12 +29,14 @@ public class TravelGroupService {
     private final EventService eventService;
     private final ChatService chatService;
     private final TransportTypeStrategyRegistry transportTypeStrategyRegistry;
+    private final RoutingService routingService;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
                               TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
                               GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository,
                               EventService eventService, ChatService chatService,
-                              TransportTypeStrategyRegistry transportTypeStrategyRegistry) {
+                              TransportTypeStrategyRegistry transportTypeStrategyRegistry,
+                              RoutingService routingService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
@@ -43,6 +46,7 @@ public class TravelGroupService {
         this.eventService = eventService;
         this.chatService = chatService;
         this.transportTypeStrategyRegistry = transportTypeStrategyRegistry;
+        this.routingService = routingService;
     }
 
     public List<TravelGroup> getFilteredGroups(Long startEventId, Long destEventId, TransportType transportType) {
@@ -105,10 +109,49 @@ public class TravelGroupService {
         group.setStartEvent(startEvent);
         group.setDestEvent(destEvent);
         group.setTransportType(dto.transport());
-        group.setCo2Usage(transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm());
         group.setAvailableSeats(dto.transport() == TransportType.CAR ? dto.availableSeats() : null);
         group.setDepartureTime(dto.departureTime());
         group.setNotes(dto.notes());
+
+        // Set vehicle type / occupancy and compute effective co2PerKm
+        boolean isCar     = dto.transport() == TransportType.CAR;
+        boolean isTransit = dto.transport() == TransportType.BUS
+                         || dto.transport() == TransportType.TRAIN
+                         || dto.transport() == TransportType.TRAM;
+
+        double co2PerKm;
+        if (isCar) {
+            be.kdg.konnectandgo.domain.VehicleType vt = dto.vehicleType() != null
+                ? dto.vehicleType()
+                : be.kdg.konnectandgo.domain.VehicleType.PETROL_DIESEL;
+            group.setVehicleType(vt);
+            co2PerKm = vt.getCo2PerKm();
+        } else {
+            co2PerKm = transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm();
+            if (isTransit) {
+                be.kdg.konnectandgo.domain.OccupancyLevel oc = dto.occupancyLevel() != null
+                    ? dto.occupancyLevel()
+                    : be.kdg.konnectandgo.domain.OccupancyLevel.AVERAGE;
+                group.setOccupancyLevel(oc);
+                co2PerKm = co2PerKm * oc.getMultiplier();
+            }
+        }
+        group.setCo2Usage(co2PerKm);
+
+        // Distance: OSRM with Haversine fallback
+        Double startLat = startEvent != null ? startEvent.getLocation().getLatitude() : dto.startLatitude();
+        Double startLon = startEvent != null ? startEvent.getLocation().getLongitude() : dto.startLongitude();
+        Double destLat = destEvent != null ? destEvent.getLocation().getLatitude() : dto.destLatitude();
+        Double destLon = destEvent != null ? destEvent.getLocation().getLongitude() : dto.destLongitude();
+
+        if (startLat != null && startLon != null && destLat != null && destLon != null
+            && isValidLatitude(startLat) && isValidLongitude(startLon)
+            && isValidLatitude(destLat) && isValidLongitude(destLon)) {
+            double distance = routingService
+                .getRouteDistanceKm(startLat, startLon, destLat, destLon, dto.transport())
+                .orElse(DistanceCalculator.haversineKm(startLat, startLon, destLat, destLon));
+            group.setDistanceKm(distance);
+        }
 
         transportTypeStrategyRegistry.forType(dto.transport()).validate(group);
 
@@ -290,5 +333,13 @@ public class TravelGroupService {
         }
 
         joinRequestService.rejectRequest(request);
+    }
+
+    private boolean isValidLatitude(double lat) {
+        return lat >= -90 && lat <= 90;
+    }
+
+    private boolean isValidLongitude(double lon) {
+        return lon >= -180 && lon <= 180;
     }
 }

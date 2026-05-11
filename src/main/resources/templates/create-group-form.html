@@ -164,6 +164,24 @@
             <span class="form-hint">Total seats including driver</span>
         </div>
 
+        <div id="vehicle-type-group" class="form-group" hidden>
+            <label>Vehicle type:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="vehicleType" value="PETROL_DIESEL" checked> ⛽ Petrol / Diesel</label>
+                <label><input type="radio" name="vehicleType" value="HYBRID"> 🔋 Hybrid</label>
+                <label><input type="radio" name="vehicleType" value="ELECTRIC"> ⚡ Electric</label>
+            </div>
+        </div>
+
+        <div id="occupancy-group" class="form-group" hidden>
+            <label>How full is the vehicle typically?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="occupancyLevel" value="QUIET"> 🪑 Quiet</label>
+                <label><input type="radio" name="occupancyLevel" value="AVERAGE" checked> 👥 Average</label>
+                <label><input type="radio" name="occupancyLevel" value="PACKED"> 🚌 Packed</label>
+            </div>
+        </div>
+
         <div class="form-group">
             <label for="departureTime">Estimated Departure Time:</label>
             <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
@@ -225,17 +243,49 @@
     let pickerConfirmedCoords = {};
     let pendingPick = null;
 
+    const vehicleTypeGroup = document.getElementById('vehicle-type-group');
+    const occupancyGroup = document.getElementById('occupancy-group');
+    const TRANSIT_TYPES = ['BUS', 'TRAM', 'TRAIN'];
+
     function syncSeatsVisibility() {
-        const transport = transportSelect ? transportSelect.value : document.querySelector('input[name="transport"]').value;
+        // Get transport type from select (if visible) or hidden input
+        let transport = '';
+        if (transportSelect) {
+            transport = transportSelect.value;
+        } else {
+            const hiddenTransport = document.querySelector('input[name="transport"][type="hidden"]');
+            transport = hiddenTransport ? hiddenTransport.value : '';
+        }
+
         const isCar = transport === 'CAR';
-        seatsGroup.hidden = !isCar;
-        seatsInput.required = isCar;
-        if (!isCar) seatsInput.value = '';
-        else if (!seatsInput.value) seatsInput.value = '3';
+        const isTransit = TRANSIT_TYPES.includes(transport);
+
+        // Seats: only show for CAR
+        if (seatsGroup) {
+            seatsGroup.hidden = !isCar;
+            if (seatsInput) {
+                seatsInput.required = isCar;
+                if (!isCar) seatsInput.value = '';
+                else if (!seatsInput.value) seatsInput.value = '3';
+            }
+        }
+
+        // Vehicle type: only show for CAR
+        if (vehicleTypeGroup) {
+            vehicleTypeGroup.hidden = !isCar;
+        }
+
+        // Occupancy: only show for BUS, TRAM, TRAIN
+        if (occupancyGroup) {
+            occupancyGroup.hidden = !isTransit;
+        }
     }
+
     if (transportSelect) {
         transportSelect.addEventListener('change', syncSeatsVisibility);
     }
+
+    // Sync visibility immediately on page load
     syncSeatsVisibility();
 
     form.querySelectorAll('.endpoint').forEach(setupEndpoint);
