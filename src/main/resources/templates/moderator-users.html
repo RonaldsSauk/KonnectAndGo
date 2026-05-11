@@ -20,18 +20,18 @@
 
 <div class="moderator-container">
     <div class="moderator-header">
-        <h1>👥 Manage Users</h1>
+        <h1 th:text="#{mod.users.heading}">👥 Manage Users</h1>
     </div>
 
     <div class="user-filters">
-        <button class="filter-btn filter-active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="active">Active</button>
-        <button class="filter-btn" data-filter="suspended">Suspended</button>
-        <button class="filter-btn" data-filter="blocked">Blocked</button>
+        <button class="filter-btn filter-active" data-filter="all" th:text="#{mod.users.filter.all}">All</button>
+        <button class="filter-btn" data-filter="active" th:text="#{mod.users.filter.active}">Active</button>
+        <button class="filter-btn" data-filter="suspended" th:text="#{mod.users.filter.suspended}">Suspended</button>
+        <button class="filter-btn" data-filter="blocked" th:text="#{mod.users.filter.blocked}">Blocked</button>
     </div>
 
     <div th:if="${#lists.isEmpty(users)}" class="empty-state">
-        <p>✨ No users in the system</p>
+        <p th:text="#{mod.users.empty}">✨ No users in the system</p>
     </div>
 
     <div th:if="${!#lists.isEmpty(users)}">
@@ -50,30 +50,30 @@
                 </div>
                 <div class="user-header-right">
                     <span class="user-id" th:text="'#' + ${user.userId}">User #123</span>
-                    <span class="user-status-badge">Active</span>
+                    <span class="user-status-badge" th:text="#{mod.users.status.active}">Active</span>
                 </div>
             </div>
 
             <div class="user-content">
                 <div class="user-field">
-                    <span class="user-label">Program</span>
+                    <span class="user-label" th:text="#{mod.users.program}">Program</span>
                     <div class="user-value" th:text="${user.program} ?: 'Not specified'">Program</div>
                 </div>
                 <div class="user-field">
-                    <span class="user-label">Role</span>
+                    <span class="user-label" th:text="#{mod.users.role}">Role</span>
                     <div class="user-value" th:text="${user.role}">USER</div>
                 </div>
             </div>
 
             <!-- ACTIVE: Show suspend and block buttons -->
             <div class="user-actions" th:if="${user.isActive && !user.isSuspended && !user.isBlocked}">
-                <button type="button" class="btn btn-suspend suspend-btn">Suspend</button>
-                <button type="button" class="btn btn-block block-btn">Block</button>
+                <button type="button" class="btn btn-suspend suspend-btn" th:text="#{mod.users.btn.suspend}">Suspend</button>
+                <button type="button" class="btn btn-block block-btn" th:text="#{mod.users.btn.block}">Block</button>
             </div>
 
             <!-- SUSPENDED or BLOCKED: Show activate button -->
             <div class="user-actions" th:if="${!user.isActive || user.isSuspended || user.isBlocked}">
-                <button type="button" class="btn btn-resolve activate-btn">Activate</button>
+                <button type="button" class="btn btn-resolve activate-btn" th:text="#{mod.users.btn.activate}">Activate</button>
             </div>
         </div>
     </div>

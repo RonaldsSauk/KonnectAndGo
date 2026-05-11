@@ -9,87 +9,19 @@
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/options.css}">
     <style>
-        .transit-option {
-            padding: 1.5rem;
-            background: var(--color-surface);
-            border-radius: 12px;
-            border-left: 4px solid var(--color-accent);
-            cursor: pointer;
-            margin-bottom: 1rem;
-            transition: all 0.2s ease;
-        }
-        .transit-option:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-        .transit-time {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--color-text);
-        }
-        .transit-line {
-            display: inline-block;
-            background: var(--color-accent);
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 4px;
-            font-weight: 600;
-            margin-left: 0.5rem;
-            font-size: 0.9rem;
-        }
-        .transit-destination {
-            font-size: 0.9rem;
-            color: var(--color-muted);
-            margin-top: 0.5rem;
-        }
-        .form-section {
-            margin-bottom: 2rem;
-        }
-        .form-section input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
-            background: var(--color-input);
-            color: var(--color-text);
-            font-size: 1rem;
-            box-sizing: border-box;
-            margin-bottom: 1rem;
-        }
-        .form-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-        }
-        button {
-            padding: 0.75rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 1rem;
-        }
-        .btn-primary {
-            background: var(--color-accent);
-            color: white;
-        }
-        .btn-secondary {
-            background: var(--color-surface);
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-        }
-        .error {
-            padding: 1rem;
-            background: rgba(215, 35, 35, 0.15);
-            color: var(--color-danger);
-            border-radius: 8px;
-            margin: 1rem 0;
-        }
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: var(--color-muted);
-        }
+        .transit-option { padding: 1.5rem; background: var(--color-surface); border-radius: 12px; border-left: 4px solid var(--color-accent); cursor: pointer; margin-bottom: 1rem; transition: all 0.2s ease; }
+        .transit-option:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .transit-time { font-size: 1.2rem; font-weight: 600; color: var(--color-text); }
+        .transit-line { display: inline-block; background: var(--color-accent); color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 600; margin-left: 0.5rem; font-size: 0.9rem; }
+        .transit-destination { font-size: 0.9rem; color: var(--color-muted); margin-top: 0.5rem; }
+        .form-section { margin-bottom: 2rem; }
+        .form-section input { width: 100%; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-input); color: var(--color-text); font-size: 1rem; box-sizing: border-box; margin-bottom: 1rem; }
+        .form-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        button { padding: 0.75rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; }
+        .btn-primary { background: var(--color-accent); color: white; }
+        .btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+        .error { padding: 1rem; background: rgba(215,35,35,0.15); color: var(--color-danger); border-radius: 8px; margin: 1rem 0; }
+        .loading { text-align: center; padding: 2rem; color: var(--color-muted); }
     </style>
 </head>
 <body>
@@ -103,19 +35,19 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">Public Transport</h1>
-    <p th:text="${direction == 'to' ? 'Going to ' + event.description : 'Coming from ' + event.description}" style="color: var(--color-muted); margin-bottom: 1.5rem;"></p>
+    <h1 class="page-heading" th:text="#{transit.heading}">Public Transport</h1>
+    <p th:text="${direction == 'to' ? #{home.going.to} + ' ' + event.description : #{home.coming.from} + ' ' + event.description}" style="color: var(--color-muted); margin-bottom: 1.5rem;"></p>
 
     <div class="form-section">
         <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;">
-            <span th:if="${direction == 'to'}">Where are you traveling from?</span>
-            <span th:if="${direction == 'from'}">Where are you traveling to?</span>
+            <span th:if="${direction == 'to'}" th:text="#{transit.from.label}">Where are you traveling from?</span>
+            <span th:if="${direction == 'from'}" th:text="#{transit.to.label}">Where are you traveling to?</span>
         </label>
-        <input type="text" id="userAddress" placeholder="Enter address (e.g., KdG Humaniora, Antwerp)" />
+        <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
 
         <div class="form-buttons">
-            <button class="btn-secondary" onclick="window.history.back()">Back</button>
-            <button class="btn-primary" onclick="loadTransit()">Find Transit</button>
+            <button class="btn-secondary" onclick="window.history.back()" th:text="#{transit.btn.back}">Back</button>
+            <button class="btn-primary" onclick="loadTransit()" th:text="#{transit.btn.find}">Find Transit</button>
         </div>
     </div>
 
@@ -128,16 +60,19 @@
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
 const eventLocation = [[${event.location.address}]];
+const I18N_PLEASE_ENTER_ADDRESS = [[#{transit.error.no.address}]];
+const I18N_LOADING_TRANSIT = [[#{transit.loading}]];
+const I18N_NO_TRANSIT = [[#{transit.no.results}]];
 
 async function loadTransit() {
     const userAddress = document.getElementById('userAddress').value.trim();
     if (!userAddress) {
-        alert('Please enter an address');
+        alert(I18N_PLEASE_ENTER_ADDRESS);
         return;
     }
 
     const resultsDiv = document.getElementById('results');
-    resultsDiv.innerHTML = '<div class="loading">Loading transit options...</div>';
+    resultsDiv.innerHTML = '<div class="loading">' + I18N_LOADING_TRANSIT + '</div>';
 
     try {
         let startLocation, destLocation;
@@ -150,76 +85,44 @@ async function loadTransit() {
             destLocation = userAddress;
         }
 
-        console.log('Fetching transit from:', startLocation);
-        console.log('Fetching transit to:', destLocation);
-
-        // Fetch BUS and TRAM
         const busUrl = `/api/delijn/summary?startingLocation=${encodeURIComponent(startLocation)}&destination=${encodeURIComponent(destLocation)}&transport=BUS`;
         const tramUrl = `/api/delijn/summary?startingLocation=${encodeURIComponent(startLocation)}&destination=${encodeURIComponent(destLocation)}&transport=TRAM`;
 
         const busResponse = await fetch(busUrl);
         const tramResponse = await fetch(tramUrl);
 
-        console.log('Bus Status:', busResponse.status);
-        console.log('Tram Status:', tramResponse.status);
-
         let busData = null;
         let tramData = null;
 
-        if (busResponse.status === 200) {
-            busData = await busResponse.json();
-            console.log('Bus Data:', busData);
-        }
+        if (busResponse.status === 200) busData = await busResponse.json();
+        if (tramResponse.status === 200) tramData = await tramResponse.json();
 
-        if (tramResponse.status === 200) {
-            tramData = await tramResponse.json();
-            console.log('Tram Data:', tramData);
-        }
-
-        // Display results
         let html = '';
         let allOptions = [];
         let seenDepartures = new Set();
 
-        // Store route data by type
         window.routeDataMap = {};
 
         if (busData && busData.nextDepartures) {
-            const busKey = 'BUS';
-            window.routeDataMap[busKey] = {
-                routeStops: busData.primaryRouteStops || [],
-                originStopName: busData.originStopName,
-                stopName: busData.stopName
-            };
+            window.routeDataMap['BUS'] = { routeStops: busData.primaryRouteStops || [], originStopName: busData.originStopName, stopName: busData.stopName };
             busData.nextDepartures.forEach(dep => {
                 const key = `${dep.lineNumber}|${dep.scheduledTime}`;
-                if (!seenDepartures.has(key)) {
-                    seenDepartures.add(key);
-                    allOptions.push({...dep, type: 'BUS', emoji: '🚌'});
-                }
+                if (!seenDepartures.has(key)) { seenDepartures.add(key); allOptions.push({...dep, type: 'BUS', emoji: '🚌'}); }
             });
         }
 
         if (tramData && tramData.nextDepartures) {
-            const tramKey = 'TRAM';
-            window.routeDataMap[tramKey] = {
-                routeStops: tramData.primaryRouteStops || [],
-                originStopName: tramData.originStopName,
-                stopName: tramData.stopName
-            };
+            window.routeDataMap['TRAM'] = { routeStops: tramData.primaryRouteStops || [], originStopName: tramData.originStopName, stopName: tramData.stopName };
             tramData.nextDepartures.forEach(dep => {
                 const key = `${dep.lineNumber}|${dep.scheduledTime}`;
-                if (!seenDepartures.has(key)) {
-                    seenDepartures.add(key);
-                    allOptions.push({...dep, type: 'TRAM', emoji: '🚊'});
-                }
+                if (!seenDepartures.has(key)) { seenDepartures.add(key); allOptions.push({...dep, type: 'TRAM', emoji: '🚊'}); }
             });
         }
 
         window.transitOptions = allOptions;
 
         if (allOptions.length === 0) {
-            html = '<div class="error">No transit options found for this route.</div>';
+            html = '<div class="error">' + I18N_NO_TRANSIT + '</div>';
         } else {
             allOptions.forEach((dep, index) => {
                 const time = dep.scheduledTime || dep.realTime || '';

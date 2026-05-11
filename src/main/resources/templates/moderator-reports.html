@@ -287,22 +287,22 @@
 
 <main class="moderator-page">
     <div class="moderator-header">
-        <h1 class="moderator-title">📋 Manage Reports</h1>
+        <h1 class="moderator-title" th:text="#{mod.reports.heading}">📋 Manage Reports</h1>
     </div>
 
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-value" th:text="${pendingCount}">0</div>
-            <div class="stat-label">Pending</div>
+            <div class="stat-label" th:text="#{mod.reports.pending}">Pending</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" th:text="${reviewedCount}">0</div>
-            <div class="stat-label">Reviewed</div>
+            <div class="stat-label" th:text="#{mod.reports.reviewed}">Reviewed</div>
         </div>
     </div>
 
     <div th:if="${#lists.isEmpty(reports)}" class="empty-state">
-        <p>✨ No pending reports - community is in good standing!</p>
+        <p th:text="#{mod.reports.empty}">✨ No pending reports - community is in good standing!</p>
     </div>
 
     <div th:if="${!#lists.isEmpty(reports)}" class="report-list">
@@ -321,11 +321,11 @@
             <div th:if="${report.message}">
                 <div class="report-details">
                     <div class="detail-row">
-                        <span class="detail-label">Reported User</span>
+                        <span class="detail-label" th:text="#{mod.reports.reported.user}">Reported User</span>
                         <span class="detail-value" th:text="${report.reportedUser.email}">user@student.kdg.be</span>
                     </div>
                     <div class="detail-row">
-                        <span class="detail-label">Reported By</span>
+                        <span class="detail-label" th:text="#{mod.reports.reported.by}">Reported By</span>
                         <span class="detail-value" th:text="${report.reportedBy.email}">reporter@student.kdg.be</span>
                     </div>
                 </div>
@@ -338,16 +338,16 @@
             <div th:if="${report.groupChat}">
                 <div class="report-details">
                     <div class="detail-row">
-                        <span class="detail-label">Chat Name</span>
+                        <span class="detail-label" th:text="#{mod.reports.chat.name}">Chat Name</span>
                         <span class="detail-value" th:text="${report.groupChat.groupTitle}">Chat Name</span>
                     </div>
                     <div class="detail-row">
-                        <span class="detail-label">Reported By</span>
+                        <span class="detail-label" th:text="#{mod.reports.reported.by}">Reported By</span>
                         <span class="detail-value" th:text="${report.reportedBy.email}">reporter@student.kdg.be</span>
                     </div>
                 </div>
                 <a th:href="@{/moderator/chats/{id}/history(id=${report.groupChat.groupChatId})}"
-                   class="btn btn-view-chat" style="margin-top: 8px;">
+                   class="btn btn-view-chat" style="margin-top: 8px;" th:text="#{mod.reports.view.chat}">
                     View Chat History
                 </a>
             </div>
@@ -355,27 +355,27 @@
             <!-- Actions based on status -->
             <div class="report-actions" th:if="${report.status.toString() == 'PENDING'}">
                 <form th:action="@{/moderator/reports/{id}/review(id=${report.reportId})}" method="post" class="action-form">
-                    <button class="btn btn-review" type="submit">Review</button>
+                    <button class="btn btn-review" type="submit" th:text="#{mod.reports.btn.review}">Review</button>
                 </form>
                 <form th:action="@{/moderator/reports/{id}/resolve(id=${report.reportId})}" method="post" class="action-form">
-                    <button class="btn btn-resolve" type="submit">Resolve</button>
+                    <button class="btn btn-resolve" type="submit" th:text="#{mod.reports.btn.resolve}">Resolve</button>
                 </form>
                 <form th:action="@{/moderator/reports/{id}/reject(id=${report.reportId})}" method="post" class="action-form">
-                    <button class="btn btn-reject" type="submit">Reject</button>
+                    <button class="btn btn-reject" type="submit" th:text="#{mod.reports.btn.reject}">Reject</button>
                 </form>
             </div>
 
             <div class="report-actions" th:if="${report.status.toString() == 'REVIEWED'}">
                 <form th:action="@{/moderator/reports/{id}/resolve(id=${report.reportId})}" method="post" class="action-form">
-                    <button class="btn btn-resolve" type="submit">Resolve</button>
+                    <button class="btn btn-resolve" type="submit" th:text="#{mod.reports.btn.resolve}">Resolve</button>
                 </form>
                 <form th:action="@{/moderator/reports/{id}/reject(id=${report.reportId})}" method="post" class="action-form">
-                    <button class="btn btn-reject" type="submit">Reject</button>
+                    <button class="btn btn-reject" type="submit" th:text="#{mod.reports.btn.reject}">Reject</button>
                 </form>
             </div>
 
             <div th:if="${report.status.toString() == 'RESOLVED' or report.status.toString() == 'REJECTED'}" class="resolved-message">
-                This report has been <strong th:text="${#strings.toLowerCase(report.status.toString())}">resolved</strong>
+                <span th:text="#{mod.reports.resolved.prefix}">This report has been</span> <strong th:text="${#strings.toLowerCase(report.status.toString())}">resolved</strong>
             </div>
         </div>
     </div>

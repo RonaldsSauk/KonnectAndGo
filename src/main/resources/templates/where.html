@@ -20,11 +20,11 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">Where do you wanna go?</h1>
+    <h1 class="page-heading" th:text="#{where.heading}">Where do you wanna go?</h1>
 
     <ul class="where-list">
-        <li><a href="/option" class="where-btn"><span class="where-icon">🏡</span><span>Direct address</span></a></li>
-        <li><a href="/map" class="where-btn"><span class="where-icon">🍹</span><span>Event</span></a></li>
+        <li><a href="/option" class="where-btn"><span class="where-icon">🏡</span><span th:text="#{where.direct}">Direct address</span></a></li>
+        <li><a href="/map" class="where-btn"><span class="where-icon">🍹</span><span th:text="#{where.event}">Event</span></a></li>
     </ul>
 </main>
 

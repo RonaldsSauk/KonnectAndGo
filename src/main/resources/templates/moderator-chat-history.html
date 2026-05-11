@@ -100,7 +100,7 @@
     </div>
 
     <div class="chat-info">
-        <span th:text="|Chat ID: ${chat.groupChatId}|">Chat ID: 123</span>
+        <span th:text="#{mod.chat.id.label} + ' ' + ${chat.groupChatId}">Chat ID: 123</span>
     </div>
 
     <div class="messages-container">
@@ -111,7 +111,7 @@
         </div>
     </div>
 
-    <a href="/moderator/reports" class="back-button">Back to Reports</a>
+    <a href="/moderator/reports" class="back-button" th:text="#{mod.chat.back}">Back to Reports</a>
 </div>
 
 <!-- Footer -->

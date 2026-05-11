@@ -24,11 +24,11 @@
 
 <main class="page-content">
     <div class="chats-list-header">
-        <h1 class="page-heading">Friends</h1>
+        <h1 class="page-heading" th:text="#{friends.heading}">Friends</h1>
         <button class="add-btn" id="openStartConversation" aria-label="Start conversation">+</button>
     </div>
 
-    <input type="text" id="friendSearch" class="modal-input" placeholder="Search conversations..."/>
+    <input type="text" id="friendSearch" class="modal-input" th:placeholder="#{friends.search.placeholder}" placeholder="Search conversations..."/>
 
     <ul class="chat-list" id="friendList">
         <li th:each="chat : ${chats}" class="chat-item-container" th:data-chat-id="${chat.groupChatId}">
@@ -49,10 +49,10 @@
          th:data-existing-user-ids="${#strings.listJoin(existingChatUserIds, ',')}">
         <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="font-size:1.1rem;">New Chat</strong>
+                <strong style="font-size:1.1rem;" th:text="#{friends.new.chat.heading}">New Chat</strong>
                 <button id="closeStartConversation" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
             </div>
-            <input id="conversationSearch" type="text" placeholder="Find someone to chat with..."
+            <input id="conversationSearch" type="text" th:placeholder="#{friends.find.placeholder}" placeholder="Find someone to chat with..."
                    style="background:var(--color-bg); border:none; border-radius:12px; padding:10px 14px; color:var(--color-text); font-family:inherit; font-size:0.9rem; outline:none;"/>
             <ul id="searchResultsList" style="list-style:none; overflow-y:auto; max-height:280px; display:flex; flex-direction:column; gap:8px;"></ul>
         </div>
@@ -65,11 +65,11 @@
 <!-- Report Chat Modal -->
 <div class="modal-overlay" id="reportChatModal">
     <div class="modal-sheet">
-        <h2 class="modal-heading">Report Chat</h2>
-        <textarea id="reportReason" class="modal-input" placeholder="Why are you reporting this chat?" style="min-height: 100px; resize: vertical;"></textarea>
+        <h2 class="modal-heading" th:text="#{chats.report.heading}">Report Chat</h2>
+        <textarea id="reportReason" class="modal-input" th:placeholder="#{chats.report.placeholder}" placeholder="Why are you reporting this chat?" style="min-height: 100px; resize: vertical;"></textarea>
         <div class="modal-actions">
-            <button type="button" class="modal-cancel" id="cancelReport">Cancel</button>
-            <button type="button" class="modal-confirm" id="confirmReport">Report</button>
+            <button type="button" class="modal-cancel" id="cancelReport" th:text="#{chats.btn.cancel}">Cancel</button>
+            <button type="button" class="modal-confirm" id="confirmReport" th:text="#{chats.btn.report}">Report</button>
         </div>
     </div>
 </div>

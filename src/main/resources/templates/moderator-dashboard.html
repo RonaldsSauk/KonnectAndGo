@@ -133,32 +133,32 @@
 
 <main class="moderator-page">
     <div class="moderator-header">
-        <h1 class="moderator-title">⚖️ Moderator Dashboard</h1>
-        <p class="moderator-subtitle">Manage reports, events, and users</p>
+        <h1 class="moderator-title" th:text="#{mod.heading}">⚖️ Moderator Dashboard</h1>
+        <p class="moderator-subtitle" th:text="#{mod.subtitle}">Manage reports, events, and users</p>
     </div>
 
     <div class="moderator-grid">
         <a href="/moderator/reports" class="moderator-card">
             <div class="card-icon">📋</div>
             <div class="card-content">
-                <div class="card-title">Manage Reports</div>
-                <div class="card-desc">Review and handle reports</div>
+                <div class="card-title" th:text="#{mod.reports.title}">Manage Reports</div>
+                <div class="card-desc" th:text="#{mod.reports.desc}">Review and handle reports</div>
             </div>
         </a>
 
         <a href="/moderator/events" class="moderator-card">
             <div class="card-icon">📅</div>
             <div class="card-content">
-                <div class="card-title">Manage Events</div>
-                <div class="card-desc">Oversee all events</div>
+                <div class="card-title" th:text="#{mod.events.title}">Manage Events</div>
+                <div class="card-desc" th:text="#{mod.events.desc}">Oversee all events</div>
             </div>
         </a>
 
         <a href="/moderator/users" class="moderator-card">
             <div class="card-icon">👥</div>
             <div class="card-content">
-                <div class="card-title">Manage Users</div>
-                <div class="card-desc">Control user accounts</div>
+                <div class="card-title" th:text="#{mod.users.title}">Manage Users</div>
+                <div class="card-desc" th:text="#{mod.users.desc}">Control user accounts</div>
             </div>
         </a>
     </div>
