@@ -182,6 +182,24 @@
             </div>
         </div>
 
+        <div id="vehicle-type-group" class="form-group" hidden>
+            <label>Vehicle type:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="vehicleType" value="PETROL_DIESEL" checked> ⛽ Petrol / Diesel</label>
+                <label><input type="radio" name="vehicleType" value="HYBRID"> 🔋 Hybrid</label>
+                <label><input type="radio" name="vehicleType" value="ELECTRIC"> ⚡ Electric</label>
+            </div>
+        </div>
+
+        <div id="occupancy-group" class="form-group" hidden>
+            <label>How full is the vehicle typically?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="occupancyLevel" value="QUIET"> 🪑 Quiet</label>
+                <label><input type="radio" name="occupancyLevel" value="AVERAGE" checked> 👥 Average</label>
+                <label><input type="radio" name="occupancyLevel" value="PACKED"> 🚌 Packed</label>
+            </div>
+        </div>
+
         <div class="form-group">
             <label for="departureTime" th:text="#{create.group.departure}">Estimated Departure Time:</label>
             <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
