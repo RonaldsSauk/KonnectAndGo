@@ -154,6 +154,12 @@
     letter-spacing: 2px;
 }
 
+.review-value {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    font-weight: 500;
+}
+
 /* Confirmation modal */
 .modal-overlay {
     position: fixed;

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CO₂ Savings</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/statistics.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </a>
+</header>
+
+<main class="page-content stats-page">
+
+    <div class="stats-title-card">CO2 Savings Dashboard</div>
+
+    <div class="stats-cards-container">
+        <div class="stat-card">
+            <div class="stat-card-icon">🚗</div>
+            <div class="stat-card-value" th:text="${stats.totalTrips()}">0</div>
+            <div class="stat-card-label">Total Trips</div>
+        </div>
+
+        <div class="stat-card co2-card">
+            <div class="stat-card-icon">♻️</div>
+            <div class="stat-card-value" th:text="${#numbers.formatDecimal(stats.totalCo2Saved(), 1, 2)}">0</div>
+            <div class="stat-card-label">kg CO2 Saved</div>
+        </div>
+    </div>
+
+    <section class="stats-chart-card">
+        <h2 class="chart-title">Total Number of Trips</h2>
+        <canvas id="tripsChart"></canvas>
+    </section>
+
+    <section class="stats-chart-card">
+        <h2 class="chart-title">CO2 saved per month (estimate)</h2>
+        <p class="chart-subtitle">In the last 6 months</p>
+        <canvas id="co2Chart"></canvas>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:inline="javascript">
+    const co2Map = /*[[${stats.co2ByMonth()}]]*/ {};
+    const STATS = {
+        tripsCreated:  /*[[${stats.tripsCreated()}]]*/ 0,
+        tripsTaken:    /*[[${stats.tripsTaken()}]]*/ 0,
+        userCo2Labels: Object.keys(co2Map),
+        userCo2Values: Object.values(co2Map)
+    };
+</script>
+<script th:src="@{/js/co2-savings.js}"></script>
+
+</body>
+</html>
