@@ -42,6 +42,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
+    overflow-x: hidden;
 }
 
 .page-content {
@@ -57,7 +58,7 @@ body {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    padding: 20px 20px 0 20px;
+    padding: 24px;
     max-width: 480px;
     width: 100%;
     margin: 0 auto;
@@ -149,6 +150,12 @@ html.light-mode .back-btn {
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
+    pointer-events: none;
+}
+
+.app-footer * {
+    pointer-events: auto;
 }
 
 .edit-modal,
@@ -171,6 +178,8 @@ html.light-mode .back-btn {
         inset 0 -1px 0 rgba(0, 0, 0, 0.12),
         0 8px 32px rgba(0, 0, 0, 0.3),
         0 2px 8px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+    flex-wrap: nowrap;
 }
 
 html.light-mode .footer-nav {
@@ -184,12 +193,26 @@ html.light-mode .footer-nav {
 }
 
 .footer-item {
-    font-size: 1.5rem;
-    line-height: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
     padding: 0 16px;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.1s ease;
+}
+
+.footer-emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.footer-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--color-text);
+    line-height: 1;
 }
 
 .footer-item:active {

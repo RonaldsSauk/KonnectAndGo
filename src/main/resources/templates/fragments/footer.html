@@ -3,13 +3,25 @@
 <body>
 <footer th:fragment="footer" class="app-footer">
     <nav class="footer-nav">
-        <a href="/home" class="footer-item" th:title="#{footer.home}">🏠</a>
+        <a href="/home" class="footer-item" th:title="#{footer.home}">
+            <span class="footer-emoji">🏠</span>
+            <span class="footer-label">home</span>
+        </a>
         <span class="footer-divider">|</span>
-        <a href="/map" class="footer-item" th:title="#{footer.map}">🧭</a>
+        <a href="/map" class="footer-item" th:title="#{footer.map}">
+            <span class="footer-emoji">🧭</span>
+            <span class="footer-label">map</span>
+        </a>
         <span class="footer-divider">|</span>
-        <a href="/friends" class="footer-item" th:title="#{footer.friends}">✨</a>
+        <a href="/chats" class="footer-item" th:title="#{footer.groups}">
+            <span class="footer-emoji">👥</span>
+            <span class="footer-label">chats</span>
+        </a>
         <span class="footer-divider">|</span>
-        <a href="/chats" class="footer-item" th:title="#{footer.groups}">👥</a>
+        <a href="/groups" class="footer-item" th:title="#{footer.groups}">
+            <span class="footer-emoji">🚀</span>
+            <span class="footer-label">groups</span>
+        </a>
     </nav>
 </footer>
 </body>

@@ -8,6 +8,10 @@
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <style>
+        .top-bar {
+            justify-content: flex-start;
+        }
+
         .moderator-page {
             display: flex;
             flex-direction: column;
@@ -126,7 +130,7 @@
 <body>
 
 <header class="top-bar">
-    <a href="/" class="back-btn" aria-label="Go back">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>

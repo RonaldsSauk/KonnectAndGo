@@ -1,5 +1,9 @@
 /* Notifications Page */
 
+.top-bar {
+    justify-content: space-between;
+}
+
 .notifications-page {
     display: flex;
     flex-direction: column;
