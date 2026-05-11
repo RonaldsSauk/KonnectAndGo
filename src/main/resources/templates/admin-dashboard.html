@@ -7,7 +7,121 @@
     <title>Admin Dashboard – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .admin-page {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            padding: 20px 20px 120px 20px;
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0;
+        }
+
+        .admin-subtitle {
+            font-size: 0.95rem;
+            color: var(--color-muted);
+            margin: 0;
+        }
+
+        .admin-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .admin-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: rgba(57, 62, 70, 0.4);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-text);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+                0 8px 32px rgba(0, 0, 0, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.1);
+            flex: 1;
+        }
+
+        .admin-card:hover {
+            background: rgba(69, 75, 84, 0.55);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+                0 12px 40px rgba(0, 0, 0, 0.25),
+                0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .admin-card:active {
+            transform: translateY(0);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--color-muted);
+        }
+
+        html.light-mode .admin-card {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+                0 8px 32px rgba(0, 0, 0, 0.07),
+                0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        html.light-mode .admin-card:hover {
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+                0 12px 40px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+    </style>
 </head>
 <body>
 
@@ -17,66 +131,33 @@
     </a>
 </header>
 
-<main class="page-content">
-    <h1 class="page-heading" th:text="#{admin.heading}">👨‍💼 Admin Dashboard</h1>
-
-    <!-- Statistics -->
-    <div class="stats">
-        <div class="stat-card">
-            <div class="stat-value" th:text="${#lists.size(users)}">0</div>
-            <div class="stat-label" th:text="#{admin.total.users}">Total Users</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" th:text="${superadminCount}">0</div>
-            <div class="stat-label" th:text="#{admin.superadmins}">Superadmins</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" th:text="${adminCount}">0</div>
-            <div class="stat-label" th:text="#{admin.admins}">Admins</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" th:text="${moderatorCount}">0</div>
-            <div class="stat-label" th:text="#{admin.moderators}">Moderators</div>
-        </div>
+<main class="admin-page">
+    <div class="admin-header">
+        <h1 class="admin-title">⚙️ Admin Dashboard</h1>
+        <p class="admin-subtitle">Manage users and view statistics</p>
     </div>
 
-    <!-- Users List -->
-    <h2 class="section-heading" th:text="#{admin.manage.users}">Manage Users</h2>
-
-    <div th:if="${#lists.isEmpty(users)}" class="empty-state">
-        <p th:text="#{admin.no.users}">No users found</p>
-    </div>
-
-    <div th:if="${!#lists.isEmpty(users)}" class="user-list">
-        <div th:each="user : ${users}" class="user-card">
-            <div class="user-card-header">
-                <div class="user-card-info">
-                    <span class="user-card-name" th:text="${user.firstName + ' ' + user.lastName}">User Name</span>
-                    <span class="user-card-email" th:text="${user.email}">user@student.kdg.be</span>
-                </div>
-                <span th:class="'role-badge role-' + ${#strings.toLowerCase(user.role.toString())}"
-                      th:text="${user.role}">ROLE</span>
+    <div class="admin-grid">
+        <a href="/admin/manage-users" class="admin-card">
+            <div class="card-icon">👥</div>
+            <div class="card-content">
+                <div class="card-title">Manage Users</div>
+                <div class="card-desc">Control user roles and permissions</div>
             </div>
-            <div class="user-card-actions">
-                <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
-                    <select class="role-select" onchange="submitRoleForm(this)">
-                        <option value="" th:text="#{admin.change.role}">— Change role —</option>
-                        <option th:each="role : ${userRoles}"
-                                th:value="${role}"
-                                th:selected="${user.role == role}"
-                                th:text="${role}">ROLE</option>
-                    </select>
-                </form>
-                <span class="current-user" th:if="${user.userId == currentUserId}" th:text="#{admin.you}">You</span>
+        </a>
+
+        <a href="/admin/statistics" class="admin-card">
+            <div class="card-icon">📊</div>
+            <div class="card-content">
+                <div class="card-title">See Statistics</div>
+                <div class="card-desc">View CO2 and activity analytics</div>
             </div>
-        </div>
+        </a>
     </div>
 </main>
 
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
-<script th:src="@{/js/admin.js}"></script>
 
 </body>
 </html>
