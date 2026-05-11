@@ -107,6 +107,10 @@
             <button id="closeChatMembers" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
         </div>
         <ul id="chatMembersList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+        <div style="display:flex; gap:8px;">
+            <button id="addMembersBtn" style="flex:1; background:var(--color-accent); color:var(--color-bg); border:none; border-radius:12px; padding:10px; cursor:pointer; font-weight:500;">Add Members</button>
+            <button id="closeChatMembersBtn" style="flex:1; background:var(--color-bg); color:var(--color-text); border:none; border-radius:12px; padding:10px; cursor:pointer;">Close</button>
+        </div>
     </div>
 </div>
 
@@ -121,6 +125,19 @@
         <div style="display:flex; gap:8px;">
             <button id="submitGroupTitleBtn" style="flex:1; background:var(--color-accent); color:var(--color-bg); border:none; border-radius:12px; padding:10px; cursor:pointer; font-weight:500;">Set Title</button>
         </div>
+    </div>
+</div>
+
+<!-- Add Members to Chat Modal -->
+<div id="addMembersModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
+    <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.1rem;">Add Members</strong>
+            <button id="closeAddMembersModal" style="background:none; border:none; color:var(--color-muted); font-size:1.4rem; cursor:pointer;">✕</button>
+        </div>
+        <input type="text" id="addMemberSearchInput" placeholder="Search users..." style="background:var(--color-bg); border:none; border-radius:12px; padding:10px 14px; color:var(--color-text); font-family:inherit; font-size:0.9rem; outline:none;"/>
+        <ul id="addMembersList" style="list-style:none; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></ul>
+        <button id="cancelAddMembersBtn" style="width:100%; background:var(--color-bg); color:var(--color-text); border:none; border-radius:12px; padding:10px; cursor:pointer;">Cancel</button>
     </div>
 </div>
 
