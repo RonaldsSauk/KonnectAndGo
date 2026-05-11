@@ -20,8 +20,7 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading"
-        th:text="${direction == 'to' ? #{home.going.to} + ' ' + event.description : #{home.coming.from} + ' ' + event.description}"></h1>
+    <h1 class="page-heading" th:text="${pageHeading}"></h1>
     <p class="page-subtitle" th:text="#{transport.subtitle}">How would you like to travel?</p>
 
     <!-- Going TO the event: event is the destination -->

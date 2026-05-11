@@ -63,7 +63,7 @@
                 </div>
 
                 <div th:if="${group.transportType.name() == 'CAR' and group.availableSeats != null}" style="font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.75rem;">
-                    <span th:text="${(group.availableSeats - group.members.size()) + '/' + group.availableSeats + ' ' + #{direction.seats.available}}"></span>
+                    <span th:text="${groupSeatsDisplay[group.travelGroupId]}"></span>
                 </div>
 
                 <p th:if="${group.notes != null and !group.notes.isEmpty()}"

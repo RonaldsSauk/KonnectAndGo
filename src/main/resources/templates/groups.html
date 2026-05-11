@@ -64,7 +64,7 @@
                           th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></span>
                     <span th:if="${group.transportType.name() == 'CAR' and group.availableSeats != null}"
                           class="card-seats"
-                          th:text="${(group.availableSeats - group.members.size()) + '/' + group.availableSeats + ' ' + #{groups.seats.left}}"></span>
+                          th:text="${groupSeatsDisplay[group.travelGroupId]}"></span>
                     <span th:if="${group.departureTime != null}" class="card-time"
                           th:text="${group.departureTime}"></span>
                 </div>

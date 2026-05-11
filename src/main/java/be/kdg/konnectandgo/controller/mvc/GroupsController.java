@@ -8,15 +8,21 @@ import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.service.EventService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
+import org.springframework.context.MessageSource;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.util.UriComponentsBuilder;
+import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 
 @Controller
@@ -27,13 +33,18 @@ public class GroupsController {
     private final EventService eventService;
     private final UserService userService;
     private final WebToServiceGroupChatMapper webToServiceGroupChatMapper;
+    private final MessageSource messageSource;
+    private final LocaleResolver localeResolver;
 
     public GroupsController(TravelGroupService travelGroupService, EventService eventService,
-                            UserService userService, WebToServiceGroupChatMapper webToServiceGroupChatMapper) {
+                            UserService userService, WebToServiceGroupChatMapper webToServiceGroupChatMapper,
+                            MessageSource messageSource, LocaleResolver localeResolver) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
         this.webToServiceGroupChatMapper = webToServiceGroupChatMapper;
+        this.messageSource = messageSource;
+        this.localeResolver = localeResolver;
     }
 
 
@@ -44,7 +55,8 @@ public class GroupsController {
             @RequestParam(required = false) String dest,
             @RequestParam(required = false) String transport,
             Model model,
-            @AuthenticationPrincipal OidcUser oidcUser) {
+            @AuthenticationPrincipal OidcUser oidcUser,
+            HttpServletRequest request) {
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -60,7 +72,19 @@ public class GroupsController {
         List<TravelGroup> groups = travelGroupService.getFilteredGroups(
                 startEndpoint.getEventId(), destEndpoint.getEventId(), transportType);
 
+        Locale locale = localeResolver.resolveLocale(request);
+        String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
+        Map<Long, String> groupSeatsDisplay = new HashMap<>();
+        for (TravelGroup group : groups) {
+            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
+                int availableSeats = group.getAvailableSeats() - group.getMembers().size();
+                groupSeatsDisplay.put(group.getTravelGroupId(),
+                        availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
+            }
+        }
+
         model.addAttribute("groups", groups);
+        model.addAttribute("groupSeatsDisplay", groupSeatsDisplay);
         model.addAttribute("start", start);
         model.addAttribute("dest", dest);
         model.addAttribute("startEndpoint", startEndpoint);
