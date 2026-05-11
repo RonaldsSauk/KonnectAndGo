@@ -25,9 +25,14 @@ public class ChatController {
     }
 
     @GetMapping("/chats")
-    public ModelAndView chatsPage(@AuthenticationPrincipal OidcUser oidcUser) {
+    public ModelAndView chatsHub() {
+        return new ModelAndView("chats");
+    }
+
+    @GetMapping("/groupchats")
+    public ModelAndView groupChatsPage(@AuthenticationPrincipal OidcUser oidcUser) {
         var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
-        var mav = new ModelAndView("chats");
+        var mav = new ModelAndView("groupchats");
         var chats = chatService.getGroupChatsForUser(oidcUser.getEmail()).stream()
                 .map(gc -> new GroupChatDto(gc.getGroupChatId(), gc.getGroupTitle()))
                 .toList();
@@ -41,7 +46,7 @@ public class ChatController {
     public ModelAndView chatPage(@PathVariable Long groupChatId,
                                  @AuthenticationPrincipal OidcUser oidcUser) {
         if (!chatService.isUserMemberOfChat(oidcUser.getEmail(), groupChatId)) {
-            return new ModelAndView("redirect:/chats");
+            return new ModelAndView("redirect:/groupchats");
         }
 
         var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
