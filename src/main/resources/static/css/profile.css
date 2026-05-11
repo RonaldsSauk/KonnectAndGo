@@ -1,3 +1,7 @@
+.top-bar {
+    justify-content: flex-start;
+}
+
 .profile-page {
     display: flex;
     flex-direction: column;

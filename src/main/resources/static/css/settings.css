@@ -1,3 +1,7 @@
+.top-bar {
+    justify-content: flex-start;
+}
+
 .settings-page {
     display: flex;
     flex-direction: column;
