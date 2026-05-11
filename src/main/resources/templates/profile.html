@@ -35,54 +35,54 @@
     <p class="profile-email" th:text="${user.email}">email@student.kdg.be</p>
 
     <section class="profile-card">
-        <h2 class="profile-section-title">My Reviews</h2>
+        <h2 class="profile-section-title" th:text="#{profile.reviews}">My Reviews</h2>
         <div class="review-row">
-            <span class="review-label">As a driver</span>
+            <span class="review-label" th:text="#{profile.driver}">As a driver</span>
             <span class="review-stars" th:text="${driverRating}"></span>
         </div>
         <div class="review-row">
-            <span class="review-label">As a traveller</span>
+            <span class="review-label" th:text="#{profile.traveller}">As a traveller</span>
             <span class="review-stars" th:text="${travellerRating}"></span>
         </div>
     </section>
 
     <section class="profile-card">
-        <h2 class="profile-section-title">Edit Profile</h2>
+        <h2 class="profile-section-title" th:text="#{profile.edit.title}">Edit Profile</h2>
         <form th:action="@{/profile/update}" method="post" class="profile-form">
             <div class="form-group">
-                <label for="firstName">First name</label>
+                <label for="firstName" th:text="#{profile.firstname}">First name</label>
                 <input type="text" id="firstName" name="firstName"
                        th:value="${user.firstName}" required maxlength="100">
             </div>
             <div class="form-group">
-                <label for="lastName">Last name</label>
+                <label for="lastName" th:text="#{profile.lastname}">Last name</label>
                 <input type="text" id="lastName" name="lastName"
                        th:value="${user.lastName}" required maxlength="100">
             </div>
             <div class="form-group">
-                <label for="birthday">Date of birth</label>
+                <label for="birthday" th:text="#{profile.birthday}">Date of birth</label>
                 <input type="date" id="birthday" name="birthday"
                        th:value="${user.birthday}" required>
             </div>
-            <button type="submit" class="btn-primary">Save</button>
+            <button type="submit" class="btn-primary" th:text="#{profile.btn.save}">Save</button>
         </form>
     </section>
 
     <section class="profile-card danger-card">
-        <h2 class="profile-section-title danger-title">Delete Account</h2>
-        <p class="danger-description">This will permanently delete your account and all your data. This action cannot be undone.</p>
-        <button class="btn-danger" id="deleteBtn">Delete my account</button>
+        <h2 class="profile-section-title danger-title" th:text="#{profile.delete.title}">Delete Account</h2>
+        <p class="danger-description" th:text="#{profile.delete.desc}">This will permanently delete your account and all your data. This action cannot be undone.</p>
+        <button class="btn-danger" id="deleteBtn" th:text="#{profile.delete.btn}">Delete my account</button>
     </section>
 
 </main>
 
 <div id="confirm-modal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
-        <p class="modal-text">Are you sure you want to delete your account? This cannot be undone.</p>
+        <p class="modal-text" th:text="#{profile.delete.confirm}">Are you sure you want to delete your account? This cannot be undone.</p>
         <div class="modal-actions">
-            <button class="btn-secondary" id="cancelDelete">Cancel</button>
+            <button class="btn-secondary" id="cancelDelete" th:text="#{profile.btn.cancel}">Cancel</button>
             <form th:action="@{/profile/delete}" method="post">
-                <button type="submit" class="btn-danger">Yes, delete</button>
+                <button type="submit" class="btn-danger" th:text="#{profile.delete.yes}">Yes, delete</button>
             </form>
         </div>
     </div>

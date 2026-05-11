@@ -18,13 +18,13 @@
 
 <main class="page-content settings-page">
 
-    <h1 class="settings-title">Settings</h1>
+    <h1 class="settings-title" th:text="#{settings.title}">Settings</h1>
 
     <section class="settings-card">
         <div class="settings-row">
             <div class="settings-label">
-                <span class="settings-label-text">Light mode</span>
-                <span class="settings-label-sub">Switch to a lighter colour scheme</span>
+                <span class="settings-label-text" th:text="#{settings.light.mode}">Light mode</span>
+                <span class="settings-label-sub" th:text="#{settings.light.mode.desc}">Switch to a lighter colour scheme</span>
             </div>
             <label class="toggle" aria-label="Toggle light mode">
                 <input type="checkbox" id="themeToggle">
@@ -35,7 +35,23 @@
         </div>
     </section>
 
+    <section class="settings-card">
+        <div class="settings-row">
+            <div class="settings-label">
+                <span class="settings-label-text" th:text="#{settings.language}">Language</span>
+            </div>
+            <div class="lang-switcher">
+                <a href="?lang=en" class="lang-btn" th:classappend="${#locale.language == 'en'} ? ' lang-active' : ''">EN</a>
+                <a href="?lang=nl" class="lang-btn" th:classappend="${#locale.language == 'nl'} ? ' lang-active' : ''">NL</a>
+                <a href="?lang=fr" class="lang-btn" th:classappend="${#locale.language == 'fr'} ? ' lang-active' : ''">FR</a>
+                <a href="?lang=zh" class="lang-btn" th:classappend="${#locale.language == 'zh'} ? ' lang-active' : ''">中文</a>
+            </div>
+        </div>
+    </section>
+
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 <script>
     const toggle = document.getElementById('themeToggle');

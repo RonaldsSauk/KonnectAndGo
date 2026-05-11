@@ -8,111 +8,21 @@
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <style>
-        .transit-card {
-            background: rgba(57, 62, 70, 0.55);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        html.light-mode .transit-card {
-            background: rgba(255, 255, 255, 0.58);
-            border-color: rgba(255, 255, 255, 0.8);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
-        }
-
-        .transit-label {
-            font-size: 0.85rem;
-            color: var(--color-muted);
-            margin-bottom: 0.25rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-weight: 600;
-        }
-
-        .transit-value {
-            font-size: 1rem;
-            color: var(--color-text);
-            font-weight: 500;
-        }
-
-        .transit-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 24px;
-        }
-
-        .transit-btn {
-            padding: 12px 16px;
-            border-radius: 50px;
-            border: none;
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none;
-            text-align: center;
-            transition: all 0.2s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .transit-btn-secondary {
-            background: rgba(57, 62, 70, 0.55);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            color: var(--color-text);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .transit-btn-secondary:active {
-            transform: scale(0.95);
-        }
-
-        html.light-mode .transit-btn-secondary {
-            background: rgba(255, 255, 255, 0.58);
-            border-color: rgba(255, 255, 255, 0.8);
-            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .transit-btn-primary {
-            background: var(--color-accent);
-            color: var(--color-bg);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
-            font-weight: 600;
-        }
-
-        .transit-btn-primary:active {
-            transform: scale(0.95);
-        }
-
-        html.light-mode .transit-btn-primary {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .page-heading {
-            font-size: 1.75rem;
-            font-weight: 600;
-            margin-bottom: 24px;
-            color: var(--color-text);
-        }
-
-        .transit-info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        @media (max-width: 480px) {
-            .transit-info-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+        .transit-card { background: rgba(57,62,70,0.55); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1); }
+        html.light-mode .transit-card { background: rgba(255,255,255,0.58); border-color: rgba(255,255,255,0.8); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.07), 0 2px 8px rgba(0,0,0,0.04); }
+        .transit-label { font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        .transit-value { font-size: 1rem; color: var(--color-text); font-weight: 500; }
+        .transit-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+        .transit-btn { padding: 12px 16px; border-radius: 50px; border: none; font-size: 0.95rem; font-weight: 500; cursor: pointer; text-decoration: none; text-align: center; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent; }
+        .transit-btn-secondary { background: rgba(57,62,70,0.55); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.13); color: var(--color-text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.15); }
+        .transit-btn-secondary:active { transform: scale(0.95); }
+        html.light-mode .transit-btn-secondary { background: rgba(255,255,255,0.58); border-color: rgba(255,255,255,0.8); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.08); }
+        .transit-btn-primary { background: var(--color-accent); color: var(--color-bg); box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.15); font-weight: 600; }
+        .transit-btn-primary:active { transform: scale(0.95); }
+        html.light-mode .transit-btn-primary { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .page-heading { font-size: 1.75rem; font-weight: 600; margin-bottom: 24px; color: var(--color-text); }
+        .transit-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        @media (max-width: 480px) { .transit-info-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -132,12 +42,18 @@
 <script th:inline="javascript">
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
+const I18N_DEPARTURE = [[#{transit.route.departure}]];
+const I18N_FROM = [[#{transit.route.from}]];
+const I18N_TO = [[#{transit.route.to}]];
+const I18N_BACK = [[#{transit.route.btn.back}]];
+const I18N_FIND_GROUP = [[#{transit.route.btn.group}]];
+const I18N_NOT_FOUND = [[#{transit.route.not.found}]];
 
 async function displayStops() {
     const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
 
     if (!transitData) {
-        document.getElementById('actionButtons').innerHTML = '<div class="transit-card" style="text-align: center; padding: 2rem;">Route data not found. <a href="javascript:history.back()" style="color: var(--color-accent);">Go back</a></div>';
+        document.getElementById('actionButtons').innerHTML = '<div class="transit-card" style="text-align: center; padding: 2rem;">' + I18N_NOT_FOUND + ' <a href="javascript:history.back()" style="color: var(--color-accent);">' + I18N_BACK + '</a></div>';
         return;
     }
 
@@ -149,17 +65,17 @@ async function displayStops() {
 
     let infoHtml = `
         <div class="transit-card">
-            <div class="transit-label">Departure Time</div>
+            <div class="transit-label">${I18N_DEPARTURE}</div>
             <div class="transit-value">${displayTime}</div>
         </div>
         <div class="transit-card">
             <div class="transit-info-grid">
                 <div>
-                    <div class="transit-label">From</div>
+                    <div class="transit-label">${I18N_FROM}</div>
                     <div class="transit-value">${transitData.startAddress}</div>
                 </div>
                 <div>
-                    <div class="transit-label">To</div>
+                    <div class="transit-label">${I18N_TO}</div>
                     <div class="transit-value">${transitData.endAddress}</div>
                 </div>
             </div>
@@ -168,8 +84,8 @@ async function displayStops() {
 
     let buttonsHtml = `
         <div class="transit-buttons">
-            <a href="javascript:history.back()" class="transit-btn transit-btn-secondary">Back</a>
-            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="transit-btn transit-btn-primary">Find Group</a>
+            <a href="javascript:history.back()" class="transit-btn transit-btn-secondary">${I18N_BACK}</a>
+            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="transit-btn transit-btn-primary">${I18N_FIND_GROUP}</a>
         </div>
     `;
 

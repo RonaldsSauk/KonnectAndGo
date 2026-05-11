@@ -15,32 +15,32 @@
 </header>
 
 <main class="page-content">
-    <h1>Choose Transport</h1>
+    <h1 th:text="#{options.heading}">Choose Transport</h1>
 
     <div th:if="${startEndpoint.isSet()}">
         <p>
-            From:
-            <span th:if="${startEndpoint.isEvent()}">Event</span>
+            <span th:text="#{transit.route.from}">From</span>:
+            <span th:if="${startEndpoint.isEvent()}" th:text="#{where.event}">Event</span>
             <span th:if="${startEndpoint.isAddressBased()}" th:text="${startEndpoint.getCustomLocation()}">Custom Location</span>
         </p>
     </div>
 
     <div th:if="${destEndpoint.isSet()}">
         <p>
-            To:
-            <span th:if="${destEndpoint.isEvent()}">Event</span>
+            <span th:text="#{transit.route.to}">To</span>:
+            <span th:if="${destEndpoint.isEvent()}" th:text="#{where.event}">Event</span>
             <span th:if="${destEndpoint.isAddressBased()}" th:text="${destEndpoint.getCustomLocation()}">Custom Location</span>
         </p>
     </div>
 
     <div class="transport-options">
-        <h2>Select Transport Type</h2>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=CAR)}" class="transport-option">🚗 Car</a>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BUS)}" class="transport-option">🚌 Bus</a>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAM)}" class="transport-option">🚊 Tram</a>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAIN)}" class="transport-option">🚂 Train</a>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BICYCLE)}" class="transport-option">🚴 Bicycle</a>
-        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=WALK)}" class="transport-option">🚶 Walk</a>
+        <h2 th:text="#{options.heading}">Select Transport Type</h2>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=CAR)}" class="transport-option">🚗 <span th:text="#{options.car}">Car</span></a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BUS)}" class="transport-option">🚌 <span th:text="#{options.bus}">Bus</span></a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAM)}" class="transport-option">🚊 <span th:text="#{options.tram}">Tram</span></a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=TRAIN)}" class="transport-option">🚂 <span th:text="#{options.train}">Train</span></a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=BICYCLE)}" class="transport-option">🚴 <span th:text="#{options.bike}">Bicycle</span></a>
+        <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=WALK)}" class="transport-option">🚶 <span th:text="#{options.walk}">Walk</span></a>
     </div>
 </main>
 
