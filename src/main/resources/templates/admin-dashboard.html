@@ -18,33 +18,33 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">👨‍💼 Admin Dashboard</h1>
+    <h1 class="page-heading" th:text="#{admin.heading}">👨‍💼 Admin Dashboard</h1>
 
     <!-- Statistics -->
     <div class="stats">
         <div class="stat-card">
             <div class="stat-value" th:text="${#lists.size(users)}">0</div>
-            <div class="stat-label">Total Users</div>
+            <div class="stat-label" th:text="#{admin.total.users}">Total Users</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" th:text="${superadminCount}">0</div>
-            <div class="stat-label">Superadmins</div>
+            <div class="stat-label" th:text="#{admin.superadmins}">Superadmins</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" th:text="${adminCount}">0</div>
-            <div class="stat-label">Admins</div>
+            <div class="stat-label" th:text="#{admin.admins}">Admins</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" th:text="${moderatorCount}">0</div>
-            <div class="stat-label">Moderators</div>
+            <div class="stat-label" th:text="#{admin.moderators}">Moderators</div>
         </div>
     </div>
 
     <!-- Users List -->
-    <h2 class="section-heading">Manage Users</h2>
+    <h2 class="section-heading" th:text="#{admin.manage.users}">Manage Users</h2>
 
     <div th:if="${#lists.isEmpty(users)}" class="empty-state">
-        <p>No users found</p>
+        <p th:text="#{admin.no.users}">No users found</p>
     </div>
 
     <div th:if="${!#lists.isEmpty(users)}" class="user-list">
@@ -60,14 +60,14 @@
             <div class="user-card-actions">
                 <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
                     <select class="role-select" onchange="submitRoleForm(this)">
-                        <option value="">— Change role —</option>
+                        <option value="" th:text="#{admin.change.role}">— Change role —</option>
                         <option th:each="role : ${userRoles}"
                                 th:value="${role}"
                                 th:selected="${user.role == role}"
                                 th:text="${role}">ROLE</option>
                     </select>
                 </form>
-                <span class="current-user" th:if="${user.userId == currentUserId}">You</span>
+                <span class="current-user" th:if="${user.userId == currentUserId}" th:text="#{admin.you}">You</span>
             </div>
         </div>
     </div>

@@ -18,24 +18,24 @@
 </header>
 
 <main class="page-content" th:with="isDestStep=${startEndpoint.isSet()}">
-    <h1 class="page-heading" th:text="${isDestStep ? 'Where are you going?' : 'Where are you?'}"></h1>
+    <h1 class="page-heading" th:text="${isDestStep ? #{travel.heading.going} : #{travel.heading.where}}"></h1>
 
     <!-- STEP 1: Select START location -->
     <div th:if="${!isDestStep}">
         <section class="travel-section">
-            <h2 class="section-label">KdG Campuses</h2>
+            <h2 class="section-label" th:text="#{travel.kdg.campuses}">KdG Campuses</h2>
             <ul class="travel-list">
                 <li><a th:href="@{/travel(start='loc:Groenplaats')}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
                 <li><a th:href="@{/travel(start='loc:Zuid')}" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
                 <li><a th:href="@{/travel(start='loc:Pothoek')}" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
                 <li><a th:href="@{/travel(start='loc:Hoboken')}" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
                 <li><a th:href="@{/travel(start='loc:St. Lucas')}" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
-                <li><a th:href="@{/travel(start='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span>Custom address</span></a></li>
+                <li><a th:href="@{/travel(start='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span th:text="#{travel.custom}">Custom address</span></a></li>
             </ul>
         </section>
 
         <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
-            <h2 class="section-label">Events</h2>
+            <h2 class="section-label" th:text="#{travel.events}">Events</h2>
             <ul class="travel-list">
                 <li th:each="event : ${events}">
                     <a th:href="@{/travel(start=${'event:' + event.eventId})}" class="travel-btn">
@@ -50,19 +50,19 @@
     <!-- STEP 2: Select DESTINATION -->
     <div th:if="${isDestStep}">
         <section class="travel-section">
-            <h2 class="section-label">KdG Campuses</h2>
+            <h2 class="section-label" th:text="#{travel.kdg.campuses}">KdG Campuses</h2>
             <ul class="travel-list">
                 <li><a th:href="@{/travel/transport(start=${start},dest='loc:Groenplaats')}" class="travel-btn"><span class="travel-icon">📍</span><span>Groenplaats</span></a></li>
                 <li><a th:href="@{/travel/transport(start=${start},dest='loc:Zuid')}" class="travel-btn"><span class="travel-icon">📍</span><span>Zuid</span></a></li>
                 <li><a th:href="@{/travel/transport(start=${start},dest='loc:Pothoek')}" class="travel-btn"><span class="travel-icon">📍</span><span>Pothoek</span></a></li>
                 <li><a th:href="@{/travel/transport(start=${start},dest='loc:Hoboken')}" class="travel-btn"><span class="travel-icon">📍</span><span>Hoboken</span></a></li>
                 <li><a th:href="@{/travel/transport(start=${start},dest='loc:St. Lucas')}" class="travel-btn"><span class="travel-icon">📍</span><span>St. Lucas</span></a></li>
-                <li><a th:href="@{/travel/transport(start=${start},dest='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span>Custom address</span></a></li>
+                <li><a th:href="@{/travel/transport(start=${start},dest='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span th:text="#{travel.custom}">Custom address</span></a></li>
             </ul>
         </section>
 
         <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
-            <h2 class="section-label">Events</h2>
+            <h2 class="section-label" th:text="#{travel.events}">Events</h2>
             <ul class="travel-list">
                 <li th:each="event : ${events}">
                     <a th:href="@{/travel/transport(start=${start},dest=${'event:' + event.eventId})}" class="travel-btn">

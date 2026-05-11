@@ -17,17 +17,17 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">📅 Events</h1>
+    <h1 class="page-heading" th:text="#{events.heading}">📅 Events</h1>
 
     <div class="events-actions">
-        <a href="/map" class="events-btn events-btn-secondary">🗺️ Map</a>
-        <a href="/new-event" class="events-btn events-btn-primary">✨ Add Event</a>
+        <a href="/map" class="events-btn events-btn-secondary" th:text="#{events.map}">🗺️ Map</a>
+        <a href="/new-event" class="events-btn events-btn-primary" th:text="#{events.add}">✨ Add Event</a>
     </div>
 
     <div th:if="${#lists.isEmpty(allEvents)}" class="empty-state">
         <div class="empty-state-icon">📭</div>
-        <p>No events right now</p>
-        <a href="/new-event" class="events-btn events-btn-primary">Create the first event</a>
+        <p th:text="#{events.no.events}">No events right now</p>
+        <a href="/new-event" class="events-btn events-btn-primary" th:text="#{events.create.first}">Create the first event</a>
     </div>
 
     <div th:if="${!#lists.isEmpty(allEvents)}" class="events-list">
@@ -48,7 +48,7 @@
                 <span th:text="${event.location.address}">123 Main Street</span>
             </div>
 
-            <a class="btn-details" th:href="@{/event(id=${event.eventId})}">View Details</a>
+            <a class="btn-details" th:href="@{/event(id=${event.eventId})}" th:text="#{events.view.details}">View Details</a>
         </div>
     </div>
 </main>

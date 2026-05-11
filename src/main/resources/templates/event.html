@@ -24,12 +24,12 @@
     <h1 class="event-detail-title" th:text="${event.hostedBy}">Hosted By</h1>
 
     <div class="event-detail-card">
-        <p class="event-detail-label">Description</p>
+        <p class="event-detail-label" th:text="#{event.description}">Description</p>
         <p class="event-detail-value" th:text="${event.description}">Description goes here.</p>
     </div>
 
     <div class="event-detail-card">
-        <p class="event-detail-label">Address</p>
+        <p class="event-detail-label" th:text="#{event.address}">Address</p>
         <p class="event-detail-value">
             <span>📍</span>
             <span th:text="${event.location.address}">123 Main Street</span>
