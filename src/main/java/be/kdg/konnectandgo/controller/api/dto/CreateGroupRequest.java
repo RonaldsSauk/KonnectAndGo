@@ -1,6 +1,8 @@
 package be.kdg.konnectandgo.controller.api.dto;
 
+import be.kdg.konnectandgo.domain.OccupancyLevel;
 import be.kdg.konnectandgo.domain.TransportType;
+import be.kdg.konnectandgo.domain.VehicleType;
 
 public record CreateGroupRequest(
         Long startEventId,
@@ -14,6 +16,8 @@ public record CreateGroupRequest(
         TransportType transport,
         Integer availableSeats,
         String departureTime,
-        String notes
+        String notes,
+        VehicleType vehicleType,
+        OccupancyLevel occupancyLevel
 ) {
 }

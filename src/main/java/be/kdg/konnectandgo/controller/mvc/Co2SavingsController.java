@@ -10,18 +10,18 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class StatisticsController {
+public class Co2SavingsController {
 
     private final UserService userService;
     private final AnalyticsService analyticsService;
 
-    public StatisticsController(UserService userService, AnalyticsService analyticsService) {
+    public Co2SavingsController(UserService userService, AnalyticsService analyticsService) {
         this.userService = userService;
         this.analyticsService = analyticsService;
     }
 
-    @GetMapping("/statistics")
-    public String statistics(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+    @GetMapping("/co2-savings")
+    public String co2Savings(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
         if (oidcUser == null) {
             return "redirect:/login";
         }
@@ -39,7 +39,6 @@ public class StatisticsController {
         model.addAttribute("username", username);
         model.addAttribute("email", user.getEmail());
         model.addAttribute("stats", stats);
-        model.addAttribute("adminStats", analyticsService.buildAdminStats());
-        return "statistics";
+        return "co2-savings";
     }
 }

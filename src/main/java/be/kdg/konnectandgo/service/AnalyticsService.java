@@ -21,8 +21,8 @@ import java.util.stream.Collectors;
 @Service
 public class AnalyticsService {
 
-    private static final double CAR_BASELINE_CO2_PER_KM = 0.25;
-    private static final double ASSUMED_TRIP_KM = 10.0;
+    private static final double CAR_BASELINE_CO2_PER_KM = 0.21;
+    private static final double FALLBACK_TRIP_KM = 10.0;
 
     private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
@@ -63,12 +63,20 @@ public class AnalyticsService {
 
     private double co2SavedForTrip(TravelGroup g) {
         if (g.getTransportType() == null) return 0.0;
+        double km = g.getDistanceKm() != null && g.getDistanceKm() > 0
+                ? g.getDistanceKm() : FALLBACK_TRIP_KM;
+        int size = g.getMembers() == null ? 1 : Math.max(g.getMembers().size(), 1);
+
+        // Default to petrol baseline if co2Usage not set (0 for legacy trips)
+        double actualCo2 = g.getCo2Usage() > 0 ? g.getCo2Usage() : CAR_BASELINE_CO2_PER_KM;
+
         if (g.getTransportType() == TransportType.CAR) {
-            int size = g.getMembers() == null ? 1 : Math.max(g.getMembers().size(), 1);
-            return CAR_BASELINE_CO2_PER_KM * ASSUMED_TRIP_KM * (size - 1) / size;
+            // N solo petrol cars vs 1 vehicle (type-specific emission)
+            return km * (size * CAR_BASELINE_CO2_PER_KM - actualCo2);
         }
-        double diff = CAR_BASELINE_CO2_PER_KM - g.getCo2Usage();
-        return Math.max(diff, 0.0) * ASSUMED_TRIP_KM;
+        // Each person saved a solo petrol car minus the actual per-person emission
+        double saving = Math.max(CAR_BASELINE_CO2_PER_KM - actualCo2, 0.0);
+        return saving * km * size;
     }
 
     private Map<String, Double> co2SavedLastSixMonths(List<TravelGroup> trips) {

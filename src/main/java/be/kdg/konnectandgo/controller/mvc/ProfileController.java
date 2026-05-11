@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 
 @Controller
 public class ProfileController {
@@ -39,7 +41,16 @@ public class ProfileController {
         User user = userService.getUserByOriginalId(oidcUser.getSubject())
                 .orElseThrow(() -> new IllegalStateException("User not found"));
 
+        long accountAgeDays = 0;
+        if (user.getCreatedAt() != null) {
+            accountAgeDays = ChronoUnit.DAYS.between(
+                    user.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDate(),
+                    LocalDate.now());
+            if (accountAgeDays < 0) accountAgeDays = 0;
+        }
+
         model.addAttribute("user", user);
+        model.addAttribute("accountAgeDays", accountAgeDays);
         model.addAttribute("driverRating", reviewService.getStarRating(user.getUserId(), ReviewType.DRIVER));
         model.addAttribute("travellerRating", reviewService.getStarRating(user.getUserId(), ReviewType.TRAVELLER));
         return "profile";
