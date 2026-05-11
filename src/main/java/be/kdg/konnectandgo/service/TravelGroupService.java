@@ -128,11 +128,15 @@ public class TravelGroupService {
         savedGroup = travelGroupRepository.save(savedGroup);
 
         String startName = startEvent != null
-            ? startEvent.getDescription().split(" ")[0]
-            : dto.startAddress().split(",")[0];
+            ? startEvent.getDescription().split(" ", 2)[0]
+            : (dto.startAddress() != null && !dto.startAddress().isEmpty()
+                ? dto.startAddress().split(",", 2)[0].trim()
+                : "Start Location");
         String destName = destEvent != null
-            ? destEvent.getDescription().split(" ")[0]
-            : dto.destAddress().split(",")[0];
+            ? destEvent.getDescription().split(" ", 2)[0]
+            : (dto.destAddress() != null && !dto.destAddress().isEmpty()
+                ? dto.destAddress().split(",", 2)[0].trim()
+                : "Destination");
         String chatTitle = startName + " → " + destName;
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(

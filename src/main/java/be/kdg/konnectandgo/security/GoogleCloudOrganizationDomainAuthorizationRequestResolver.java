@@ -30,7 +30,10 @@ public class GoogleCloudOrganizationDomainAuthorizationRequestResolver
             return null;
         }
         return OAuth2AuthorizationRequest.from(request)
-                .additionalParameters(params -> params.put("hd", "student.kdg.be"))
+                .additionalParameters(params -> {
+                    params.put("hd", "student.kdg.be");
+                    params.put("prompt", "select_account");
+                })
                 .build();
     }
 }
