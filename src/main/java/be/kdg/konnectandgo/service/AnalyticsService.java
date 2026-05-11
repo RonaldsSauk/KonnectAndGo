@@ -67,8 +67,14 @@ public class AnalyticsService {
                 ? g.getDistanceKm() : FALLBACK_TRIP_KM;
         int size = g.getMembers() == null ? 1 : Math.max(g.getMembers().size(), 1);
 
-        // Default to petrol baseline if co2Usage not set (0 for legacy trips)
-        double actualCo2 = g.getCo2Usage() > 0 ? g.getCo2Usage() : CAR_BASELINE_CO2_PER_KM;
+        boolean isZeroEmission = g.getTransportType() == TransportType.WALK
+                              || g.getTransportType() == TransportType.BICYCLE;
+
+        // For zero-emission transports, use actual value (even if 0)
+        // For others, default to petrol baseline if not set
+        double actualCo2 = (isZeroEmission || g.getCo2Usage() > 0)
+            ? g.getCo2Usage()
+            : CAR_BASELINE_CO2_PER_KM;
 
         if (g.getTransportType() == TransportType.CAR) {
             // N solo petrol cars vs 1 vehicle (type-specific emission)
