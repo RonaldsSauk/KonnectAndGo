@@ -67,7 +67,7 @@ public class GroupsController {
         model.addAttribute("destEndpoint", destEndpoint);
         model.addAttribute("transportType", transportType);
         model.addAttribute("currentUserId", userId);
-        model.addAttribute("events", eventService.getAllEvents());
+        model.addAttribute("events", eventService.getVerifiedEvents());
 
         boolean userIsHostingInView = groups.stream()
                 .anyMatch(g -> g.getHost() != null && g.getHost().getUser().getUserId().equals(userId));
@@ -99,7 +99,7 @@ public class GroupsController {
         model.addAttribute("startEndpoint", startEndpoint);
         model.addAttribute("destEndpoint", destEndpoint);
         model.addAttribute("transport", transport);
-        model.addAttribute("events", eventService.getAllEvents());
+        model.addAttribute("events", eventService.getVerifiedEvents());
         model.addAttribute("transportTypes", TransportType.values());
 
         return "create-group-form";
