@@ -18,15 +18,15 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading">How would you like to travel?</h1>
+    <h1 class="page-heading" th:text="#{options.heading}">How would you like to travel?</h1>
 
     <ul class="options-list">
-        <li><a th:href="@{/groups(transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span>Car</span></a></li>
-        <li><a th:href="@{/groups(transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span>Bus</span></a></li>
-        <li><a th:href="@{/groups(transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span>Bike</span></a></li>
-        <li><a th:href="@{/groups(transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span>Walking</span></a></li>
-        <li><a th:href="@{/groups(transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span>Train</span></a></li>
-        <li><a th:href="@{/groups(transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span>Tram</span></a></li>
+        <li><a th:href="@{/groups(transport=CAR)}" class="options-btn"><span class="options-icon">🚗</span><span th:text="#{options.car}">Car</span></a></li>
+        <li><a th:href="@{/groups(transport=BUS)}" class="options-btn"><span class="options-icon">🚌</span><span th:text="#{options.bus}">Bus</span></a></li>
+        <li><a th:href="@{/groups(transport=BICYCLE)}" class="options-btn"><span class="options-icon">🚲</span><span th:text="#{options.bike}">Bike</span></a></li>
+        <li><a th:href="@{/groups(transport=WALK)}" class="options-btn"><span class="options-icon">🚶</span><span th:text="#{options.walk}">Walking</span></a></li>
+        <li><a th:href="@{/groups(transport=TRAIN)}" class="options-btn"><span class="options-icon">🚇</span><span th:text="#{options.train}">Train</span></a></li>
+        <li><a th:href="@{/groups(transport=TRAM)}" class="options-btn"><span class="options-icon">🚊</span><span th:text="#{options.tram}">Tram</span></a></li>
     </ul>
 </main>
 

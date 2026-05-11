@@ -20,25 +20,23 @@
 <main class="page-content menu-content">
     <nav class="menu-nav">
         <a href="/notifications" class="menu-link notifications-link">
-            Join Requests
+            <span th:text="#{menu.join.requests}">Join Requests</span>
             <span class="notification-badge" id="notif-badge">0</span>
         </a>
-        <a href="/profile" class="menu-link">My Profile</a>
-        <a href="/privacy" class="menu-link">Privacy Disclosure</a>
-        <a href="/settings" class="menu-link">Settings</a>
-        <a href="/report" class="menu-link">Report Issue</a>
+        <a href="/profile" class="menu-link" th:text="#{menu.profile}">My Profile</a>
+        <a href="/privacy" class="menu-link" th:text="#{menu.privacy}">Privacy Disclosure</a>
+        <a href="/settings" class="menu-link" th:text="#{menu.settings}">Settings</a>
+        <a href="/report" class="menu-link" th:text="#{menu.report}">Report Issue</a>
 
         <hr class="menu-divider" sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">
 
-        <a href="/moderator" class="menu-link moderator-link" sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">
-            Moderator Dashboard
-        </a>
-        <a href="/admin" class="menu-link admin-link" sec:authorize="hasRole('ADMIN') or hasRole('SUPERADMIN')">
-            Admin Dashboard
-        </a>
+        <a href="/moderator" class="menu-link moderator-link" sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')"
+           th:text="#{menu.moderator}">Moderator Dashboard</a>
+        <a href="/admin" class="menu-link admin-link" sec:authorize="hasRole('ADMIN') or hasRole('SUPERADMIN')"
+           th:text="#{menu.admin}">Admin Dashboard</a>
 
         <form th:action="@{/logout}" method="post">
-            <button type="submit" class="menu-link">Log Out</button>
+            <button type="submit" class="menu-link" th:text="#{menu.logout}">Log Out</button>
         </form>
     </nav>
 </main>

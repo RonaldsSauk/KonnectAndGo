@@ -13,32 +13,32 @@
 <body>
 
 <main class="page-content complete-profile-page">
-    <h1 class="page-heading">One last step</h1>
-    <p class="profile-subtitle">We need a bit more info before you can join.</p>
+    <h1 class="page-heading" th:text="#{complete.heading}">One last step</h1>
+    <p class="profile-subtitle" th:text="#{complete.subtitle}">We need a bit more info before you can join.</p>
 
     <form th:action="@{/complete-profile}" method="post">
         <div class="event-form">
             <div class="form-card">
                 <div class="form-field">
-                    <label for="birthday" class="form-label">Birthday</label>
+                    <label for="birthday" class="form-label" th:text="#{complete.birthday}">Birthday</label>
                     <input type="date" id="birthday" name="birthday" class="form-input" required>
                 </div>
                 <div class="form-divider"></div>
                 <div class="form-field">
-                    <label for="program" class="form-label">Study Program</label>
+                    <label for="program" class="form-label" th:text="#{complete.program}">Study Program</label>
                     <select id="program" name="program" class="form-input form-select" required>
-                        <option value="" disabled selected>Select your program</option>
-                        <option value="Applied Computer Science">Applied Computer Science</option>
-                        <option value="Business Management">International Business Management</option>
-                        <option value="Multimedia">Multimedia &amp; Creative Technologies</option>
-                        <option value="Nursing">Nursing</option>
+                        <option value="" disabled selected th:text="#{complete.program.select}">Select your program</option>
+                        <option value="Applied Computer Science" th:text="#{complete.program.cs}">Applied Computer Science</option>
+                        <option value="Business Management" th:text="#{complete.program.ibm}">International Business Management</option>
+                        <option value="Multimedia" th:text="#{complete.program.mct}">Multimedia &amp; Creative Technologies</option>
+                        <option value="Nursing" th:text="#{complete.program.nursing}">Nursing</option>
                     </select>
                 </div>
             </div>
         </div>
 
         <div class="profile-actions">
-            <button type="submit" class="btn-action btn-action-create">Continue</button>
+            <button type="submit" class="btn-action btn-action-create" th:text="#{complete.btn.continue}">Continue</button>
         </div>
     </form>
 </main>

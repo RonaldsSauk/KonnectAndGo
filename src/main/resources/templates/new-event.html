@@ -17,48 +17,48 @@
 </header>
 
 <main class="page-content new-event-page">
-    <h1 class="page-heading">Create Event</h1>
+    <h1 class="page-heading" th:text="#{newevent.heading}">Create Event</h1>
 
     <div class="event-form">
         <div class="form-card">
             <div class="form-field">
-                <label for="eventTypeInput" class="form-label">Event Type *</label>
+                <label for="eventTypeInput" class="form-label" th:text="#{newevent.type}">Event Type *</label>
                 <select id="eventTypeInput" class="form-input" required>
-                    <option value="">Select an event type</option>
-                    <option value="LECTURE">📚 Lecture</option>
-                    <option value="COUNCIL">🏛️ Council</option>
-                    <option value="PARTY">🍹 Party</option>
-                    <option value="OTHER">✨ Other</option>
+                    <option value="" th:text="#{newevent.type.select}">Select an event type</option>
+                    <option value="LECTURE" th:text="#{newevent.type.lecture}">📚 Lecture</option>
+                    <option value="COUNCIL" th:text="#{newevent.type.council}">🏛️ Council</option>
+                    <option value="PARTY" th:text="#{newevent.type.party}">🍹 Party</option>
+                    <option value="OTHER" th:text="#{newevent.type.other}">✨ Other</option>
                 </select>
             </div>
             <div class="form-divider"></div>
             <div class="form-field">
-                <label for="hostedByInput" class="form-label">Hosted By *</label>
-                <input id="hostedByInput" class="form-input" placeholder="Organiser name" required>
+                <label for="hostedByInput" class="form-label" th:text="#{newevent.hostedby}">Hosted By *</label>
+                <input id="hostedByInput" class="form-input" th:placeholder="#{newevent.hostedby.placeholder}" required>
             </div>
         </div>
 
         <div class="form-card">
             <div class="form-field">
-                <label for="descriptionInput" class="form-label">Description *</label>
-                <input id="descriptionInput" class="form-input" placeholder="Short description (e.g., Student Council Monthly Meeting)" required>
+                <label for="descriptionInput" class="form-label" th:text="#{newevent.description}">Description *</label>
+                <input id="descriptionInput" class="form-input" th:placeholder="#{newevent.description.placeholder}" required>
             </div>
             <div class="form-divider"></div>
             <div class="form-field">
-                <label for="addressInput" class="form-label">Address *</label>
-                <input id="addressInput" class="form-input" placeholder="Full address (e.g., Nationalestraat 5, Antwerp)" required>
-                <small style="font-size: 0.8rem; color: var(--color-muted); margin-top: 0.5rem; display: block;">Must be a valid Antwerp address for proper location mapping</small>
+                <label for="addressInput" class="form-label" th:text="#{newevent.address}">Address *</label>
+                <input id="addressInput" class="form-input" th:placeholder="#{newevent.address.placeholder}" required>
+                <small style="font-size: 0.8rem; color: var(--color-muted); margin-top: 0.5rem; display: block;" th:text="#{newevent.address.hint}">Must be a valid Antwerp address for proper location mapping</small>
             </div>
         </div>
 
         <div style="padding: 1rem; background: rgba(255, 211, 105, 0.1); border-radius: 8px; font-size: 0.85rem; color: var(--color-muted); margin-bottom: 1rem;">
-            <strong>Required fields:</strong> Event Type, Hosted By, Description, and Address
+            <strong th:text="#{newevent.required}">Required fields: Event Type, Hosted By, Description, and Address</strong>
         </div>
     </div>
 
     <div class="new-event-actions">
-        <a href="javascript:history.back()" class="btn-action btn-action-cancel">Cancel</a>
-        <button id="addButton" type="button" class="btn-action btn-action-create">Create Event</button>
+        <a href="javascript:history.back()" class="btn-action btn-action-cancel" th:text="#{newevent.btn.cancel}">Cancel</a>
+        <button id="addButton" type="button" class="btn-action btn-action-create" th:text="#{newevent.btn.create}">Create Event</button>
     </div>
 </main>
 

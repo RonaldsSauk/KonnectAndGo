@@ -22,45 +22,45 @@
 
 <main class="page-content stats-page">
 
-    <div class="stats-title-card">KonnectAndGo User Dashboard</div>
+    <div class="stats-title-card" th:text="#{stats.user.title}">KonnectAndGo User Dashboard</div>
 
     <section class="stats-info-card">
-        <p><strong>Username:</strong> <span th:text="${username}">user</span></p>
-        <p><strong>Email:</strong> <span th:text="${email}">email</span></p>
-        <p><strong>Total Number of Trips:</strong> <span th:text="${stats.totalTrips()}">0</span></p>
-        <p><strong>Account age:</strong> <span th:text="${stats.accountAgeDays()} + ' days'">0 days</span></p>
-        <p><strong>Total CO2 saved (estimate):</strong>
-            <span th:text="${#numbers.formatDecimal(stats.totalCo2Saved(), 1, 2)} + ' kg'">0 kg</span>
+        <p><strong th:text="#{stats.username}">Username:</strong> <span th:text="${username}">user</span></p>
+        <p><strong th:text="#{stats.email}">Email:</strong> <span th:text="${email}">email</span></p>
+        <p><strong th:text="#{stats.trips}">Total Number of Trips:</strong> <span th:text="${stats.totalTrips()}">0</span></p>
+        <p><strong th:text="#{stats.age}">Account age:</strong> <span th:text="${stats.accountAgeDays()} + ' ' + #{stats.days}">0 days</span></p>
+        <p><strong th:text="#{stats.co2}">Total CO2 saved (estimate):</strong>
+            <span th:text="${#numbers.formatDecimal(stats.totalCo2Saved(), 1, 2)} + ' ' + #{stats.kg}">0 kg</span>
         </p>
     </section>
 
     <section class="stats-chart-card">
-        <h2 class="chart-title">Total Number of Trips</h2>
+        <h2 class="chart-title" th:text="#{stats.chart.trips}">Total Number of Trips</h2>
         <canvas id="tripsChart"></canvas>
     </section>
 
     <section class="stats-chart-card">
-        <h2 class="chart-title">CO2 saved per month (estimate)</h2>
-        <p class="chart-subtitle">In the last 6 months</p>
+        <h2 class="chart-title" th:text="#{stats.chart.co2}">CO2 saved per month (estimate)</h2>
+        <p class="chart-subtitle" th:text="#{stats.chart.co2.sub}">In the last 6 months</p>
         <canvas id="co2Chart"></canvas>
     </section>
 
-    <div class="stats-title-card admin-title">KonnectAndGo Admin Dashboard</div>
+    <div class="stats-title-card admin-title" th:text="#{stats.admin.title}">KonnectAndGo Admin Dashboard</div>
 
     <div class="admin-section-1">
         <section class="stats-chart-card">
-            <h2 class="chart-title">CO2 saved (estimate)</h2>
-            <p class="chart-subtitle">All users</p>
+            <h2 class="chart-title" th:text="#{stats.admin.co2}">CO2 saved (estimate)</h2>
+            <p class="chart-subtitle" th:text="#{stats.admin.co2.sub}">All users</p>
             <div class="period-btns">
-                <button class="period-btn active" data-period="month">Month</button>
-                <button class="period-btn"         data-period="day">Day</button>
-                <button class="period-btn"         data-period="quarter">Quarterly</button>
+                <button class="period-btn active" data-period="month" th:text="#{stats.period.month}">Month</button>
+                <button class="period-btn"         data-period="day" th:text="#{stats.period.day}">Day</button>
+                <button class="period-btn"         data-period="quarter" th:text="#{stats.period.quarter}">Quarterly</button>
             </div>
             <canvas id="adminCo2Chart"></canvas>
         </section>
 
         <section class="stats-chart-card group-size-card">
-            <h2 class="chart-title">Average Group Size</h2>
+            <h2 class="chart-title" th:text="#{stats.avg.group}">Average Group Size</h2>
             <p class="group-size-number" th:text="${#numbers.formatDecimal(adminStats.averageGroupSize(), 1, 1)}">0.0</p>
             <div class="people-icons" id="peopleIcons"></div>
         </section>
@@ -68,13 +68,13 @@
 
     <div class="admin-section-2">
         <section class="stats-chart-card">
-            <h2 class="chart-title">Transport Mode Usage</h2>
+            <h2 class="chart-title" th:text="#{stats.transport}">Transport Mode Usage</h2>
             <canvas id="transportChart"></canvas>
         </section>
 
         <section class="stats-chart-card">
-            <h2 class="chart-title">Activity Popularity</h2>
-            <p class="chart-subtitle">By number of people joined</p>
+            <h2 class="chart-title" th:text="#{stats.activity}">Activity Popularity</h2>
+            <p class="chart-subtitle" th:text="#{stats.activity.sub}">By number of people joined</p>
             <canvas id="activityChart"></canvas>
         </section>
     </div>

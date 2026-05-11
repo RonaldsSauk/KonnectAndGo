@@ -24,8 +24,8 @@
 <div style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 40px); width: 440px;" class="greeting-bubble-container">
     <div class="greeting-bubble" style="display: flex; align-items: center; justify-content: space-between;">
         <div style="flex: 1;">
-            <h1 class="welcome-heading" style="margin: 0; margin-bottom: 4px; color: var(--color-accent);">Hello, <span th:text="${firstName}">User</span>!</h1>
-            <h2 class="page-heading map-subtitle" style="margin: 0;">Here are some ongoing events</h2>
+            <h1 class="welcome-heading" style="margin: 0; margin-bottom: 4px; color: var(--color-accent);"><span th:text="#{map.greeting}">Hello,</span> <span th:text="${firstName}">User</span>!</h1>
+            <h2 class="page-heading map-subtitle" style="margin: 0;" th:text="#{map.ongoing.events}">Here are some ongoing events</h2>
         </div>
     </div>
 </div>

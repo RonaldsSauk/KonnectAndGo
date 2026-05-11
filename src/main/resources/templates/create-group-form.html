@@ -21,7 +21,7 @@
 
 <main class="page-content create-group-page">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-        <h1 class="form-title" style="margin: 0;">Host a Travel Group</h1>
+        <h1 class="form-title" style="margin: 0;" th:text="#{create.group.heading}">Host a Travel Group</h1>
         <div th:if="${transport != null}" style="font-size: 2rem;" th:switch="${transport}">
             <span th:case="'CAR'">🚗</span>
             <span th:case="'BUS'">🚌</span>
@@ -37,7 +37,7 @@
           class="create-group-form" novalidate>
 
         <fieldset class="endpoint" data-role="start" th:attr="hidden=${start == null} ? 'hidden' : null">
-            <legend>Starting point</legend>
+            <legend th:text="#{create.group.start}">Starting point</legend>
 
             <!-- Read-only display if pre-filled from URL -->
             <div th:if="${start != null and start != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
@@ -56,15 +56,15 @@
             <div th:if="${start == null or start == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="startMode" value="event"
-                              th:checked="${!startEndpoint.addressBased}"> <span>📍 Event</span></label>
+                              th:checked="${!startEndpoint.addressBased}"> <span th:text="#{create.group.mode.event}">📍 Event</span></label>
                 <label><input type="radio" name="startMode" value="custom"
-                              th:checked="${startEndpoint.addressBased}"> <span>🏠 Address</span></label>
-                <label><input type="radio" name="startMode" value="map"> <span>🗺️ Map</span></label>
+                              th:checked="${startEndpoint.addressBased}"> <span th:text="#{create.group.mode.address}">🏠 Address</span></label>
+                <label><input type="radio" name="startMode" value="map"> <span th:text="#{create.group.mode.map}">🗺️ Map</span></label>
             </div>
 
             <div class="mode-panel mode-event">
                 <select name="startEventId" class="form-input">
-                    <option value="">— select an event —</option>
+                    <option value="" th:text="#{create.group.select.event}">— select an event —</option>
                     <option th:each="e : ${events}"
                             th:value="${e.eventId}"
                             th:text="${e.description}"
@@ -76,7 +76,7 @@
                 <div class="address-row">
                     <input type="text" name="startAddress" class="form-input address-input"
                            th:value="${startEndpoint.customLocation}"
-                           placeholder="Enter starting address" autocomplete="off">
+                           th:placeholder="#{create.group.start.placeholder}" placeholder="Enter starting address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
                 <p class="address-feedback" aria-live="polite"></p>
@@ -92,7 +92,7 @@
         </fieldset>
 
         <fieldset class="endpoint" data-role="dest" th:attr="hidden=${dest == null} ? 'hidden' : null">
-            <legend>Destination</legend>
+            <legend th:text="#{create.group.dest}">Destination</legend>
 
             <!-- Read-only display if pre-filled from URL -->
             <div th:if="${dest != null and dest != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
@@ -111,15 +111,15 @@
             <div th:if="${dest == null or dest == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="destMode" value="event"
-                              th:checked="${!destEndpoint.addressBased}"> <span>📍 Event</span></label>
+                              th:checked="${!destEndpoint.addressBased}"> <span th:text="#{create.group.mode.event}">📍 Event</span></label>
                 <label><input type="radio" name="destMode" value="custom"
-                              th:checked="${destEndpoint.addressBased}"> <span>🏠 Address</span></label>
-                <label><input type="radio" name="destMode" value="map"> <span>🗺️ Map</span></label>
+                              th:checked="${destEndpoint.addressBased}"> <span th:text="#{create.group.mode.address}">🏠 Address</span></label>
+                <label><input type="radio" name="destMode" value="map"> <span th:text="#{create.group.mode.map}">🗺️ Map</span></label>
             </div>
 
             <div class="mode-panel mode-event">
                 <select name="destEventId" class="form-input">
-                    <option value="">— select an event —</option>
+                    <option value="" th:text="#{create.group.select.event}">— select an event —</option>
                     <option th:each="e : ${events}"
                             th:value="${e.eventId}"
                             th:text="${e.description}"
@@ -131,7 +131,7 @@
                 <div class="address-row">
                     <input type="text" name="destAddress" class="form-input address-input"
                            th:value="${destEndpoint.customLocation}"
-                           placeholder="Enter destination address" autocomplete="off">
+                           th:placeholder="#{create.group.dest.placeholder}" placeholder="Enter destination address" autocomplete="off">
                     <button type="button" class="btn btn-secondary validate-btn">Validate</button>
                 </div>
                 <p class="address-feedback" aria-live="polite"></p>
@@ -149,7 +149,7 @@
         <input type="hidden" name="transport" th:value="${transport}" th:if="${transport != null}">
 
         <div class="form-group" th:if="${transport == null}">
-            <label for="transport-select">Transport:</label>
+            <label for="transport-select" th:text="#{create.group.transport}">Transport:</label>
             <select id="transport-select" name="transport" class="form-input" required>
                 <option th:each="t : ${transportTypes}"
                         th:value="${t}"
@@ -158,14 +158,14 @@
         </div>
 
         <div id="seats-group" class="form-group" hidden>
-            <label for="availableSeats">Available Seats:</label>
+            <label for="availableSeats" th:text="#{create.group.seats}">Available Seats:</label>
             <input type="number" id="availableSeats" name="availableSeats"
                    min="1" max="7" value="3" class="form-input">
-            <span class="form-hint">Total seats including driver</span>
+            <span class="form-hint" th:text="#{create.group.seats.hint}">Total seats including driver</span>
         </div>
 
         <div class="form-group">
-            <label for="departureTime">Estimated Departure Time:</label>
+            <label for="departureTime" th:text="#{create.group.departure}">Estimated Departure Time:</label>
             <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
         </div>
 
@@ -181,9 +181,9 @@
         </script>
 
         <div class="form-group">
-            <label for="notes">Notes (Optional):</label>
+            <label for="notes" th:text="#{create.group.notes}">Notes (Optional):</label>
             <textarea id="notes" name="notes" class="form-input"
-                      placeholder="E.g., Need to stop for gas, prefer quiet ride…"></textarea>
+                      th:placeholder="#{create.group.notes.placeholder}" placeholder="E.g., Need to stop for gas, prefer quiet ride…"></textarea>
         </div>
 
         <p id="form-error" class="form-error" role="alert" hidden></p>
@@ -192,18 +192,18 @@
     <div id="map-overlay" hidden>
         <div id="map-picker"></div>
         <div id="map-overlay-bar">
-            <div id="map-selected-address">Tap the map to select a location</div>
+            <div id="map-selected-address" th:text="#{create.group.tap.map}">Tap the map to select a location</div>
             <div style="display:flex; gap:8px; align-items:center;">
-                <button type="button" id="map-cancel-btn" class="btn btn-secondary" style="padding: 10px 16px; min-width: 70px;">Cancel</button>
-                <button type="button" id="map-confirm-btn" class="btn btn-success" style="padding: 10px 16px; min-width: 100px;" disabled>Confirm</button>
+                <button type="button" id="map-cancel-btn" class="btn btn-secondary" style="padding: 10px 16px; min-width: 70px;" th:text="#{create.group.btn.cancel}">Cancel</button>
+                <button type="button" id="map-confirm-btn" class="btn btn-success" style="padding: 10px 16px; min-width: 100px;" disabled th:text="#{create.group.btn.confirm}">Confirm</button>
             </div>
         </div>
     </div>
 </main>
 
 <div class="form-actions">
-    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
-    <button type="submit" form="create-group-form" class="btn btn-success">Create Group</button>
+    <a href="javascript:history.back()" class="btn btn-secondary" th:text="#{create.group.btn.cancel}">Cancel</a>
+    <button type="submit" form="create-group-form" class="btn btn-success" th:text="#{create.group.btn.create}">Create Group</button>
 </div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
@@ -416,7 +416,7 @@
         }
 
         // Reset UI
-        document.getElementById('map-selected-address').textContent = 'Tap the map to select a location';
+        document.getElementById('map-selected-address').textContent = document.getElementById('map-selected-address').dataset.defaultText || 'Tap the map to select a location';
         document.getElementById('map-confirm-btn').disabled = true;
         pendingPick = null;
     }
