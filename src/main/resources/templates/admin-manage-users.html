@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Manage Users – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/admin" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content">
+    <h1 class="page-heading">👥 Manage Users</h1>
+
+    <!-- Statistics -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-value" th:text="${#lists.size(users)}">0</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${superadminCount}">0</div>
+            <div class="stat-label">Superadmins</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${adminCount}">0</div>
+            <div class="stat-label">Admins</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${moderatorCount}">0</div>
+            <div class="stat-label">Moderators</div>
+        </div>
+    </div>
+
+    <!-- Users List -->
+    <h2 class="section-heading">Users</h2>
+
+    <div th:if="${#lists.isEmpty(users)}" class="empty-state">
+        <p>No users found</p>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(users)}" class="user-list">
+        <div th:each="user : ${users}" class="user-card">
+            <div class="user-card-header">
+                <div class="user-card-info">
+                    <span class="user-card-name" th:text="${user.firstName + ' ' + user.lastName}">User Name</span>
+                    <span class="user-card-email" th:text="${user.email}">user@student.kdg.be</span>
+                </div>
+                <span th:class="'role-badge role-' + ${#strings.toLowerCase(user.role.toString())}"
+                      th:text="${user.role}">ROLE</span>
+            </div>
+            <div class="user-card-actions">
+                <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
+                    <select class="role-select" onchange="submitRoleForm(this)">
+                        <option value="">— Change role —</option>
+                        <option th:each="role : ${userRoles}"
+                                th:value="${role}"
+                                th:selected="${user.role == role}"
+                                th:text="${role}">ROLE</option>
+                    </select>
+                </form>
+                <span class="current-user" th:if="${user.userId == currentUserId}">You</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/admin.js}"></script>
+
+</body>
+</html>
