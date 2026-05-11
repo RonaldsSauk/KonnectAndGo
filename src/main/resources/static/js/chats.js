@@ -1,6 +1,7 @@
 const modal = document.getElementById('createChatModal');
 const reportModal = document.getElementById('reportChatModal');
 const membersModal = document.getElementById('chatMembersModal');
+const addMembersModal = document.getElementById('addMembersModal');
 const confirmRemoveModal = document.getElementById('confirmRemoveModal');
 let reportingChatId = null;
 
@@ -9,6 +10,7 @@ const currentUserId = parseInt(pageData.dataset.currentUserId);
 
 let pendingRemovalChatId = null;
 let pendingRemovalUserId = null;
+let currentViewingChatId = null;
 
 document.getElementById('openCreateChat').addEventListener('click', () => modal.classList.add('open'));
 
@@ -157,6 +159,7 @@ document.getElementById('confirmReport').addEventListener('click', async () => {
 // Members modal handlers
 async function loadAndShowMembers(chatId) {
     try {
+        currentViewingChatId = chatId;
         const res = await fetch(`/api/chats/${chatId}/members`);
         if (res.ok) {
             const members = await res.json();
@@ -233,10 +236,123 @@ if (closeMembersBtn) {
     });
 }
 
+const addMembersBtn = document.getElementById('addMembersBtn');
+if (addMembersBtn) {
+    addMembersBtn.addEventListener('click', async () => {
+        if (membersModal) {
+            membersModal.classList.remove('open');
+        }
+        await loadAndShowAddMembersModal(currentViewingChatId);
+    });
+}
+
 if (membersModal) {
     membersModal.addEventListener('click', (e) => {
         if (e.target === membersModal) {
             membersModal.classList.remove('open');
+        }
+    });
+}
+
+// Add members modal handlers
+let allUsers = [];
+let currentChatMembers = [];
+
+async function loadAndShowAddMembersModal(chatId) {
+    try {
+        const memberRes = await fetch(`/api/chats/${chatId}/members`);
+        if (!memberRes.ok) return;
+        currentChatMembers = await memberRes.json();
+
+        const usersRes = await fetch('/api/chats/users');
+        if (!usersRes.ok) return;
+        allUsers = await usersRes.json();
+
+        renderAvailableUsers();
+        if (addMembersModal) {
+            addMembersModal.classList.add('open');
+        }
+    } catch (err) {
+        console.error('Error loading users:', err);
+    }
+}
+
+function renderAvailableUsers(filter = '') {
+    const userList = document.getElementById('userList');
+    userList.innerHTML = '';
+
+    const currentMemberIds = currentChatMembers.map(m => m.userId);
+    const availableUsers = allUsers.filter(user =>
+        !currentMemberIds.includes(user.userId) &&
+        user.firstName &&
+        (user.firstName.toLowerCase().includes(filter.toLowerCase()) ||
+         user.lastName.toLowerCase().includes(filter.toLowerCase()) ||
+         user.email.toLowerCase().includes(filter.toLowerCase()))
+    );
+
+    if (availableUsers.length === 0) {
+        userList.innerHTML = '<li style="color:var(--color-muted); text-align:center; padding:20px;">No available users</li>';
+        return;
+    }
+
+    availableUsers.forEach(user => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--color-bg); border-radius:12px; padding:10px 14px; cursor:pointer;';
+        li.innerHTML = `
+            <span>
+                <strong>${user.firstName} ${user.lastName}</strong>
+                <small style="color:var(--color-muted); margin-left:8px;">${user.email}</small>
+            </span>
+            <button style="background:none; border:none; color:var(--color-accent); cursor:pointer; font-size:1.2rem; padding:4px;">+</button>
+        `;
+        li.addEventListener('click', async () => {
+            await addMemberToChat(currentViewingChatId, user.userId);
+            currentChatMembers.push(user);
+            renderAvailableUsers(document.getElementById('userSearchInput').value);
+        });
+        userList.appendChild(li);
+    });
+}
+
+async function addMemberToChat(chatId, userId) {
+    try {
+        const res = await fetch(`/api/chats/${chatId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId })
+        });
+
+        if (!res.ok) {
+            alert('Failed to add member');
+        }
+    } catch (err) {
+        console.error('Error adding member:', err);
+        alert('Error adding member: ' + err.message);
+    }
+}
+
+const userSearchInput = document.getElementById('userSearchInput');
+if (userSearchInput) {
+    userSearchInput.addEventListener('input', (e) => {
+        renderAvailableUsers(e.target.value);
+    });
+}
+
+const cancelAddMembersBtn = document.getElementById('cancelAddMembers');
+if (cancelAddMembersBtn) {
+    cancelAddMembersBtn.addEventListener('click', () => {
+        if (addMembersModal) {
+            addMembersModal.classList.remove('open');
+        }
+        document.getElementById('userSearchInput').value = '';
+    });
+}
+
+if (addMembersModal) {
+    addMembersModal.addEventListener('click', (e) => {
+        if (e.target === addMembersModal) {
+            addMembersModal.classList.remove('open');
+            document.getElementById('userSearchInput').value = '';
         }
     });
 }

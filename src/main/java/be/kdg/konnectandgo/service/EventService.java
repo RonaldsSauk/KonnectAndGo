@@ -3,7 +3,9 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.Event;
 import be.kdg.konnectandgo.domain.EventType;
 import be.kdg.konnectandgo.domain.Location;
+import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.repository.EventRepository;
+import be.kdg.konnectandgo.repository.TravelGroupRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final TravelGroupRepository travelGroupRepository;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository, TravelGroupRepository travelGroupRepository) {
         this.eventRepository = eventRepository;
+        this.travelGroupRepository = travelGroupRepository;
     }
 
     public List<Event> getAllEvents() {
@@ -72,6 +76,13 @@ public class EventService {
     }
 
     public void deleteEventById(Long eventId) {
-        eventRepository.deleteById(eventId);
+        var event = eventRepository.findById(eventId);
+        if (event.isPresent()) {
+            var travelGroups = travelGroupRepository.findByEventRegardlessOfDirection(eventId, null);
+            for (TravelGroup group : travelGroups) {
+                travelGroupRepository.delete(group);
+            }
+            eventRepository.deleteById(eventId);
+        }
     }
 }

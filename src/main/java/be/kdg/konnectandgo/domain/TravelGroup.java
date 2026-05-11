@@ -49,6 +49,7 @@ public class TravelGroup {
     private List<TravelGroupMember> members = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private GroupChat groupChat;
 
     @CreationTimestamp
