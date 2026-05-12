@@ -162,11 +162,30 @@ document.querySelectorAll('.event-list-item').forEach(item => {
             card.className = 'event-detail-card-inline';
             card.dataset.eventId = eventId;
             card.style.cssText = 'margin-top: 0.75rem; padding: 1rem; background: var(--color-surface); border-radius: 16px;';
+
+            // Format times in human-friendly way
+            const formatDate = (isoString) => {
+                if (!isoString) return '';
+                const date = new Date(isoString + 'Z');
+                return date.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            };
+            const formatTimeOnly = (isoString) => {
+                if (!isoString) return '';
+                const date = new Date(isoString + 'Z');
+                return date.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
+            };
+            const dateStr = event.startTime ? formatDate(event.startTime) : '';
+            const startTime = event.startTime ? formatTimeOnly(event.startTime) : '';
+            const endTime = event.endTime ? formatTimeOnly(event.endTime) : '';
+            const timeRange = startTime && endTime ? `${startTime} - ${endTime}` : '';
+
             card.innerHTML = `
                 <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; font-weight: 600; color: var(--color-text);">${event.description}</h3>
-                <p style="margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--color-muted);">
+                <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--color-muted);">
                     <span>📍</span> ${event.location?.address || 'Location not available'}
                 </p>
+                ${dateStr ? `<p style="margin: 0 0 0.25rem 0; font-size: 0.9rem; color: var(--color-muted);"><span>📅</span> ${dateStr}</p>` : ''}
+                ${timeRange ? `<p style="margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--color-muted);"><span>🕐</span> ${timeRange}</p>` : ''}
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                     <a href="/map/event-transport?eventId=${eventId}&direction=to" class="events-btn events-btn-secondary" style="margin: 0; text-decoration: none;">
                         ➡️ ${window.i18n.goingTo}

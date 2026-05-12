@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +33,10 @@ public class Event {
     private Location location;
 
     private boolean verified;
+    private LocalDateTime startTime;
+    private LocalDateTime endTime;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean finished;
 
     private String ownerId;
 
@@ -45,13 +50,16 @@ public class Event {
     @JsonIgnore
     private List<TravelGroup> travelGroupsAsDest = new ArrayList<>();
 
-    public Event(EventType eventType, String hostedBy, String description, Location location, String ownerId) {
+    public Event(EventType eventType, String hostedBy, String description, Location location, String ownerId, LocalDateTime startTime, LocalDateTime endTime) {
         this.eventType = eventType;
         this.hostedBy = hostedBy;
         this.description = description;
         this.verified = false;
         this.location = location;
         this.ownerId = ownerId;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.finished = false;
     }
 
     public void verify() {

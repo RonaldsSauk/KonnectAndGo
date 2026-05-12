@@ -9,6 +9,7 @@ import be.kdg.konnectandgo.repository.TravelGroupRepository;
 
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +29,7 @@ public class EventService {
     }
 
     public List<Event> getVerifiedEvents() {
-        return eventRepository.findAllByVerifiedTrue();
+        return eventRepository.findAllByVerifiedTrueAndFinishedFalse();
     }
 
     public List<Event> getEventsByHost(String hostedBy) {
@@ -36,15 +37,15 @@ public class EventService {
     }
 
     public List<Event> getEventsByOwner(String ownerId) {
-        return eventRepository.findAllByOwnerId(ownerId);
+        return eventRepository.findAllByOwnerIdAndFinishedFalse(ownerId);
     }
 
     public Optional<Event> getEventById(Long eventId) {
         return eventRepository.findById(eventId);
     }
 
-    public Event createEvent(EventType eventType, String hostedBy, String description, Location location, String ownerId) {
-        var event = new Event(eventType, hostedBy, description, location, ownerId);
+    public Event createEvent(EventType eventType, String hostedBy, String description, Location location, String ownerId, LocalDateTime startTime, LocalDateTime endTime) {
+        var event = new Event(eventType, hostedBy, description, location, ownerId, startTime, endTime);
         return eventRepository.save(event);
     }
 
@@ -83,6 +84,14 @@ public class EventService {
                 travelGroupRepository.delete(group);
             }
             eventRepository.deleteById(eventId);
+        }
+    }
+
+    public void markExpiredEvents() {
+        var expiredEvents = eventRepository.findAllByEndTimeBeforeAndFinishedFalse(LocalDateTime.now());
+        for (Event event : expiredEvents) {
+            event.setFinished(true);
+            eventRepository.save(event);
         }
     }
 }

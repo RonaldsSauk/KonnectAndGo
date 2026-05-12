@@ -4,13 +4,36 @@ const eventTypeInput = document.getElementById("eventTypeInput")
 const hostedByInput = document.getElementById("hostedByInput")
 const descriptionInput = document.getElementById("descriptionInput")
 const addressInput = document.getElementById("addressInput")
+const startTimeInput = document.getElementById("startTimeInput")
+const endTimeInput = document.getElementById("endTimeInput")
 
 const addButton = document.getElementById("addButton")
 
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const startDefault = new Date(now.getTime() + 60 * 60 * 1000);
+    const endDefault = new Date(startDefault.getTime() + 120 * 60 * 1000);
+
+    if (!startTimeInput.value) {
+        startTimeInput.value = startDefault.toISOString().slice(0, 16);
+    }
+    if (!endTimeInput.value) {
+        endTimeInput.value = endDefault.toISOString().slice(0, 16);
+    }
+});
+
 async function addNewEvent() {
     // Validate all fields are filled
-    if (!eventTypeInput.value || !hostedByInput.value || !descriptionInput.value || !addressInput.value) {
+    if (!eventTypeInput.value || !hostedByInput.value || !descriptionInput.value || !addressInput.value || !startTimeInput.value || !endTimeInput.value) {
         alert("Please fill in all required fields");
+        return;
+    }
+
+    // Validate end time is after start time
+    const startTime = new Date(startTimeInput.value);
+    const endTime = new Date(endTimeInput.value);
+    if (endTime <= startTime) {
+        alert("Event end time must be after start time");
         return;
     }
 
@@ -42,7 +65,9 @@ async function addNewEvent() {
                     address: geocodeData.address,
                     latitude: geocodeData.latitude,
                     longitude: geocodeData.longitude
-                }
+                },
+                startTime: startTimeInput.value,
+                endTime: endTimeInput.value
             })
         })
 
