@@ -36,7 +36,9 @@ public class EventController {
                         event.getHostedBy(),
                         event.getDescription(),
                         event.getLocation(),
-                        event.isVerified()
+                        event.isVerified(),
+                        event.getStartTime(),
+                        event.getEndTime()
                 )).toList());
         return mav;
     }
@@ -51,7 +53,9 @@ public class EventController {
                 event.getHostedBy(),
                 event.getDescription(),
                 event.getLocation(),
-                event.isVerified()
+                event.isVerified(),
+                event.getStartTime(),
+                event.getEndTime()
         )).orElseThrow());
 
         return mav;
@@ -61,7 +65,7 @@ public class EventController {
     public ModelAndView newEvent() {
         var mav = new ModelAndView();
         mav.setViewName("new-event");
-        mav.addObject("newEventViewModel", new NewEventViewModel(EventType.LECTURE, "", "", new Location("",0.0d,0.0d), false));
+        mav.addObject("newEventViewModel", new NewEventViewModel(EventType.LECTURE, "", "", new Location("",0.0d,0.0d), false, null, null));
         return mav;
     }
 
@@ -79,7 +83,9 @@ public class EventController {
                 newEventViewModel.hostedBy(),
                 newEventViewModel.description(),
                 newEventViewModel.location(),
-                ownerId);
+                ownerId,
+                newEventViewModel.startTime(),
+                newEventViewModel.endTime());
         return new ModelAndView("redirect:/event?id=" + event.getEventId());
     }
 }

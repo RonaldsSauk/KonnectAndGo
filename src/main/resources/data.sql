@@ -4,12 +4,12 @@ VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatic
        ('mock-lucas', 'Lucas',     'Willems',  '2003-01-05', 'Applied Informatics', 'lucas.willems@student.kdg.be',    'USER', true, false, false, '2025-07-10 10:00:00'),
        ('mock-sofie', 'Sofie',     'Janssens', '2002-11-11', 'Multimedia',          'sofie.janssens@student.kdg.be',   'USER', true, false, false, '2025-08-20 10:00:00');
 
-INSERT INTO events (event_type, hosted_by, description, address, latitude, longitude, verified)
-VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true),
-       ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true),
-       ('PARTY', 'Social Committee', 'Weekend Party Night', 'Groenplaats 20, Antwerp', 51.2208, 4.4006, true),
-       ('OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', 51.2133, 4.4146, false),
-       ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', 51.2211, 4.4103, false);
+INSERT INTO events (event_type, hosted_by, description, address, latitude, longitude, verified, start_time, end_time, finished)
+VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-15 18:00:00', '2026-05-15 20:00:00', false),
+       ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-16 10:00:00', '2026-05-16 12:00:00', false),
+       ('PARTY', 'Social Committee', 'Weekend Party Night', 'Groenplaats 20, Antwerp', 51.2208, 4.4006, true, '2026-05-17 20:00:00', '2026-05-17 23:00:00', false),
+       ('OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', 51.2133, 4.4146, false, '2026-05-20 19:00:00', '2026-05-20 21:00:00', false),
+       ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', 51.2211, 4.4103, false, '2026-05-21 18:00:00', '2026-05-21 22:00:00', false);
 
 UPDATE users SET role='ADMIN' WHERE email='maxim.cepoi@student.kdg.be';
 UPDATE users SET role='SUPERADMIN' WHERE email='alexander.orodoc@student.kdg.be';
@@ -23,3 +23,4 @@ VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),
        ('Abuse of group moderation features', 'REJECTED', 2, 1);
 
 select * from group_chats;
+select * from events;
