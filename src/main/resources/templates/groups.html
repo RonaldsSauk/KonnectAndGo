@@ -8,6 +8,7 @@
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/groups.css}">
+    <link rel="stylesheet" th:href="@{/css/map.css}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
@@ -31,6 +32,16 @@
         <p th:if="${transportType != null}" class="transport-mode"
            th:text="#{groups.going.by} + ' ' + ${transportType.name().toLowerCase()}"></p>
     </div>
+
+    <!-- Past Groups Link -->
+    <ul class="map-list" style="margin-bottom: 24px;">
+        <li>
+            <a th:href="@{/groups/past(start=${start},dest=${dest},transport=${transportType})}" class="map-btn">
+                <span style="font-size: 1.5rem;">⏰</span>
+                <span>Past Groups</span>
+            </a>
+        </li>
+    </ul>
 
     <!-- Groups exist -->
     <div th:if="${not #lists.isEmpty(groups)}" class="groups-container">
@@ -94,7 +105,8 @@
                           class="card-seats"
                           th:text="${groupSeatsDisplay[group.travelGroupId]}"></span>
                     <span th:if="${group.departureTime != null}" class="card-time"
-                          th:text="${group.departureTime}"></span>
+                          th:data-time="${group.departureTime.substring(11, 16)}"
+                          th:data-date="${group.startEvent != null ? group.startEvent.startTime : group.createdAt}"></span>
                 </div>
 
                 <!-- Notes -->
@@ -245,6 +257,27 @@
         document.querySelectorAll('.group-card').forEach(renderCardMap);
     });
 })();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.card-time[data-time]').forEach(function(el) {
+        const timeStr = el.getAttribute('data-time');
+        const dateStr = el.getAttribute('data-date');
+        if (!timeStr) return;
+
+        let display = timeStr;
+
+        // Add date if available
+        if (dateStr) {
+            const date = new Date(dateStr);
+            const dateFormatted = date.toLocaleString('en-US', { month: 'short', day: 'numeric' });
+            display = `${dateFormatted}, ${display}`;
+        }
+
+        el.textContent = display;
+    });
+});
 </script>
 
 </body>

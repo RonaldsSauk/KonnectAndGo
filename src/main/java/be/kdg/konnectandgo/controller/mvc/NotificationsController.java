@@ -37,7 +37,7 @@ public class NotificationsController {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.getUserId());
+        List<TravelGroup> hostedGroups = travelGroupService.getActiveGroupsHostedByUser(currentUser.getUserId());
 
         List<JoinRequest> pendingRequests = hostedGroups.stream()
             .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())

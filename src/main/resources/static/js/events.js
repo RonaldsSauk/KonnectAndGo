@@ -9,16 +9,26 @@ const endTimeInput = document.getElementById("endTimeInput")
 
 const addButton = document.getElementById("addButton")
 
+function formatLocalDateTime(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    if (!startTimeInput || !endTimeInput) return;
+
     const now = new Date();
-    const startDefault = new Date(now.getTime() + 60 * 60 * 1000);
-    const endDefault = new Date(startDefault.getTime() + 120 * 60 * 1000);
+    const endDefault = new Date(now.getTime() + 120 * 60 * 1000);
 
     if (!startTimeInput.value) {
-        startTimeInput.value = startDefault.toISOString().slice(0, 16);
+        startTimeInput.value = formatLocalDateTime(now);
     }
     if (!endTimeInput.value) {
-        endTimeInput.value = endDefault.toISOString().slice(0, 16);
+        endTimeInput.value = formatLocalDateTime(endDefault);
     }
 });
 
