@@ -258,7 +258,7 @@ html.light-mode .btn-ghost {
 /* ── Bottom action bar ─────────────────────────────────────── */
 .bottom-action-bar {
     position: fixed;
-    bottom: 68px;
+    bottom: 130px;
     left: 0;
     right: 0;
     padding: 10px 20px 12px;

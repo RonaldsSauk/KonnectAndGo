@@ -51,6 +51,18 @@
             </div>
         </div>
 
+        <div class="form-card">
+            <div class="form-field">
+                <label for="startTimeInput" class="form-label">Event Start Time *</label>
+                <input type="datetime-local" id="startTimeInput" class="form-input" required>
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-field">
+                <label for="endTimeInput" class="form-label">Event End Time *</label>
+                <input type="datetime-local" id="endTimeInput" class="form-input" required>
+            </div>
+        </div>
+
         <div style="padding: 1rem; background: rgba(255, 211, 105, 0.1); border-radius: 8px; font-size: 0.85rem; color: var(--color-muted); margin-bottom: 1rem;">
             <strong th:text="#{newevent.required}">Required fields: Event Type, Hosted By, Description, and Address</strong>
         </div>

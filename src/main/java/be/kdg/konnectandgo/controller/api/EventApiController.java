@@ -61,7 +61,9 @@ public class EventApiController {
                 dto.hostedBy(),
                 dto.description(),
                 dto.location(),
-                ownerId
+                ownerId,
+                dto.startTime(),
+                dto.endTime()
         );
 
         return new ResponseEntity<>(
