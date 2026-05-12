@@ -107,6 +107,54 @@ public class GroupsController {
         return "groups";
     }
 
+    @GetMapping("/past")
+    @Transactional
+    public String showPastGroups(
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String dest,
+            @RequestParam(required = false) String transport,
+            Model model,
+            @AuthenticationPrincipal OidcUser oidcUser,
+            HttpServletRequest request) {
+
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = currentUser.getUserId();
+
+        GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
+        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+
+        TransportType transportType = transport != null && !transport.isEmpty()
+                ? TransportType.valueOf(transport.toUpperCase())
+                : null;
+
+        List<TravelGroup> finishedGroups = travelGroupService.getFinishedFilteredGroups(
+                startEndpoint.getEventId(), destEndpoint.getEventId(), transportType);
+
+        Locale locale = localeResolver.resolveLocale(request);
+        String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
+        Map<Long, String> groupSeatsDisplay = new HashMap<>();
+        for (TravelGroup group : finishedGroups) {
+            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
+                int availableSeats = group.getAvailableSeats() - group.getMembers().size();
+                groupSeatsDisplay.put(group.getTravelGroupId(),
+                        availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
+            }
+        }
+
+        model.addAttribute("groups", finishedGroups);
+        model.addAttribute("groupSeatsDisplay", groupSeatsDisplay);
+        model.addAttribute("start", start);
+        model.addAttribute("dest", dest);
+        model.addAttribute("startEndpoint", startEndpoint);
+        model.addAttribute("destEndpoint", destEndpoint);
+        model.addAttribute("transportType", transportType);
+        model.addAttribute("currentUserId", userId);
+        model.addAttribute("events", eventService.getVerifiedEvents());
+
+        return "past-groups";
+    }
+
 
     @GetMapping("/create-form")
     public String showCreateForm(

@@ -63,6 +63,9 @@ public class TravelGroup {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean finished;
+
 
     public void addMember(User user) {
         TravelGroupMember member = new TravelGroupMember(user, this);
