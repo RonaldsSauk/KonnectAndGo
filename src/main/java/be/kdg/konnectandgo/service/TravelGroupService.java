@@ -70,9 +70,34 @@ public class TravelGroupService {
         return travelGroupRepository.findFiltered(startEvent, destEvent, transportType);
     }
 
+    public List<TravelGroup> getFinishedFilteredGroups(Long startEventId, Long destEventId, TransportType transportType) {
+        Event startEvent = startEventId != null
+                ? eventService.getEventById(startEventId).orElse(null)
+                : null;
+        Event destEvent = destEventId != null
+                ? eventService.getEventById(destEventId).orElse(null)
+                : null;
+
+        if (startEvent == null && destEvent == null && transportType == null) {
+            return travelGroupRepository.findAllFinished();
+        }
+
+        // If only one event is provided, fetch groups regardless of direction (start or dest)
+        if ((startEvent != null && destEvent == null) || (startEvent == null && destEvent != null)) {
+            Long eventId = startEvent != null ? startEvent.getEventId() : destEvent.getEventId();
+            return travelGroupRepository.findFinishedByEventRegardlessOfDirection(eventId, transportType);
+        }
+
+        return travelGroupRepository.findAllFinished();
+    }
+
 
     public List<TravelGroup> getGroupsHostedByUser(Long userId) {
         return travelGroupRepository.findByHostUserId(userId);
+    }
+
+    public List<TravelGroup> getActiveGroupsHostedByUser(Long userId) {
+        return travelGroupRepository.findActiveByHostUserId(userId);
     }
 
 

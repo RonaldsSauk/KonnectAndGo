@@ -21,7 +21,8 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.destEvent " +
            "WHERE (:transportType IS NULL OR g.transportType = :transportType) " +
            "AND (:startEvent IS NULL OR g.startEvent = :startEvent) " +
-           "AND (:destEvent IS NULL OR g.destEvent = :destEvent)")
+           "AND (:destEvent IS NULL OR g.destEvent = :destEvent) " +
+           "AND g.finished = false")
     List<TravelGroup> findFiltered(@Param("startEvent") Event startEvent,
                                    @Param("destEvent") Event destEvent,
                                    @Param("transportType") TransportType transportType);
@@ -32,7 +33,8 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.host " +
            "LEFT JOIN FETCH g.groupChat " +
            "LEFT JOIN FETCH g.startEvent " +
-           "LEFT JOIN FETCH g.destEvent")
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE g.finished = false")
     List<TravelGroup> findAllWithDetails();
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
@@ -64,8 +66,45 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.startEvent " +
            "LEFT JOIN FETCH g.destEvent " +
            "WHERE (g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId) " +
-           "AND (:transportType IS NULL OR g.transportType = :transportType)")
+           "AND (:transportType IS NULL OR g.transportType = :transportType) " +
+           "AND g.finished = false")
     List<TravelGroup> findByEventRegardlessOfDirection(@Param("eventId") Long eventId,
                                                         @Param("transportType") TransportType transportType);
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.host.user " +
+           "WHERE g.host.user.userId = :userId " +
+           "AND g.finished = false")
+    List<TravelGroup> findActiveByHostUserId(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.groupChat " +
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE g.finished = true")
+    List<TravelGroup> findAllFinished();
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.groupChat " +
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE (g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId) " +
+           "AND (:transportType IS NULL OR g.transportType = :transportType) " +
+           "AND g.finished = true")
+    List<TravelGroup> findFinishedByEventRegardlessOfDirection(@Param("eventId") Long eventId,
+                                                               @Param("transportType") TransportType transportType);
+
+    @Query("SELECT g FROM TravelGroup g " +
+           "WHERE g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId")
+    List<TravelGroup> findAllByEventRegardlessOfDirection(@Param("eventId") Long eventId);
 
 }

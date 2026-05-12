@@ -92,6 +92,12 @@ public class EventService {
         for (Event event : expiredEvents) {
             event.setFinished(true);
             eventRepository.save(event);
+
+            var relatedGroups = travelGroupRepository.findAllByEventRegardlessOfDirection(event.getEventId());
+            for (TravelGroup group : relatedGroups) {
+                group.setFinished(true);
+                travelGroupRepository.save(group);
+            }
         }
     }
 }
