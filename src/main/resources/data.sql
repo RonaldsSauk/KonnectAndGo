@@ -1,3 +1,6 @@
+ALTER TABLE events ADD COLUMN IF NOT EXISTS finished boolean DEFAULT false NOT NULL;
+ALTER TABLE travel_groups ADD COLUMN IF NOT EXISTS finished boolean DEFAULT false NOT NULL;
+
 INSERT INTO users (original_id, first_name, last_name, birthday, program, email, role, is_active, is_suspended, is_blocked, created_at)
 VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'USER', true, false, false, '2025-03-18 10:00:00'),
        ('mock-emma',  'Emma',      'Peeters',  '2002-08-22', 'Business IT',         'emma.peeters@student.kdg.be',     'USER', true, false, false, '2025-06-01 10:00:00'),
@@ -5,9 +8,9 @@ VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatic
        ('mock-sofie', 'Sofie',     'Janssens', '2002-11-11', 'Multimedia',          'sofie.janssens@student.kdg.be',   'USER', true, false, false, '2025-08-20 10:00:00');
 
 INSERT INTO events (event_type, hosted_by, description, address, latitude, longitude, verified, start_time, end_time, finished)
-VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-15 18:00:00', '2026-05-15 20:00:00', false),
-       ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-16 10:00:00', '2026-05-16 12:00:00', false),
-       ('PARTY', 'Social Committee', 'Weekend Party Night', 'Groenplaats 20, Antwerp', 51.2208, 4.4006, true, '2026-05-17 20:00:00', '2026-05-17 23:00:00', false),
+VALUES ('LECTURE', 'KdG', 'Software Architecture Guest Lecture', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-10 18:00:00', '2026-05-10 20:00:00', true),
+       ('COUNCIL', 'Student Council', 'Student Council Monthly Meeting', 'Nationalestraat 5, Antwerp', 51.2194, 4.4025, true, '2026-05-11 10:00:00', '2026-05-11 12:00:00', true),
+       ('PARTY', 'Social Committee', 'Weekend Party Night', 'Groenplaats 20, Antwerp', 51.2208, 4.4006, true, '2026-05-15 20:00:00', '2026-05-15 23:00:00', false),
        ('OTHER', 'Emma Peeters', 'Boardgame Night', 'Parkstraat 10, Antwerp', 51.2133, 4.4146, false, '2026-05-20 19:00:00', '2026-05-20 21:00:00', false),
        ('OTHER', 'Lucas Willems', 'After Exam Drinks', 'Ossenmarkt 12, Antwerp', 51.2211, 4.4103, false, '2026-05-21 18:00:00', '2026-05-21 22:00:00', false);
 
