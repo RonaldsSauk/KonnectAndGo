@@ -1,0 +1,256 @@
+/* Notifications Page */
+
+.top-bar {
+    justify-content: space-between;
+}
+
+.notifications-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.notifications-header {
+    padding: 0;
+    background: transparent;
+    position: relative;
+    z-index: 10;
+    margin-bottom: 20px;
+}
+
+.notifications-header .page-heading {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--color-text);
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-muted);
+}
+
+/* Review Section */
+.review-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 100px;
+}
+
+.section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    margin: 0 0 8px 0;
+    color: var(--color-muted);
+}
+
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.review-group-card {
+    background: var(--color-surface);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.group-header .group-title {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.group-header .group-route {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    text-align: right;
+}
+
+.members-to-review {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.review-buddy-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.buddy-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.buddy-avatar {
+    font-size: 1.2rem;
+    min-width: 24px;
+}
+
+.buddy-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.star-input-group {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row-reverse;
+}
+
+.star-radio {
+    display: none;
+}
+
+.star-label {
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.15s ease, transform 0.15s ease;
+    user-select: none;
+}
+
+.star-radio:checked ~ .star-label,
+.star-label:hover,
+.star-label:hover ~ .star-label {
+    color: var(--color-accent);
+    transform: scale(1.1);
+}
+
+.star-radio:checked ~ .star-label {
+    transform: scale(1);
+}
+
+.btn-review {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.btn-review:active {
+    opacity: 0.8;
+    transform: scale(0.95);
+}
+
+/* Empty State */
+.empty-state-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    margin-bottom: 100px;
+}
+
+.empty-state {
+    text-align: center;
+}
+
+.empty-message {
+    font-size: 1rem;
+    color: var(--color-muted);
+    margin: 0 0 8px 0;
+    font-weight: 500;
+}
+
+.empty-hint {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+    .notifications-header .page-heading {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+    }
+
+    .subtitle {
+        font-size: 0.8rem;
+    }
+
+    .section-title {
+        font-size: 0.7rem;
+    }
+
+    .review-group-card {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .group-header {
+        margin-bottom: 2px;
+    }
+
+    .review-buddy-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .buddy-name {
+        font-size: 0.85rem;
+    }
+
+    .star-label {
+        font-size: 1.5rem;
+    }
+
+    .btn-review {
+        padding: 8px 12px;
+        font-size: 0.75rem;
+    }
+
+    .empty-message {
+        font-size: 0.95rem;
+    }
+}

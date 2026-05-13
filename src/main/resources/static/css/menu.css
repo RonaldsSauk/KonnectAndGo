@@ -2,18 +2,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-top: 80px;
+    padding-top: 73px;
 }
 
 .menu-nav {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 28px;
+    gap: 17px;
 }
 
 .menu-link {
-    font-size: 1.5rem;
+    font-size: 1.33rem;
     font-weight: 400;
     color: var(--color-text);
     text-decoration: none;
@@ -48,7 +48,7 @@ button.menu-link {
 }
 
 .menu-divider {
-    margin: 15px 0;
+    margin: 10px 0;
     border: none;
     border-top: 1px solid var(--color-bg);
     width: 100%;
