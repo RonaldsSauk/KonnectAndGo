@@ -100,6 +100,9 @@ public class TravelGroupService {
         return travelGroupRepository.findActiveByHostUserId(userId);
     }
 
+    public List<TravelGroup> getFinishedGroupsForUser(Long userId) {
+        return travelGroupRepository.findFinishedGroupsByMemberUserId(userId);
+    }
 
     public Optional<TravelGroup> getTravelGroupById(Long groupId) {
         return travelGroupRepository.findById(groupId);

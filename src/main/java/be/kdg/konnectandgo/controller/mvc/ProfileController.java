@@ -51,8 +51,7 @@ public class ProfileController {
 
         model.addAttribute("user", user);
         model.addAttribute("accountAgeDays", accountAgeDays);
-        model.addAttribute("driverRating", reviewService.getStarRating(user.getUserId(), ReviewType.DRIVER));
-        model.addAttribute("travellerRating", reviewService.getStarRating(user.getUserId(), ReviewType.TRAVELLER));
+        model.addAttribute("buddyRating", reviewService.getStarRating(user.getUserId(), ReviewType.TRAVELLER));
         return "profile";
     }
 

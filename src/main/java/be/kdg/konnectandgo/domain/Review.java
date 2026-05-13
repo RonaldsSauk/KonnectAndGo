@@ -34,14 +34,19 @@ public class Review {
     @Column(nullable = false)
     private ReviewType reviewType;
 
+    @ManyToOne
+    @JoinColumn(name = "travel_group_id", nullable = false)
+    private TravelGroup travelGroup;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
-    public Review(User reviewer, User reviewee, int rating, ReviewType reviewType) {
+    public Review(User reviewer, User reviewee, int rating, ReviewType reviewType, TravelGroup travelGroup) {
         this.reviewer = reviewer;
         this.reviewee = reviewee;
         this.rating = rating;
         this.reviewType = reviewType;
+        this.travelGroup = travelGroup;
     }
 }

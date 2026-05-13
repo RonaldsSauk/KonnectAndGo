@@ -107,4 +107,15 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "WHERE g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId")
     List<TravelGroup> findAllByEventRegardlessOfDirection(@Param("eventId") Long eventId);
 
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.host.user " +
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent " +
+           "WHERE g IN (SELECT DISTINCT tg FROM TravelGroup tg JOIN tg.members tm WHERE tm.user.userId = :userId) " +
+           "AND g.finished = true")
+    List<TravelGroup> findFinishedGroupsByMemberUserId(@Param("userId") Long userId);
+
 }
