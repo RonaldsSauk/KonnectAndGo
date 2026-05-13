@@ -1,4 +1,4 @@
-fetch('/notifications/count')
+fetch('/reviews/count')
     .then(response => response.json())
     .then(count => {
         const badge = document.getElementById('notif-badge');

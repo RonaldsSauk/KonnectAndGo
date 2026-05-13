@@ -1,9 +1,9 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import be.kdg.konnectandgo.domain.JoinRequest;
 import be.kdg.konnectandgo.domain.TravelGroup;
+import be.kdg.konnectandgo.domain.TravelGroupMember;
 import be.kdg.konnectandgo.domain.User;
-import be.kdg.konnectandgo.service.JoinRequestService;
+import be.kdg.konnectandgo.service.ReviewService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,78 +12,73 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping("/notifications")
+@RequestMapping("/reviews")
 public class NotificationsController {
 
-    private final JoinRequestService joinRequestService;
     private final TravelGroupService travelGroupService;
     private final UserService userService;
+    private final ReviewService reviewService;
 
-    public NotificationsController(JoinRequestService joinRequestService,
-                                   TravelGroupService travelGroupService,
-                                   UserService userService) {
-        this.joinRequestService = joinRequestService;
+    public NotificationsController(TravelGroupService travelGroupService,
+                                   UserService userService,
+                                   ReviewService reviewService) {
         this.travelGroupService = travelGroupService;
         this.userService = userService;
+        this.reviewService = reviewService;
     }
 
 
     @GetMapping
     public String showNotifications(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
-        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        List<TravelGroup> hostedGroups = travelGroupService.getActiveGroupsHostedByUser(currentUser.getUserId());
-
-        List<JoinRequest> pendingRequests = hostedGroups.stream()
-            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
-            .collect(Collectors.toList());
-
-        model.addAttribute("pendingRequests", pendingRequests);
-        model.addAttribute("requestCount", pendingRequests.size());
-
-        return "notifications";
-    }
-
-
-    @PostMapping("/{requestId}/accept")
-    public String acceptRequest(@PathVariable Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
-        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        travelGroupService.acceptJoinRequest(requestId, currentUser.getUserId());
-
-        return "redirect:/notifications";
-    }
-
-
-    @PostMapping("/{requestId}/reject")
-    public String rejectRequest(@PathVariable Long requestId, @AuthenticationPrincipal OidcUser oidcUser) {
-        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        travelGroupService.rejectJoinRequest(requestId, currentUser.getUserId());
-
-        return "redirect:/notifications";
-    }
-
-
-    @GetMapping("/count")
-    @ResponseBody
-    public int getPendingRequestCount(@AuthenticationPrincipal OidcUser oidcUser) {
-        var currentUser = userService.getUserByEmail(oidcUser.getEmail());
-        if (currentUser.isEmpty()) {
-            return 0;
+        if (oidcUser == null) {
+            return "redirect:/login";
         }
 
-        List<TravelGroup> hostedGroups = travelGroupService.getGroupsHostedByUser(currentUser.get().getUserId());
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        return (int) hostedGroups.stream()
-            .flatMap(group -> joinRequestService.findPendingRequestsByTravelGroup(group).stream())
-            .count();
+        List<TravelGroup> finishedGroups = travelGroupService.getFinishedGroupsForUser(currentUser.getUserId());
+
+        Map<TravelGroup, List<User>> reviewableGroups = new HashMap<>();
+        for (TravelGroup group : finishedGroups) {
+            List<User> membersToReview = group.getMembers().stream()
+                .map(TravelGroupMember::getUser)
+                .filter(user -> !user.getUserId().equals(currentUser.getUserId()))
+                .filter(user -> !reviewService.hasReviewedInGroup(currentUser.getUserId(), user.getUserId(), group.getTravelGroupId()))
+                .collect(Collectors.toList());
+
+            if (!membersToReview.isEmpty()) {
+                reviewableGroups.put(group, membersToReview);
+            }
+        }
+
+        model.addAttribute("reviewableGroups", reviewableGroups);
+
+        return "reviews";
+    }
+
+
+    @PostMapping("/review")
+    public String submitReview(
+            @RequestParam Long revieweeId,
+            @RequestParam int rating,
+            @RequestParam Long travelGroupId,
+            @AuthenticationPrincipal OidcUser oidcUser) {
+        if (oidcUser == null) {
+            return "redirect:/login";
+        }
+
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        reviewService.submitReview(currentUser.getUserId(), revieweeId, rating, travelGroupId);
+
+        return "redirect:/reviews";
     }
 }
