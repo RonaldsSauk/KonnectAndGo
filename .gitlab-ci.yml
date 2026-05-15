@@ -58,6 +58,8 @@ test_app:
     SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
     GOOGLE_CLIENT_ID: "test-client-id"
     GOOGLE_CLIENT_SECRET: "test-client-secret"
+    MAIL_USERNAME: "konnectandgo@gmail.com"
+    MAIL_PASSWORD: "dummy-test-password"
   script:
     - gradle test --no-daemon
   artifacts:
@@ -95,7 +97,7 @@ deploy_to_vm:
     # Deploy to VM
     - scp -i $SSH_PRIVATE_KEY infra/deploy.sh ubuntu@$VM_IP:/tmp/deploy.sh
     - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD"
-    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/deploy.sh $IMAGE_TAG $DB_IP $DB_PASSWORD '$GOOGLE_CLIENT_ID' '$GOOGLE_CLIENT_SECRET'"
+    - ssh -i $SSH_PRIVATE_KEY ubuntu@$VM_IP "sudo bash /tmp/deploy.sh $IMAGE_TAG $DB_IP $DB_PASSWORD '$GOOGLE_CLIENT_ID' '$GOOGLE_CLIENT_SECRET' '$MAIL_USERNAME' '$MAIL_PASSWORD'"
   only:
     - main
 
