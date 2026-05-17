@@ -73,6 +73,7 @@
 }
 
 .chat-list-icon {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -211,9 +212,13 @@
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     z-index: 100;
-    display: flex;
     gap: 4px;
     padding: 6px;
+    display: none;
+}
+
+.chat-menu.open {
+    display: flex;
 }
 
 .chat-menu-option {
@@ -229,4 +234,284 @@
 
 .chat-menu-option:hover {
     background: var(--color-bg);
+}
+
+/* Unread badge */
+.unread-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 4px;
+    background: #ff3b30;
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    z-index: 20;
+}
+
+.unread-badge.visible {
+    display: inline-flex;
+}
+
+
+/* Search and filter styles */
+#chatSearch {
+    background: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+#chatSearch::placeholder {
+    color: var(--color-muted);
+}
+
+.toggle-group-btn {
+    height: 40px;
+    padding: 10px 14px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+}
+
+.toggle-group-btn:hover {
+    opacity: 0.9;
+}
+
+#dmsContainer,
+#groupsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.section-divider {
+    height: 1px;
+    background: var(--color-bg);
+    margin: 12px 0;
+}
+
+.section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    letter-spacing: 0.05em;
+    margin: 12px 0 8px 0;
+}
+
+/* Modal variants */
+#startConversationOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1001;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+#startConversationOverlay.open {
+    display: flex;
+}
+
+#startConversationOverlay > div {
+    background: var(--color-surface);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    padding: 24px;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#confirmRemoveModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    align-items: flex-end;
+    justify-content: center;
+    display: none;
+    padding: 16px;
+}
+
+#confirmRemoveModal.open {
+    display: flex;
+}
+
+#confirmRemoveModal > div {
+    background: var(--color-surface);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 480px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#groupNameModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1002;
+    align-items: center;
+    justify-content: center;
+    display: none;
+    padding: 16px;
+}
+
+#groupNameModal.open {
+    display: flex;
+}
+
+#groupNameModal > div {
+    background: var(--color-surface);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: var(--color-muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    height: 40px;
+}
+
+.toggle-label-text {
+    font-size: 0.9rem;
+    color: var(--color-text);
+}
+
+.toggle-switch {
+    margin: 0;
+}
+
+.modal-search-input {
+    background: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    width: 100%;
+}
+
+.modal-search-list {
+    list-style: none;
+    overflow-y: auto;
+    max-height: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-button-row {
+    display: flex;
+    gap: 8px;
+}
+
+.modal-button-remove {
+    flex: 1;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.modal-button-cancel {
+    flex: 1;
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.modal-confirmation-text {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.modal-list {
+    list-style: none;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-textarea {
+    background: var(--color-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+}
+
+.page-data-container {
+    display: none;
 }

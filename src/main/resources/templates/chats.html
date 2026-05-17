@@ -7,13 +7,12 @@
     <title>KonnectAndGo – Messages</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
-    <link rel="stylesheet" th:href="@{/css/home.css}">
-    <link rel="stylesheet" th:href="@{/css/map.css}">
+    <link rel="stylesheet" th:href="@{/css/chats-list.css}">
 </head>
 <body>
 
 <header class="top-bar">
-    <a href="/" class="back-btn" aria-label="Go back">
+    <a href="/home" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
     <a href="/menu" class="hamburger-btn" aria-label="Menu">
@@ -24,26 +23,127 @@
 </header>
 
 <main class="page-content">
-    <h2 class="page-heading" style="font-size: 1.75rem; font-weight: 500; color: var(--color-text); margin-bottom: 32px;">Messages</h2>
+    <div class="chats-list-header">
+        <h1 class="page-heading" th:text="#{chats.heading}">Messages</h1>
+        <button class="add-btn" id="openNewChat" aria-label="New Chat">+</button>
+    </div>
 
-    <ul class="map-list">
-        <li>
-            <a href="/friends" class="map-btn">
-                <span style="font-size: 1.5rem;">💬</span>
-                <span>Direct Messages</span>
+    <input type="text" id="chatSearch" class="modal-input" placeholder="Search conversations..."/>
+
+
+    <ul class="chat-list" id="chatList">
+        <li th:each="chat : ${chats}" class="chat-item-container" th:data-chat-id="${chat.groupChatId()}" th:data-is-direct="${chat.isDirect()}">
+            <a class="chat-list-item" th:href="@{/chat/{id}(id=${chat.groupChatId()})}">
+                <span class="chat-list-icon">
+                    <span th:text="${chat.isDirect() ? '💬' : '👥'}"></span>
+                    <span class="unread-badge">0</span>
+                </span>
+                <span th:text="${chat.title()}">Chat Title</span>
             </a>
-        </li>
-        <li>
-            <a href="/groupchats" class="map-btn">
-                <span style="font-size: 1.5rem;">👥</span>
-                <span>Group Chats</span>
-            </a>
+            <button class="chat-menu-btn" aria-label="Chat options">...</button>
+            <div class="chat-menu">
+                <button class="chat-menu-option" data-action="members" aria-label="Members">👥</button>
+                <button class="chat-menu-option" data-action="report" aria-label="Report">🚩</button>
+                <button class="chat-menu-option" data-action="delete" aria-label="Delete">🗑️</button>
+            </div>
         </li>
     </ul>
 </main>
 
+<div id="pageData" th:data-current-user-id="${currentUserId}" class="page-data-container"></div>
+
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
+<!-- New Chat Modal -->
+<div id="startConversationOverlay" onmousedown="if(event.target===this) this.classList.remove('open');"
+     th:data-existing-user-ids="${#strings.listJoin(existingChatUserIds, ',')}">
+    <div>
+        <div class="modal-header">
+            <strong class="modal-heading">New Chat</strong>
+            <button id="closeStartConversation" class="modal-close-btn">✕</button>
+        </div>
+
+        <!-- Toggle for Group Chat -->
+        <div class="toggle-container">
+            <span class="toggle-label-text">Make it a group?</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="groupToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <input id="conversationSearch" type="text" placeholder="Find someone to chat with..." class="modal-search-input"/>
+        <ul id="searchResultsList" class="modal-search-list"></ul>
+    </div>
+</div>
+
+<!-- Report Chat Modal -->
+<div class="modal-overlay" id="reportChatModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Report Chat</h2>
+        <textarea id="reportReason" class="modal-textarea" placeholder="Why are you reporting this chat?"></textarea>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelReport">Cancel</button>
+            <button type="button" class="modal-confirm" id="confirmReport">Report</button>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Members Modal -->
+<div class="modal-overlay" id="chatMembersModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Chat Members</h2>
+        <ul id="chatMembersList" class="modal-list"></ul>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="addMembersBtn">Add Members</button>
+            <button type="type" class="modal-confirm" id="closeChatMembers">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Members Modal -->
+<div class="modal-overlay" id="addMembersModal">
+    <div class="modal-sheet">
+        <h2 class="modal-heading">Add Members</h2>
+        <input type="text" id="userSearchInput" class="modal-input" placeholder="Search users..." />
+        <ul id="userList" class="modal-list"></ul>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelAddMembers">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Remove Member Modal -->
+<div id="confirmRemoveModal">
+    <div>
+        <div class="modal-header">
+            <strong class="modal-heading">Remove Member</strong>
+            <button id="closeConfirmRemoveModal" class="modal-close-btn">✕</button>
+        </div>
+        <p class="modal-confirmation-text">Are you sure you want to remove this member from the chat?</p>
+        <div class="modal-button-row">
+            <button id="confirmRemoveBtn" class="modal-button-remove">Remove</button>
+            <button id="cancelRemoveBtn" class="modal-button-cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Group Name Modal -->
+<div id="groupNameModal">
+    <div>
+        <div class="modal-header">
+            <strong class="modal-heading">Create Group</strong>
+            <button id="closeGroupNameModal" class="modal-close-btn">✕</button>
+        </div>
+        <input type="text" id="groupNameInput" class="modal-input" placeholder="Group name..."/>
+        <div class="modal-button-row">
+            <button id="cancelGroupName" class="modal-button-cancel">Cancel</button>
+            <button id="confirmGroupName" class="modal-button-remove">Create</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/chats.js"></script>
 </body>
 </html>

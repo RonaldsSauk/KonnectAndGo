@@ -25,5 +25,8 @@ VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),
        ('Harassment of fellow traveler', 'RESOLVED', 1, 4),
        ('Abuse of group moderation features', 'REJECTED', 2, 1);
 
-select * from group_chats;
-select * from events;
+-- select * from group_chats;
+-- select * from group_chat_members;
+-- select * from messages;
+-- insert into messages(sender_id, group_chat_group_chat_id, content, message_type, deleted, sent_at)
+-- values (1, 1, 'as', 'TEXT', false, current_timestamp);
