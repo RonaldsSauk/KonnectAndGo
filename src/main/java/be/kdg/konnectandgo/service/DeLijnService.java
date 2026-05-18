@@ -302,9 +302,12 @@ public class DeLijnService {
 
     private Optional<BuiltLeg> buildTransitLeg(int lineNum, RouteStopDto boardStop, RouteStopDto alightStop,
                                                LocalDateTime earliestBoarding) {
-        // Only try directions actually served at the board stop — avoids 404 noise
-        // from lines that exist only in one direction (e.g. express buses).
-        Set<String> dirsAtBoard = getLineDirectionsAtStopCached(boardStop.id()).getOrDefault(lineNum, Set.of("HEEN", "TERUG"));
+        // Prefer directions actually served at the board stop (cached from lijnrichtingen),
+        // but always include both as a safety net — the lijnrichtingen endpoint occasionally
+        // returns incomplete data and we'd rather pay one 404 than miss a valid route.
+        Set<String> dirsAtBoard = new HashSet<>(getLineDirectionsAtStopCached(boardStop.id()).getOrDefault(lineNum, Set.of()));
+        dirsAtBoard.add("HEEN");
+        dirsAtBoard.add("TERUG");
         for (String direction : dirsAtBoard) {
             List<RouteStopDto> lineStops = getStopsForLineCached(lineNum, direction);
             if (lineStops.isEmpty()) continue;
@@ -513,11 +516,13 @@ public class DeLijnService {
     }
 
     private Set<Integer> getLinesForStopCached(String stopId) {
-        return linesForStopCache.get(stopId, () -> getLinesForStop(stopId));
+        Set<Integer> cached = linesForStopCache.get(stopId, () -> getLinesForStop(stopId));
+        return cached != null ? cached : Collections.emptySet();
     }
 
     private Map<Integer, Set<String>> getLineDirectionsAtStopCached(String stopId) {
-        return lineDirectionsAtStopCache.get(stopId, () -> getLineDirectionsAtStop(stopId));
+        Map<Integer, Set<String>> cached = lineDirectionsAtStopCache.get(stopId, () -> getLineDirectionsAtStop(stopId));
+        return cached != null ? cached : Collections.emptyMap();
     }
 
     private Map<Integer, Set<String>> getLineDirectionsAtStop(String stopId) {
@@ -538,10 +543,11 @@ public class DeLijnService {
                     }
                 }
             }
-            return result;
+            // Don't cache empty maps — they pollute future lookups for 12 hours.
+            return result.isEmpty() ? null : result;
         } catch (Exception e) {
             log.debug("Failed to fetch line-directions for stop {}: {}", stopId, e.getMessage());
-            return Collections.emptyMap();
+            return null;
         }
     }
 
@@ -590,10 +596,11 @@ public class DeLijnService {
                     lines.add(l.path("lijnnummer").asInt());
                 }
             }
-            return lines;
+            // Return null on empty so a transient API hiccup isn't cached for 12 hours.
+            return lines.isEmpty() ? null : lines;
         } catch (Exception e) {
             log.warn("Failed to get lines for stop {}: {}", stopId, e.getMessage());
-            return Collections.emptySet();
+            return null;
         }
     }
 

@@ -125,14 +125,14 @@ function buildMap(itinerary, meta) {
         // Transfer walk to next leg
         if (idx + 1 < itinerary.transit.length) {
             const nextBoard = itinerary.transit[idx + 1].boardStop;
-            L.polyline([[alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon]],
+            L.polyline([ [alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon] ],
                        { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
         }
     });
 
     // Walk from last alight to destination
     const lastLeg = itinerary.transit[itinerary.transit.length - 1];
-    L.polyline([[lastLeg.alightStop.lat, lastLeg.alightStop.lon], d],
+    L.polyline([ [lastLeg.alightStop.lat, lastLeg.alightStop.lon], d ],
                { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
 
     map.fitBounds(L.latLngBounds(allBounds), { padding: [24, 24] });
