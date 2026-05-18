@@ -201,6 +201,7 @@ html.light-mode .footer-nav {
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.1s ease;
+    position: relative;
 }
 
 .footer-emoji {
@@ -224,6 +225,21 @@ html.light-mode .footer-nav {
     font-size: 1.2rem;
     line-height: 1;
     user-select: none;
+}
+
+.unread-indicator {
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-danger);
+    border-radius: 50%;
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 8px;
+}
+
+.unread-indicator.active {
+    display: block;
 }
 
 .lang-switcher {

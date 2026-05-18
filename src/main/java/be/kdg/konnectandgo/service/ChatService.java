@@ -195,7 +195,7 @@ public class ChatService {
         if (nonHiddenMembers.isEmpty()) {
             var allMembers = groupChatMemberRepository.findByGroupChat_GroupChatId(chatId);
             for (var m : allMembers) {
-                groupChatMemberRepository.deleteById(m.getId());
+                groupChatMemberRepository.deleteById(m.getGroupChatMemberId());
             }
             groupChatRepository.deleteById(chatId);
         }
@@ -234,7 +234,44 @@ public class ChatService {
             return false;
         }
 
-        groupChatMemberRepository.deleteById(memberToRemove.get().getId());
+        groupChatMemberRepository.deleteById(memberToRemove.get().getGroupChatMemberId());
         return true;
+    }
+
+    public int getUnreadCount(Long userId, Long groupChatId) {
+        var member = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(groupChatId, userId);
+        if (member.isEmpty()) {
+            return 0;
+        }
+
+        var messages = messageRepository.findByGroupChatId(groupChatId);
+        return (int) messages.stream()
+                .filter(m -> m.getSentAt().isAfter(member.get().getLastReadAt()) && !m.getSender().getUserId().equals(userId))
+                .count();
+    }
+
+    @Transactional
+    public void markChatAsRead(Long userId, Long groupChatId) {
+        var member = groupChatMemberRepository.findByGroupChat_GroupChatIdAndUser_UserId(groupChatId, userId);
+        if (member.isPresent()) {
+            member.get().setLastReadAt(java.time.LocalDateTime.now());
+            groupChatMemberRepository.save(member.get());
+        }
+    }
+
+    public List<Long> getChatsWithUnreadMessages(Long userId) {
+        var userChats = groupChatMemberRepository.findByUser_UserId(userId).stream()
+                .filter(member -> !member.isHidden())
+                .map(member -> member.getGroupChat().getGroupChatId())
+                .toList();
+
+        return userChats.stream()
+                .filter(chatId -> getUnreadCount(userId, chatId) > 0)
+                .toList();
+    }
+
+    public java.time.LocalDateTime getLastMessageTime(Long groupChatId) {
+        return messageRepository.findLatestMessageTimeByGroupChatId(groupChatId)
+                .orElse(java.time.LocalDateTime.MIN);
     }
 }

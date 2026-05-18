@@ -129,7 +129,8 @@ public class ChatApiController {
                         m.getUser().getFirstName(),
                         m.getUser().getLastName(),
                         m.getUser().getEmail(),
-                        m.isAdmin()
+                        m.isAdmin(),
+                        m.getLastReadAt()
                 ))
                 .toList();
         return ResponseEntity.ok(memberDtos);
@@ -160,5 +161,21 @@ public class ChatApiController {
         boolean removed = chatService.removeMember(groupChatId, userIdToRemove, currentUser.getUserId());
         if (!removed) return ResponseEntity.status(403).build();
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/unread-counts")
+    public ResponseEntity<List<ChatUnreadCountDto>> getUnreadCounts(@AuthenticationPrincipal OidcUser oidcUser) {
+        if (oidcUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        var currentUser = userService.getUserByEmail(oidcUser.getEmail());
+        if (currentUser.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        var unreadChats = chatService.getChatsWithUnreadMessages(currentUser.get().getUserId());
+        var unreadCounts = unreadChats.stream()
+                .map(chatId -> new ChatUnreadCountDto(chatId, chatService.getUnreadCount(currentUser.get().getUserId(), chatId)))
+                .toList();
+        return ResponseEntity.ok(unreadCounts);
     }
 }

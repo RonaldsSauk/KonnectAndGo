@@ -16,7 +16,7 @@ public class GroupChatMember {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long groupChatMemberId;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
@@ -29,6 +29,7 @@ public class GroupChatMember {
     private boolean isAdmin;
     private LocalDateTime joinedAt;
     private boolean isHidden = false;
+    private LocalDateTime lastReadAt;
 
     public GroupChatMember(User user, GroupChat groupChat) {
         this.user = user;
@@ -36,5 +37,6 @@ public class GroupChatMember {
         this.isAdmin = false;
         this.joinedAt = LocalDateTime.now();
         this.isHidden = false;
+        this.lastReadAt = LocalDateTime.now();
     }
 }
