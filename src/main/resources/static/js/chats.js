@@ -140,14 +140,16 @@ const groupToggle = document.getElementById('groupToggle');
 // New Chat button
 document.getElementById('openNewChat').addEventListener('click', () => {
     startConversationOverlay.classList.add('open');
-    groupToggle.checked = false;
+    groupToggle.classList.remove('active');
     selectedUsersForGroup.clear();
     document.getElementById('conversationSearch').value = '';
     loadAllUsers();
 });
 
 // Toggle handler
-groupToggle.addEventListener('change', () => {
+groupToggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    groupToggle.classList.toggle('active');
     selectedUsersForGroup.clear();
     renderSearchResults(allUsers);
 });
@@ -182,7 +184,7 @@ async function loadAllUsers() {
 function renderSearchResults(users) {
     const resultsList = document.getElementById('searchResultsList');
     resultsList.innerHTML = '';
-    const isGroupMode = groupToggle.checked;
+    const isGroupMode = groupToggle.classList.contains('active');
 
     users.forEach(user => {
         const li = document.createElement('li');
