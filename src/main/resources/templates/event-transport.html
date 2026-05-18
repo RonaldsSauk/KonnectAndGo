@@ -29,7 +29,6 @@
         <li><a th:href="@{/map/event-transit(eventId=${event.eventId},direction=to)}" class="options-btn"><span class="options-icon">🚌</span><span th:text="#{transport.public}">Public Transport</span><span style="margin-left: auto;">🍃</span></a></li>
         <li><a th:href="@{/groups(dest=${event.eventId},transport=BICYCLE)}"          class="options-btn"><span class="options-icon">🚲</span><span th:text="#{transport.bike}">Bike</span><span style="margin-left: auto;">🍃</span></a></li>
         <li><a th:href="@{/groups(dest=${event.eventId},transport=WALK)}"             class="options-btn"><span class="options-icon">🚶</span><span th:text="#{transport.walk}">Walking</span><span style="margin-left: auto;">🍃</span></a></li>
-        <li><a th:href="@{/groups(dest=${event.eventId},transport=TRAIN)}"            class="options-btn"><span class="options-icon">🚇</span><span th:text="#{transport.train}">Train</span><span style="margin-left: auto;">🍃</span></a></li>
     </ul>
 
     <!-- Coming FROM the event: event is the starting point -->
@@ -38,7 +37,6 @@
         <li><a th:href="@{/map/event-transit(eventId=${event.eventId},direction=from)}" class="options-btn"><span class="options-icon">🚌</span><span th:text="#{transport.public}">Public Transport</span><span style="margin-left: auto;">🍃</span></a></li>
         <li><a th:href="@{/groups(start=${event.eventId},transport=BICYCLE)}"          class="options-btn"><span class="options-icon">🚲</span><span th:text="#{transport.bike}">Bike</span><span style="margin-left: auto;">🍃</span></a></li>
         <li><a th:href="@{/groups(start=${event.eventId},transport=WALK)}"             class="options-btn"><span class="options-icon">🚶</span><span th:text="#{transport.walk}">Walking</span><span style="margin-left: auto;">🍃</span></a></li>
-        <li><a th:href="@{/groups(start=${event.eventId},transport=TRAIN)}"            class="options-btn"><span class="options-icon">🚇</span><span th:text="#{transport.train}">Train</span><span style="margin-left: auto;">🍃</span></a></li>
     </ul>
 </main>
 
