@@ -1,6 +1,7 @@
 // WebSocket and unread message handling
-let stompClient = null;
-let unreadCounts = new Map();
+// Use global variables (shared with footer-unread-indicator.js)
+window.stompClient = window.stompClient || null;
+window.unreadCounts = window.unreadCounts || new Map();
 let currentUserId = null;
 
 // Initialize current user ID from page data
@@ -13,10 +14,13 @@ function initCurrentUserId() {
 
 // Connect to WebSocket
 function connectWebSocket() {
+    // Skip if already connecting or connected
+    if (window.stompClient && window.stompClient.connected) return;
+
     const socket = new SockJS('/gs-guide-websocket');
-    stompClient = Stomp.over(socket);
-    stompClient.connect({}, (frame) => {
-        stompClient.subscribe('/user/queue/unread-count', (message) => {
+    window.stompClient = Stomp.over(socket);
+    window.stompClient.connect({}, (frame) => {
+        window.stompClient.subscribe('/user/queue/unread-count', (message) => {
             try {
                 const unreadDto = JSON.parse(message.body);
                 updateUnreadBadge(unreadDto.groupChatId, unreadDto.unreadCount);
@@ -37,9 +41,10 @@ async function loadUnreadCounts() {
         if (response.ok) {
             const unreadList = await response.json();
             unreadList.forEach(item => {
-                unreadCounts.set(item.groupChatId, item.unreadCount);
+                window.unreadCounts.set(item.groupChatId, item.unreadCount);
                 updateUnreadBadge(item.groupChatId, item.unreadCount);
             });
+            updateFooterUnreadIndicator();
         }
     } catch (err) {
         // Silent fail
@@ -60,13 +65,28 @@ function updateUnreadBadge(chatId, count) {
             }
         }
     }
+    updateFooterUnreadIndicator();
+}
+
+// Update footer unread indicator based on any unread messages
+function updateFooterUnreadIndicator() {
+    const unreadDot = document.getElementById('unreadDot');
+    if (!unreadDot) return;
+
+    const hasUnread = Array.from(window.unreadCounts.values()).some(count => count > 0);
+    if (hasUnread) {
+        unreadDot.classList.add('active');
+    } else {
+        unreadDot.classList.remove('active');
+    }
 }
 
 // Mark chat as read when clicking on it
 function markChatAsRead(chatId) {
-    if (stompClient && stompClient.connected) {
-        stompClient.send(`/app/chat/${chatId}/mark-read`, {});
-        unreadCounts.set(chatId, 0);
+    if (window.stompClient && window.stompClient.connected) {
+        window.stompClient.send(`/app/chat/${chatId}/mark-read`, {});
+        window.unreadCounts.set(chatId, 0);
+        updateFooterUnreadIndicator();
     }
 }
 
