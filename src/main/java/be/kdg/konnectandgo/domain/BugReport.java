@@ -36,6 +36,9 @@ public class BugReport {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private boolean resolved = false;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
