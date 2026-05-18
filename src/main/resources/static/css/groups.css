@@ -295,3 +295,10 @@ html.light-mode .btn-ghost {
 }
 
 .member-name { font-weight: 500; color: var(--color-text); }
+
+.member-rating {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    flex-shrink: 0;
+}

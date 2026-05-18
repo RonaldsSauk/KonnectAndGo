@@ -121,6 +121,8 @@
                             <span class="member-avatar">👤</span>
                             <span class="member-name"
                                   th:text="${member.user.firstName + ' ' + member.user.lastName}"></span>
+                            <span class="member-rating"
+                                  th:text="${memberRatings[group.travelGroupId][member.user.userId]}"></span>
                         </div>
                     </div>
                 </div>
