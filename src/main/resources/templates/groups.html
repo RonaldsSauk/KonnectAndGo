@@ -220,6 +220,127 @@
         return map;
     }
 
+    function attachZoom(card, map) {
+        const zin  = card.querySelector('.map-zoom-in');
+        const zout = card.querySelector('.map-zoom-out');
+        if (zin)  zin.addEventListener('click',  function(e) { e.stopPropagation(); map.zoomIn();  });
+        if (zout) zout.addEventListener('click', function(e) { e.stopPropagation(); map.zoomOut(); });
+    }
+
+    const LEG_COLORS = ['#D72323', '#2462ff', '#9b59b6', '#e67e22', '#16a085', '#c0392b'];
+    function legColor(idx) { return LEG_COLORS[idx % LEG_COLORS.length]; }
+
+    async function renderTransitCardMap(card, mapEl, startLat, startLon, endLat, endLon, transport) {
+        try {
+            const url = '/api/delijn/summary?startLat=' + startLat + '&startLon=' + startLon
+                      + '&destLat=' + endLat + '&destLon=' + endLon
+                      + '&transport=' + transport;
+            const r = await fetch(url);
+            // 204 No Content (no itineraries found) and any error → fall back.
+            if (r.status === 204) { console.warn('Transit minimap: 204 from', url); return false; }
+            if (!r.ok)            { console.warn('Transit minimap: HTTP', r.status, 'from', url); return false; }
+            const text = await r.text();
+            if (!text)            { console.warn('Transit minimap: empty body from', url); return false; }
+            const data = JSON.parse(text);
+            const opt = (data.options || [])[0];
+            if (!opt || !opt.transit || opt.transit.length === 0) {
+                console.warn('Transit minimap: no itinerary options for', url, data);
+                return false;
+            }
+            console.log('Transit minimap: rendering', opt.transit.length, 'leg(s),',
+                (opt.transit[0].lineStops || []).length, 'lineStops,',
+                (opt.transit[0].intermediateStops || []).length, 'intermediateStops for', url);
+
+            const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+            const all = [];
+            const s = [startLat, startLon];
+            const e = [endLat, endLon];
+
+            // Walk-to-board (dashed green) + distinct "A" board marker
+            const board = opt.walkToStop.stop;
+            L.polyline([s, [board.lat, board.lon]], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
+            L.marker([board.lat, board.lon], {
+                icon: L.divIcon({
+                    className: 'transit-endpoint-mini',
+                    html: '<div style="background:#48c774;color:#fff;border:2px solid #fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.6rem;box-shadow:0 1px 3px rgba(0,0,0,0.4);">A</div>',
+                    iconSize: [16, 16], iconAnchor: [8, 8]
+                })
+            }).addTo(map).bindTooltip('Board: ' + board.name);
+            all.push(s, [board.lat, board.lon]);
+
+            // Transit legs: full line gray, in-vehicle segment uses per-leg color.
+            // Transfer legs get a numbered boarding marker; alights show ↓ (transfer) or B (final).
+            opt.transit.forEach((leg, idx) => {
+                const color = legColor(idx);
+                const allStops = leg.lineStops || leg.intermediateStops || [];
+                const inVehicle = leg.intermediateStops || [];
+                const allCoords = allStops.map(st => [st.lat, st.lon]);
+                const segCoords = inVehicle.map(st => [st.lat, st.lon]);
+
+                if (allCoords.length >= 2) {
+                    L.polyline(allCoords, { color: '#888', weight: 1.5, opacity: 0.5 }).addTo(map);
+                }
+                if (segCoords.length >= 2) {
+                    L.polyline(segCoords, { color: color, weight: 3.5, opacity: 0.95 })
+                     .addTo(map).bindTooltip('Line ' + leg.lineNumber);
+                }
+                const inVehicleIds = new Set(inVehicle.map(st => st.id));
+                allStops.forEach(st => {
+                    if (inVehicleIds.has(st.id)) return;
+                    L.circleMarker([st.lat, st.lon], { radius: 1.5, color: '#888', weight: 1, fillColor: '#fff', fillOpacity: 1 })
+                     .addTo(map).bindTooltip(st.name);
+                });
+                for (let i = 1; i < inVehicle.length - 1; i++) {
+                    L.circleMarker([inVehicle[i].lat, inVehicle[i].lon], { radius: 2, color: color, weight: 1, fillColor: '#fff', fillOpacity: 1 })
+                     .addTo(map).bindTooltip(inVehicle[i].name);
+                }
+                allCoords.forEach(c => all.push(c));
+
+                if (idx > 0) {
+                    const bs = leg.boardStop;
+                    L.marker([bs.lat, bs.lon], {
+                        icon: L.divIcon({
+                            className: 'transit-endpoint-mini',
+                            html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.6rem;box-shadow:0 1px 3px rgba(0,0,0,0.4);">' + (idx + 1) + '</div>',
+                            iconSize: [16, 16], iconAnchor: [8, 8]
+                        })
+                    }).addTo(map).bindTooltip('Board line ' + leg.lineNumber + ': ' + bs.name);
+                }
+
+                const al = leg.alightStop;
+                const isFinal = (idx + 1 === opt.transit.length);
+                L.marker([al.lat, al.lon], {
+                    icon: L.divIcon({
+                        className: 'transit-endpoint-mini',
+                        html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.6rem;box-shadow:0 1px 3px rgba(0,0,0,0.4);">' + (isFinal ? 'B' : '↓') + '</div>',
+                        iconSize: [16, 16], iconAnchor: [8, 8]
+                    })
+                }).addTo(map).bindTooltip((isFinal ? 'Alight: ' : 'Transfer at: ') + al.name);
+                all.push([al.lat, al.lon]);
+                if (!isFinal) {
+                    const nb = opt.transit[idx + 1].boardStop;
+                    L.polyline([[al.lat, al.lon], [nb.lat, nb.lon]], { color: '#48c774', weight: 3, dashArray: '4 5', opacity: 0.95 })
+                     .addTo(map).bindTooltip('Transfer walk');
+                }
+            });
+
+            // Walk-from-alight to destination
+            const last = opt.transit[opt.transit.length - 1];
+            L.polyline([[last.alightStop.lat, last.alightStop.lon], e], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
+            L.circleMarker(e, { radius: 5, color: '#333', weight: 2, fillColor: '#999', fillOpacity: 1 }).addTo(map);
+            L.circleMarker(s, { radius: 5, color: '#333', weight: 2, fillColor: '#FFD369', fillOpacity: 1 }).addTo(map);
+            all.push(e);
+
+            map.fitBounds(L.latLngBounds(all), { padding: [12, 12] });
+            attachZoom(card, map);
+            return true;
+        } catch (err) {
+            console.warn('Transit minimap failed:', err);
+            return false;
+        }
+    }
+
     async function renderCardMap(card) {
         const mapEl = card.querySelector('.card-map');
         if (!mapEl) return;
@@ -229,6 +350,18 @@
         const endLon = parseFloat(mapEl.dataset.endlon);
         const transport = (mapEl.dataset.transport || '').toUpperCase();
         if (!startLat || !startLon || !endLat || !endLon) { mapEl.style.display = 'none'; return; }
+
+        // Transit modes get a multi-segment map (walk + transit + walk) with stop markers.
+        if (transport === 'BUS' || transport === 'TRAM') {
+            const ok = await renderTransitCardMap(card, mapEl, startLat, startLon, endLat, endLon, transport);
+            if (ok) return;
+            mapEl.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;'
+                + 'font-size:0.8rem;color:var(--color-muted);background:repeating-linear-gradient(45deg,'
+                + 'rgba(255,255,255,0.04),rgba(255,255,255,0.04) 8px,transparent 8px,transparent 16px);'
+                + 'border-radius:8px;text-align:center;padding:0.5rem;">No transit route found<br>(see console)</div>';
+            return;
+        }
+
         try {
             let routeCoords = null, color = '#D72323';
             if (transport === 'CAR') {
@@ -246,12 +379,7 @@
                 color = '#61afef';
             }
             const map = buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color);
-
-            // Attach zoom button handlers
-            const zoomInBtn = card.querySelector('.map-zoom-in');
-            const zoomOutBtn = card.querySelector('.map-zoom-out');
-            if (zoomInBtn) zoomInBtn.addEventListener('click', function(e) { e.stopPropagation(); map.zoomIn(); });
-            if (zoomOutBtn) zoomOutBtn.addEventListener('click', function(e) { e.stopPropagation(); map.zoomOut(); });
+            attachZoom(card, map);
         } catch (_) { mapEl.style.display = 'none'; }
     }
 
