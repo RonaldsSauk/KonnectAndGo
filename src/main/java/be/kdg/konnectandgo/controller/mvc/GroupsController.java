@@ -1,11 +1,14 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.controller.api.dto.CreateGroupRequest;
+import be.kdg.konnectandgo.controller.api.dto.MemberWithRatingDto;
 import be.kdg.konnectandgo.controller.mappers.WebToServiceGroupChatMapper;
+import be.kdg.konnectandgo.domain.ReviewType;
 import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.service.EventService;
+import be.kdg.konnectandgo.service.ReviewService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.context.MessageSource;
@@ -35,16 +38,18 @@ public class GroupsController {
     private final WebToServiceGroupChatMapper webToServiceGroupChatMapper;
     private final MessageSource messageSource;
     private final LocaleResolver localeResolver;
+    private final ReviewService reviewService;
 
     public GroupsController(TravelGroupService travelGroupService, EventService eventService,
                             UserService userService, WebToServiceGroupChatMapper webToServiceGroupChatMapper,
-                            MessageSource messageSource, LocaleResolver localeResolver) {
+                            MessageSource messageSource, LocaleResolver localeResolver, ReviewService reviewService) {
         this.travelGroupService = travelGroupService;
         this.eventService = eventService;
         this.userService = userService;
         this.webToServiceGroupChatMapper = webToServiceGroupChatMapper;
         this.messageSource = messageSource;
         this.localeResolver = localeResolver;
+        this.reviewService = reviewService;
     }
 
 
@@ -75,15 +80,26 @@ public class GroupsController {
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
         Map<Long, String> groupSeatsDisplay = new HashMap<>();
+        Map<Long, Map<Long, String>> memberRatings = new HashMap<>();
+
         for (TravelGroup group : groups) {
             if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
                 int availableSeats = group.getAvailableSeats() - group.getMembers().size();
                 groupSeatsDisplay.put(group.getTravelGroupId(),
                         availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
             }
+
+            // Get ratings for each member in the group
+            Map<Long, String> groupMemberRatings = new HashMap<>();
+            for (var member : group.getMembers()) {
+                String rating = reviewService.getStarRating(member.getUser().getUserId(), ReviewType.TRAVELLER);
+                groupMemberRatings.put(member.getUser().getUserId(), rating);
+            }
+            memberRatings.put(group.getTravelGroupId(), groupMemberRatings);
         }
 
         model.addAttribute("groups", groups);
+        model.addAttribute("memberRatings", memberRatings);
         model.addAttribute("groupSeatsDisplay", groupSeatsDisplay);
         model.addAttribute("start", start);
         model.addAttribute("dest", dest);
@@ -134,15 +150,26 @@ public class GroupsController {
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
         Map<Long, String> groupSeatsDisplay = new HashMap<>();
+        Map<Long, Map<Long, String>> memberRatings = new HashMap<>();
+
         for (TravelGroup group : finishedGroups) {
             if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
                 int availableSeats = group.getAvailableSeats() - group.getMembers().size();
                 groupSeatsDisplay.put(group.getTravelGroupId(),
                         availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
             }
+
+            // Get ratings for each member in the group
+            Map<Long, String> groupMemberRatings = new HashMap<>();
+            for (var member : group.getMembers()) {
+                String rating = reviewService.getStarRating(member.getUser().getUserId(), ReviewType.TRAVELLER);
+                groupMemberRatings.put(member.getUser().getUserId(), rating);
+            }
+            memberRatings.put(group.getTravelGroupId(), groupMemberRatings);
         }
 
         model.addAttribute("groups", finishedGroups);
+        model.addAttribute("memberRatings", memberRatings);
         model.addAttribute("groupSeatsDisplay", groupSeatsDisplay);
         model.addAttribute("start", start);
         model.addAttribute("dest", dest);
