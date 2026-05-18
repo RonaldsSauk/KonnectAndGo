@@ -3,6 +3,7 @@ ALTER TABLE travel_groups ADD COLUMN IF NOT EXISTS finished boolean DEFAULT fals
 
 INSERT INTO users (original_id, first_name, last_name, birthday, program, email, role, is_active, is_suspended, is_blocked, created_at)
 VALUES ('mock-alex',  'Alexander', 'Orodoc',   '2003-05-10', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'USER', true, false, false, '2025-03-18 10:00:00'),
+       ('mock-maxim', 'Maxim',     'Cepoi',    '2005-05-10', 'Applied Informatics', 'maxim.cepoi@student.kdg.be',      'ADMIN',true, false, false, '2025-03-18 10:00:00'),
        ('mock-emma',  'Emma',      'Peeters',  '2002-08-22', 'Business IT',         'emma.peeters@student.kdg.be',     'USER', true, false, false, '2025-06-01 10:00:00'),
        ('mock-lucas', 'Lucas',     'Willems',  '2003-01-05', 'Applied Informatics', 'lucas.willems@student.kdg.be',    'USER', true, false, false, '2025-07-10 10:00:00'),
        ('mock-sofie', 'Sofie',     'Janssens', '2002-11-11', 'Multimedia',          'sofie.janssens@student.kdg.be',   'USER', true, false, false, '2025-08-20 10:00:00');
@@ -25,5 +26,8 @@ VALUES ('Inappropriate language in chat', 'PENDING', 1, 2),
        ('Harassment of fellow traveler', 'RESOLVED', 1, 4),
        ('Abuse of group moderation features', 'REJECTED', 2, 1);
 
-select * from group_chats;
-select * from events;
+-- select * from group_chats;
+-- select * from group_chat_members;
+-- select * from messages;
+-- insert into messages(sender_id, group_chat_group_chat_id, content, message_type, deleted, sent_at)
+-- values (1, 1, 'as', 'TEXT', false, current_timestamp);

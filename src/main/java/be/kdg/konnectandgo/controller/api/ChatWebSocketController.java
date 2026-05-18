@@ -1,7 +1,6 @@
 package be.kdg.konnectandgo.controller.api;
 
-import be.kdg.konnectandgo.controller.api.dto.MessageDto;
-import be.kdg.konnectandgo.controller.api.dto.SendMessageRequest;
+import be.kdg.konnectandgo.controller.api.dto.*;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import org.slf4j.Logger;
@@ -52,6 +51,51 @@ public class ChatWebSocketController {
                     var dto = MessageDto.from(message);
                     log.debug("Broadcasting message {} to /topic/chat/{}", message.getMessageId(), groupChatId);
                     messagingTemplate.convertAndSend("/topic/chat/" + groupChatId, dto);
+
+                    // Send chat list updates and unread count updates to all members
+                    var chatMembers = chatService.getMembersForChat(groupChatId);
+                    var chat = chatService.getGroupChat(groupChatId);
+                    var lastMessageTime = chatService.getLastMessageTime(groupChatId);
+
+                    if (chat.isPresent()) {
+                        var chatTitle = chat.get().getGroupTitle();
+                        var chatListUpdate = new ChatDto(groupChatId, chatTitle, chat.get().isDirect(), lastMessageTime);
+
+                        chatMembers.forEach(member -> {
+                            // Send chat list update
+                            messagingTemplate.convertAndSendToUser(member.getUser().getOriginalId(), "/queue/chat-list-update", chatListUpdate);
+
+                            // Send unread count update to other users
+                            if (!member.getUser().getUserId().equals(user.get().getUserId())) {
+                                int unreadCount = chatService.getUnreadCount(member.getUser().getUserId(), groupChatId);
+                                var unreadDto = new ChatUnreadCountDto(groupChatId, unreadCount);
+                                messagingTemplate.convertAndSendToUser(member.getUser().getOriginalId(), "/queue/unread-count", unreadDto);
+                            }
+                        });
+                    }
                 }, () -> log.warn("sendMessage returned empty for userId={}, groupChatId={}", user.get().getUserId(), groupChatId));
+    }
+
+    @MessageMapping("/chat/{groupChatId}/mark-read")
+    public void markChatAsRead(@DestinationVariable Long groupChatId,
+                               Principal principal) {
+        log.debug("markChatAsRead called: groupChatId={}, principal={}", groupChatId, principal != null ? principal.getName() : "NULL");
+
+        if (principal == null) {
+            log.warn("Principal is null — mark-read rejected");
+            return;
+        }
+
+        var user = userService.getUserByOriginalId(principal.getName());
+        if (user.isEmpty()) {
+            log.warn("User not found for originalId: {} — mark-read rejected", principal.getName());
+            return;
+        }
+
+        chatService.markChatAsRead(user.get().getUserId(), groupChatId);
+        int unreadCount = chatService.getUnreadCount(user.get().getUserId(), groupChatId);
+        var unreadDto = new ChatUnreadCountDto(groupChatId, unreadCount);
+        log.debug("Broadcasting unread count to /topic/chat/{}/unread for user {}: {}", groupChatId, user.get().getUserId(), unreadCount);
+        messagingTemplate.convertAndSendToUser(user.get().getOriginalId(), "/queue/unread-count", unreadDto);
     }
 }
