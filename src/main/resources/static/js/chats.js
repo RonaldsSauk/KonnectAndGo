@@ -28,6 +28,16 @@ function connectWebSocket() {
                 // Ignore parse errors
             }
         });
+
+        window.stompClient.subscribe('/user/queue/chat-list-update', (message) => {
+            try {
+                const chatUpdate = JSON.parse(message.body);
+                handleChatListUpdate(chatUpdate);
+            } catch (e) {
+                console.error('Error parsing chat list update:', e);
+            }
+        });
+
         loadUnreadCounts();
     }, (error) => {
         setTimeout(connectWebSocket, 5000);
@@ -78,6 +88,18 @@ function updateFooterUnreadIndicator() {
         unreadDot.classList.add('active');
     } else {
         unreadDot.classList.remove('active');
+    }
+}
+
+// Handle chat list update from WebSocket (move chat to top)
+function handleChatListUpdate(chatUpdate) {
+    const chatList = document.getElementById('chatList');
+    if (!chatList) return;
+
+    const chatItem = chatList.querySelector(`[data-chat-id="${chatUpdate.groupChatId}"]`);
+    if (chatItem) {
+        // Move the chat item to the top of the list
+        chatList.insertBefore(chatItem, chatList.firstChild);
     }
 }
 

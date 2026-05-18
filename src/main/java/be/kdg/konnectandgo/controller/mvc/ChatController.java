@@ -46,7 +46,8 @@ public class ChatController {
                             .map(m -> m.getUser());
                     if (otherUser.isPresent()) {
                         var u = otherUser.get();
-                        return new ChatDto(chat.getGroupChatId(), u.getFirstName() + " " + u.getLastName(), true);
+                        var lastMessageTime = chatService.getLastMessageTime(chat.getGroupChatId());
+                        return new ChatDto(chat.getGroupChatId(), u.getFirstName() + " " + u.getLastName(), true, lastMessageTime);
                     }
                     return null;
                 })
@@ -57,9 +58,17 @@ public class ChatController {
         // Add group chats
         var groupChats = chatService.getGroupChatsForUser(oidcUser.getEmail());
         var groupChatDtos = groupChats.stream()
-                .map(gc -> new ChatDto(gc.getGroupChatId(), gc.getGroupTitle(), false))
+                .map(gc -> {
+                    var lastMessageTime = chatService.getLastMessageTime(gc.getGroupChatId());
+                    return new ChatDto(gc.getGroupChatId(), gc.getGroupTitle(), false, lastMessageTime);
+                })
                 .toList();
         allChats.addAll(groupChatDtos);
+
+        // Sort all chats by last message time (most recent first)
+        allChats = allChats.stream()
+                .sorted((a, b) -> b.lastMessageTime().compareTo(a.lastMessageTime()))
+                .toList();
 
         var existingChatUserIds = directChats.stream()
                 .flatMap(chat -> chat.getMembers().stream())

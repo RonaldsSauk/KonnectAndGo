@@ -269,4 +269,9 @@ public class ChatService {
                 .filter(chatId -> getUnreadCount(userId, chatId) > 0)
                 .toList();
     }
+
+    public java.time.LocalDateTime getLastMessageTime(Long groupChatId) {
+        return messageRepository.findLatestMessageTimeByGroupChatId(groupChatId)
+                .orElse(java.time.LocalDateTime.MIN);
+    }
 }
