@@ -39,3 +39,6 @@ out/
 
 
 .env
+
+# Dev-only manual SQL seeds (run via psql)
+dev-seed-*.sql
