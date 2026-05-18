@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Manage Bug Reports – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <style>
+        .moderator-page {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            padding: 20px 20px 120px 20px;
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .moderator-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .moderator-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0;
+        }
+
+        .bug-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bug-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(57, 62, 70, 0.4);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+                0 8px 32px rgba(0, 0, 0, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .bug-card:hover {
+            background: rgba(69, 75, 84, 0.55);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+                0 12px 40px rgba(0, 0, 0, 0.25),
+                0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .bug-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .bug-title {
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 1rem;
+            flex: 1;
+        }
+
+        .bug-category {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(156, 39, 176, 0.2);
+            color: #9C27B0;
+            white-space: nowrap;
+        }
+
+        .bug-description {
+            font-size: 0.9rem;
+            color: var(--color-text);
+            line-height: 1.4;
+        }
+
+        .bug-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            color: var(--color-muted);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--color-text);
+            text-align: right;
+        }
+
+        .bug-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .action-form {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-resolve {
+            background: rgba(76, 175, 80, 0.8);
+            color: white;
+        }
+
+        .btn-resolve:hover {
+            background: rgba(76, 175, 80, 1);
+        }
+
+        .btn-delete {
+            background: rgba(244, 67, 54, 0.8);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: rgba(244, 67, 54, 1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-muted);
+        }
+
+        html.light-mode .bug-card {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+                0 8px 32px rgba(0, 0, 0, 0.07),
+                0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        html.light-mode .bug-card:hover {
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+                0 12px 40px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/moderator" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="moderator-page">
+    <div class="moderator-header">
+        <h1 class="moderator-title">🐛 Bug Reports</h1>
+    </div>
+
+    <div th:if="${#lists.isEmpty(bugReports)}" class="empty-state">
+        <p>✨ No pending bug reports - keep up the great work!</p>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(bugReports)}" class="bug-list">
+        <div th:each="report : ${bugReports}" class="bug-card">
+            <div class="bug-header">
+                <div class="bug-title" th:text="${report.title}">Bug Title</div>
+                <span class="bug-category" th:text="${report.category.displayName}">CATEGORY</span>
+            </div>
+
+            <div class="bug-description" th:text="${report.description}">
+                This is the bug description...
+            </div>
+
+            <div class="bug-details">
+                <div class="detail-row">
+                    <span class="detail-label">Reported By</span>
+                    <span class="detail-value" th:text="${report.userEmail}">user@example.com</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date</span>
+                    <span class="detail-value" th:text="${#temporals.format(report.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026 10:00</span>
+                </div>
+            </div>
+
+            <div class="bug-actions">
+                <form th:action="@{/moderator/bugs/{id}/resolve(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-resolve" type="submit">Mark Resolved</button>
+                </form>
+                <form th:action="@{/moderator/bugs/{id}/delete(id=${report.reportId})}" method="post" class="action-form">
+                    <button class="btn btn-delete" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

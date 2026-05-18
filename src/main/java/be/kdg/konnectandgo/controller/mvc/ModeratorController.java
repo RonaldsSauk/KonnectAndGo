@@ -7,6 +7,7 @@ import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.EventService;
 import be.kdg.konnectandgo.service.ReportService;
 import be.kdg.konnectandgo.service.UserService;
+import be.kdg.konnectandgo.service.BugReportService;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,12 +24,14 @@ public class ModeratorController {
     private final EventService eventService;
     private final UserService userService;
     private final ChatService chatService;
+    private final BugReportService bugReportService;
 
-    public ModeratorController(ReportService reportService, EventService eventService, UserService userService, ChatService chatService) {
+    public ModeratorController(ReportService reportService, EventService eventService, UserService userService, ChatService chatService, BugReportService bugReportService) {
         this.reportService = reportService;
         this.eventService = eventService;
         this.userService = userService;
         this.chatService = chatService;
+        this.bugReportService = bugReportService;
     }
 
     @ModeratorOnly
@@ -141,5 +144,27 @@ public class ModeratorController {
     @PostMapping("/users/{userId}/reactivate")
     public ModelAndView reactivateUser(@PathVariable Long userId) {
         return new ModelAndView("redirect:/moderator/users");
+    }
+
+    @ModeratorOnly
+    @GetMapping("/bugs")
+    public ModelAndView manageBugReports() {
+        var mav = new ModelAndView("moderator-bugs");
+        mav.addObject("bugReports", bugReportService.getAllUnresolvedReports());
+        return mav;
+    }
+
+    @ModeratorOnly
+    @PostMapping("/bugs/{bugReportId}/resolve")
+    public ModelAndView resolveBugReport(@PathVariable Long bugReportId) {
+        bugReportService.resolveBugReport(bugReportId);
+        return new ModelAndView("redirect:/moderator/bugs");
+    }
+
+    @ModeratorOnly
+    @PostMapping("/bugs/{bugReportId}/delete")
+    public ModelAndView deleteBugReport(@PathVariable Long bugReportId) {
+        bugReportService.deleteBugReport(bugReportId);
+        return new ModelAndView("redirect:/moderator/bugs");
     }
 }
