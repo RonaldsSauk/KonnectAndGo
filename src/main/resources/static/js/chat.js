@@ -30,6 +30,8 @@ function connect() {
                 showMessage(payload);
             }
         });
+        // Mark this chat as read for the current user
+        stompClient.send(`/app/chat/${groupChatId}/mark-read`, {});
         scrollToBottom();
         loadActiveLiveSessions();
     }, function (error) {
@@ -366,11 +368,25 @@ overlay.addEventListener('click', (e) => {
 });
 
 async function loadUsers() {
-    const res = await fetch('/api/chats/users');
-    if (res.ok) {
-        allUsers = await res.json();
-        allUsers = allUsers.filter(u => u.userId !== currentUserId);
-        renderUsers(allUsers);
+    try {
+        // Get existing members of this chat
+        const membersRes = await fetch(`/api/chats/${groupChatId}/members`);
+        const existingMembers = membersRes.ok ? await membersRes.json() : [];
+        const existingMemberIds = existingMembers.map(m => m.userId);
+
+        // Get all users
+        const res = await fetch('/api/chats/users');
+        if (res.ok) {
+            allUsers = await res.json();
+            // Filter out current user and existing members
+            allUsers = allUsers.filter(u =>
+                u.userId !== currentUserId &&
+                !existingMemberIds.includes(u.userId)
+            );
+            renderUsers(allUsers);
+        }
+    } catch (err) {
+        console.error('Error loading users:', err);
     }
 }
 
@@ -398,25 +414,32 @@ document.getElementById('memberSearchInput').addEventListener('input', function 
 });
 
 async function addMember(userId, listItem) {
-    const res = await fetch(`/api/chats/${groupChatId}/members`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId })
-    });
-    if (res.status === 201) {
-        const data = await res.json();
-        allUsers = allUsers.filter(u => u.userId !== userId);
-        listItem.remove();
+    try {
+        const res = await fetch(`/api/chats/${groupChatId}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId })
+        });
 
-        if (data.groupChatCreated) {
-            newGroupChatId = data.newGroupChatId;
-            overlay.style.display = 'none';
-            document.getElementById('groupTitleInput').value = '';
-            setGroupTitleOverlay.style.display = 'flex';
+        if (res.ok) {
+            const data = await res.json();
+            allUsers = allUsers.filter(u => u.userId !== userId);
+            listItem.remove();
+
+            if (data.groupChatCreated) {
+                newGroupChatId = data.newGroupChatId;
+                overlay.style.display = 'none';
+                document.getElementById('groupTitleInput').value = '';
+                setGroupTitleOverlay.style.display = 'flex';
+            }
+        } else if (res.status === 409) {
+            allUsers = allUsers.filter(u => u.userId !== userId);
+            listItem.remove();
+        } else {
+            console.error('Failed to add member:', res.status);
         }
-    } else if (res.status === 409) {
-        allUsers = allUsers.filter(u => u.userId !== userId);
-        listItem.remove();
+    } catch (err) {
+        console.error('Error adding member:', err);
     }
 }
 
@@ -746,12 +769,16 @@ async function addMemberToChatFromModal(chatId, userId) {
             body: JSON.stringify({ userId })
         });
 
-        if (!res.ok) {
-            alert('Failed to add member');
+        if (res.ok) {
+            renderAvailableUsersForChat(document.getElementById('addMemberSearchInput').value);
+        } else if (res.status === 409) {
+            console.error('User is already a member of this chat');
+            renderAvailableUsersForChat(document.getElementById('addMemberSearchInput').value);
+        } else {
+            console.error('Failed to add member, status:', res.status);
         }
     } catch (err) {
         console.error('Error adding member:', err);
-        alert('Error adding member: ' + err.message);
     }
 }
 

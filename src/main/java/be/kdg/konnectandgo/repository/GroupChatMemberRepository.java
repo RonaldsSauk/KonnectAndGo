@@ -15,4 +15,6 @@ public interface GroupChatMemberRepository extends JpaRepository<GroupChatMember
     Optional<GroupChatMember> findByGroupChat_GroupChatIdAndUser_UserId(Long groupChatId, Long userId);
 
     List<GroupChatMember> findByGroupChat_GroupChatId(Long groupChatId);
+
+    List<GroupChatMember> findByUser_UserId(Long userId);
 }
