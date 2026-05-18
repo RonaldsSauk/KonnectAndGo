@@ -56,6 +56,9 @@ const I18N_NOT_FOUND = [[#{transit.route.not.found}]];
 function fmtMin(secs) { return Math.max(1, Math.round((secs||0)/60)) + ' min'; }
 function fmtClock(ts) { if (!ts) return ''; return ts.includes('T') ? ts.split('T')[1].substring(0,5) : ts.substring(0,5); }
 
+const LEG_COLORS = ['#D72323', '#2462ff', '#9b59b6', '#e67e22', '#16a085', '#c0392b'];
+function legColor(idx) { return LEG_COLORS[idx % LEG_COLORS.length]; }
+
 function buildMap(itinerary, meta) {
     const map = L.map('routeMap', { scrollWheelZoom: false });
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OSM, © CARTO' }).addTo(map);
@@ -71,7 +74,8 @@ function buildMap(itinerary, meta) {
 
     // Walk to first board stop — distinct green ring with "A" label
     const boardStop = itinerary.walkToStop.stop;
-    L.polyline([o, [boardStop.lat, boardStop.lon]], { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
+    L.polyline([o, [boardStop.lat, boardStop.lon]], { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
+     .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkToStop.durationSeconds||0)/60)) + ' min');
     L.marker([boardStop.lat, boardStop.lon], {
         icon: L.divIcon({
             className: 'transit-endpoint',
@@ -81,9 +85,10 @@ function buildMap(itinerary, meta) {
     }).addTo(map).bindPopup('Board: ' + boardStop.name);
     allBounds.push([boardStop.lat, boardStop.lon]);
 
-    // Transit legs: full line shown in gray, in-vehicle segment in red, distinct
-    // board/alight markers, all stops as dots.
+    // Transit legs: full line shown in gray, in-vehicle segment in the leg's color
+    // (each transfer gets its own color), distinct board/alight markers, all stops as dots.
     itinerary.transit.forEach((leg, idx) => {
+        const color = legColor(idx);
         const allStops = leg.lineStops || leg.intermediateStops || [];
         const inVehicle = leg.intermediateStops || [];
         const allCoords = allStops.map(s => [s.lat, s.lon]);
@@ -93,9 +98,10 @@ function buildMap(itinerary, meta) {
         if (allCoords.length >= 2) {
             L.polyline(allCoords, { color: '#888', weight: 2, opacity: 0.55 }).addTo(map);
         }
-        // In-vehicle segment — thick red
+        // In-vehicle segment — thick, per-leg color
         if (segCoords.length >= 2) {
-            L.polyline(segCoords, { color: '#D72323', weight: 5, opacity: 0.95 }).addTo(map);
+            L.polyline(segCoords, { color: color, weight: 5, opacity: 0.95 })
+             .addTo(map).bindTooltip('Line ' + leg.lineNumber + ' → ' + leg.lineDestination);
         }
         // Stops on the rest of the line (outside the user's segment) — small gray dots
         const inVehicleIds = new Set(inVehicle.map(s => s.id));
@@ -104,42 +110,60 @@ function buildMap(itinerary, meta) {
             L.circleMarker([s.lat, s.lon], { radius: 2, color: '#888', weight: 1, fillColor: '#fff', fillOpacity: 1 })
              .addTo(map).bindTooltip(s.name);
         });
-        // Intermediate stops in segment (excluding board/alight) — red dots
+        // Intermediate stops in segment (excluding board/alight) — leg-color dots
         for (let i = 1; i < inVehicle.length - 1; i++) {
-            L.circleMarker([inVehicle[i].lat, inVehicle[i].lon], { radius: 3, color: '#D72323', weight: 1, fillColor: '#fff', fillOpacity: 1 })
+            L.circleMarker([inVehicle[i].lat, inVehicle[i].lon], { radius: 3, color: color, weight: 1, fillColor: '#fff', fillOpacity: 1 })
              .addTo(map).bindTooltip(inVehicle[i].name);
         }
         allCoords.forEach(c => allBounds.push(c));
 
-        // Alight = distinct red ring with "B" label
+        // Boarding marker for transfer legs (leg 0 is "A" rendered above)
+        if (idx > 0) {
+            const board = leg.boardStop;
+            L.marker([board.lat, board.lon], {
+                icon: L.divIcon({
+                    className: 'transit-endpoint',
+                    html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">' + (idx + 1) + '</div>',
+                    iconSize: [22, 22], iconAnchor: [11, 11]
+                })
+            }).addTo(map).bindPopup('Board leg ' + (idx + 1) + ': ' + board.name);
+        }
+
+        // Alight marker — leg color, final leg uses "B", intermediates use a down-arrow
         const alight = leg.alightStop;
+        const isFinal = (idx + 1 === itinerary.transit.length);
+        const alightLabel = isFinal ? 'B' : '↓';
         L.marker([alight.lat, alight.lon], {
             icon: L.divIcon({
                 className: 'transit-endpoint',
-                html: '<div style="background:#D72323;color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">B</div>',
+                html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">' + alightLabel + '</div>',
                 iconSize: [22, 22], iconAnchor: [11, 11]
             })
-        }).addTo(map).bindPopup('Alight: ' + alight.name);
+        }).addTo(map).bindPopup((isFinal ? 'Alight: ' : 'Transfer at: ') + alight.name);
         allBounds.push([alight.lat, alight.lon]);
 
-        // Transfer walk to next leg
-        if (idx + 1 < itinerary.transit.length) {
+        // Transfer walk to next leg — green dashed with tooltip so it's clearly identifiable
+        if (!isFinal) {
             const nextBoard = itinerary.transit[idx + 1].boardStop;
             L.polyline([ [alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon] ],
-                       { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
+                       { color: '#48c774', weight: 4, dashArray: '6 6', opacity: 0.95 })
+             .addTo(map).bindTooltip('Transfer walk to ' + nextBoard.name);
         }
     });
 
     // Walk from last alight to destination
     const lastLeg = itinerary.transit[itinerary.transit.length - 1];
     L.polyline([ [lastLeg.alightStop.lat, lastLeg.alightStop.lon], d ],
-               { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
+               { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
+     .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkFromStop.durationSeconds||0)/60)) + ' min to destination');
 
     map.fitBounds(L.latLngBounds(allBounds), { padding: [24, 24] });
 }
 
 function renderBreakdown(itinerary, meta) {
-    const lines = itinerary.transit.map(t => `<span class="line-badge">🚊 ${t.lineNumber}</span>`).join(' ');
+    const lines = itinerary.transit.map((t, i) =>
+        `<span class="line-badge" style="background:${legColor(i)}">🚊 ${t.lineNumber}</span>`
+    ).join(' ');
     let html = `
         <div class="transit-card">
             <div class="transit-label">Total time</div>
@@ -149,14 +173,16 @@ function renderBreakdown(itinerary, meta) {
             <div class="leg-row"><span class="icon">🚶</span><span>Walk ${fmtMin(itinerary.walkToStop.durationSeconds)} to <b>${itinerary.walkToStop.stop.name}</b> <span class="muted">(${itinerary.walkToStop.distanceMeters} m)</span></span></div>
     `;
     itinerary.transit.forEach((leg, idx) => {
+        const color = legColor(idx);
         const dep = fmtClock(leg.realTimeDeparture || leg.scheduledDeparture);
         const delay = leg.delayed ? ' <span class="delay">⚠ delayed</span>' : '';
         html += `
-            <div class="leg-row"><span class="icon">🚊</span><span>Line <b>${leg.lineNumber}</b> → ${leg.lineDestination} · departs ${dep} · ${leg.stopCount} stops · ${fmtMin(leg.rideSeconds)}${delay}</span></div>
-            <div class="leg-row"><span class="icon">↳</span><span class="muted">Alight at <b>${leg.alightStop.name}</b></span></div>
+            <div class="leg-row"><span class="icon" style="color:${color}">🚊</span><span>Line <b style="color:${color}">${leg.lineNumber}</b> → ${leg.lineDestination} · departs ${dep} · ${leg.stopCount} stops · ${fmtMin(leg.rideSeconds)}${delay}</span></div>
+            <div class="leg-row"><span class="icon">↳</span><span class="muted">${idx + 1 < itinerary.transit.length ? 'Transfer at' : 'Alight at'} <b>${leg.alightStop.name}</b></span></div>
         `;
         if (idx + 1 < itinerary.transit.length) {
-            html += `<div class="leg-row"><span class="icon">⇄</span><span class="muted">Transfer (walk to next stop)</span></div>`;
+            const next = itinerary.transit[idx + 1];
+            html += `<div class="leg-row"><span class="icon">🚶</span><span class="muted">Walk to <b>${next.boardStop.name}</b> for line ${next.lineNumber}</span></div>`;
         }
     });
     html += `

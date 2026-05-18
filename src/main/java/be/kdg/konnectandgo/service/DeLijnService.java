@@ -552,7 +552,8 @@ public class DeLijnService {
     }
 
     private List<RouteStopDto> getStopsForLineCached(int lineNumber, String direction) {
-        return stopsForLineCache.get(lineNumber + ":" + direction, () -> getStopsForLine(lineNumber, direction));
+        List<RouteStopDto> cached = stopsForLineCache.get(lineNumber + ":" + direction, () -> getStopsForLine(lineNumber, direction));
+        return cached != null ? cached : Collections.emptyList();
     }
 
     private List<JsonNode> getRealTimeDeparturesRaw(String stopId, Integer filterLine) {
@@ -681,7 +682,7 @@ public class DeLijnService {
             JsonNode response = objectMapper.readTree(raw);
             List<RouteStopDto> stops = new ArrayList<>();
             JsonNode haltes = response.path("haltes");
-            if (!haltes.isArray()) return Collections.emptyList();
+            if (!haltes.isArray()) return null;
             for (JsonNode h : haltes) {
                 String id = h.path("haltenummer").asText(null);
                 if (id == null || id.isBlank()) id = h.path("id").asText(null);
@@ -692,12 +693,13 @@ public class DeLijnService {
                 double lon = h.path("geoCoordinaat").path("longitude").asDouble(0);
                 if (lat != 0 && lon != 0 && id != null) stops.add(new RouteStopDto(id, name, lat, lon));
             }
-            return stops;
+            // Return null on empty so a transient failure isn't cached for 12 hours.
+            return stops.isEmpty() ? null : stops;
         } catch (Exception e) {
             // Expected for express/regional lines that don't exist in entity 1 with this
             // direction; the search just skips them. Keep at debug to avoid log noise.
             log.debug("No stops for line {} {} (filtered): {}", lineNumber, richting, e.getMessage());
-            return Collections.emptyList();
+            return null;
         }
     }
 
