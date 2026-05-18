@@ -28,15 +28,17 @@ public class DeLijnApiController {
 
     @GetMapping("/summary")
     public ResponseEntity<DeLijnStopSummaryDto> getSummary(
-            @RequestParam String destination,
+            @RequestParam(required = false) String destination,
             @RequestParam String transport,
             @RequestParam(required = false) String departureTime,
             @RequestParam(required = false) String startingLocation,
             @RequestParam(required = false) Double startLat,
-            @RequestParam(required = false) Double startLon) {
+            @RequestParam(required = false) Double startLon,
+            @RequestParam(required = false) Double destLat,
+            @RequestParam(required = false) Double destLon) {
 
-        log.info("De Lijn summary requested: origin='{}' destination='{}' transport='{}' time='{}'",
-                startingLocation, destination, transport, departureTime);
+        log.info("De Lijn summary: start='{}'({},{}) dest='{}'({},{}) transport='{}' time='{}'",
+                startingLocation, startLat, startLon, destination, destLat, destLon, transport, departureTime);
 
         TransportType transportType;
         try {
@@ -45,7 +47,13 @@ public class DeLijnApiController {
             return ResponseEntity.badRequest().build();
         }
 
-        DeLijnStopSummaryDto summary = deLijnService.getStopSummary(destination, transportType, departureTime, startingLocation, startLat, startLon);
+        if ((destination == null || destination.isBlank()) && (destLat == null || destLon == null)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        DeLijnStopSummaryDto summary = deLijnService.getStopSummary(
+                destination, transportType, departureTime,
+                startingLocation, startLat, startLon, destLat, destLon);
 
         if (summary == null) {
             return ResponseEntity.noContent().build();

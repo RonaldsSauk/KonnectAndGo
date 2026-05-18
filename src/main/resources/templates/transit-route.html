@@ -7,22 +7,24 @@
     <title>Transit Route – KonnectAndGo</title>
     <div th:replace="~{fragments/head :: head}"></div>
     <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        .transit-card { background: rgba(57,62,70,0.55); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1); }
-        html.light-mode .transit-card { background: rgba(255,255,255,0.58); border-color: rgba(255,255,255,0.8); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.07), 0 2px 8px rgba(0,0,0,0.04); }
-        .transit-label { font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-        .transit-value { font-size: 1rem; color: var(--color-text); font-weight: 500; }
-        .transit-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
-        .transit-btn { padding: 12px 16px; border-radius: 50px; border: none; font-size: 0.95rem; font-weight: 500; cursor: pointer; text-decoration: none; text-align: center; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent; }
-        .transit-btn-secondary { background: rgba(57,62,70,0.55); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.13); color: var(--color-text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.15); }
-        .transit-btn-secondary:active { transform: scale(0.95); }
-        html.light-mode .transit-btn-secondary { background: rgba(255,255,255,0.58); border-color: rgba(255,255,255,0.8); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.08); }
-        .transit-btn-primary { background: var(--color-accent); color: var(--color-bg); box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.15); font-weight: 600; }
-        .transit-btn-primary:active { transform: scale(0.95); }
-        html.light-mode .transit-btn-primary { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .page-heading { font-size: 1.75rem; font-weight: 600; margin-bottom: 24px; color: var(--color-text); }
-        .transit-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        @media (max-width: 480px) { .transit-info-grid { grid-template-columns: 1fr; } }
+        .transit-card { background: rgba(57,62,70,0.55); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+        html.light-mode .transit-card { background: rgba(255,255,255,0.58); border-color: rgba(255,255,255,0.8); }
+        .transit-label { font-size: 0.78rem; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.2rem; }
+        .transit-value { font-size: 0.98rem; color: var(--color-text); font-weight: 500; }
+        .transit-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .transit-btn { padding: 12px 16px; border-radius: 50px; border: none; font-size: 0.95rem; font-weight: 500; cursor: pointer; text-decoration: none; text-align: center; }
+        .transit-btn-secondary { background: rgba(57,62,70,0.55); color: var(--color-text); border: 1px solid rgba(255,255,255,0.13); }
+        .transit-btn-primary { background: var(--color-accent); color: var(--color-bg); font-weight: 600; }
+        .page-heading { font-size: 1.5rem; font-weight: 600; margin-bottom: 16px; color: var(--color-text); }
+        #routeMap { width: 100%; height: 320px; border-radius: 12px; margin-bottom: 16px; }
+        .leg-row { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.3rem 0; font-size: 0.92rem; }
+        .leg-row .icon { width: 1.2rem; flex-shrink: 0; text-align: center; }
+        .leg-row .muted { color: var(--color-muted); font-size: 0.82rem; }
+        .line-badge { background: var(--color-accent); color: white; padding: 0.15rem 0.55rem; border-radius: 4px; font-weight: 600; font-size: 0.85rem; }
+        .delay { color: var(--color-danger); font-weight: 600; }
     </style>
 </head>
 <body>
@@ -32,9 +34,14 @@
 </header>
 
 <main class="page-content">
-    <h1 class="page-heading" id="lineHeading"></h1>
+    <h1 class="page-heading" id="lineHeading">Loading transit route…</h1>
+    <div id="routeMap"></div>
     <div id="transitInfo"></div>
     <div id="actionButtons"></div>
+    <details style="margin-top: 1rem; font-size: 0.78rem; color: var(--color-muted);">
+        <summary>Debug info</summary>
+        <pre id="debugDump" style="white-space:pre-wrap; word-break:break-all; max-height:200px; overflow:auto; background:rgba(0,0,0,0.15); padding:0.5rem; border-radius:6px;"></pre>
+    </details>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
@@ -42,55 +49,200 @@
 <script th:inline="javascript">
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
-const I18N_DEPARTURE = [[#{transit.route.departure}]];
-const I18N_FROM = [[#{transit.route.from}]];
-const I18N_TO = [[#{transit.route.to}]];
 const I18N_BACK = [[#{transit.route.btn.back}]];
 const I18N_FIND_GROUP = [[#{transit.route.btn.group}]];
 const I18N_NOT_FOUND = [[#{transit.route.not.found}]];
 
-async function displayStops() {
-    const transitData = JSON.parse(sessionStorage.getItem('transitRoute'));
+function fmtMin(secs) { return Math.max(1, Math.round((secs||0)/60)) + ' min'; }
+function fmtClock(ts) { if (!ts) return ''; return ts.includes('T') ? ts.split('T')[1].substring(0,5) : ts.substring(0,5); }
 
-    if (!transitData) {
-        document.getElementById('actionButtons').innerHTML = '<div class="transit-card" style="text-align: center; padding: 2rem;">' + I18N_NOT_FOUND + ' <a href="javascript:history.back()" style="color: var(--color-accent);">' + I18N_BACK + '</a></div>';
+const LEG_COLORS = ['#D72323', '#2462ff', '#9b59b6', '#e67e22', '#16a085', '#c0392b'];
+function legColor(idx) { return LEG_COLORS[idx % LEG_COLORS.length]; }
+
+function buildMap(itinerary, meta) {
+    const map = L.map('routeMap', { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OSM, © CARTO' }).addTo(map);
+
+    const allBounds = [];
+    const o = [meta.originLat, meta.originLon];
+    const d = [meta.destLat,   meta.destLon];
+
+    // Origin & destination markers
+    L.marker(o, { title: 'Start' }).addTo(map).bindPopup('Start: ' + meta.startAddress);
+    L.marker(d, { title: 'End'   }).addTo(map).bindPopup('End: '   + meta.endAddress);
+    allBounds.push(o, d);
+
+    // Walk to first board stop — distinct green ring with "A" label
+    const boardStop = itinerary.walkToStop.stop;
+    L.polyline([o, [boardStop.lat, boardStop.lon]], { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
+     .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkToStop.durationSeconds||0)/60)) + ' min');
+    L.marker([boardStop.lat, boardStop.lon], {
+        icon: L.divIcon({
+            className: 'transit-endpoint',
+            html: '<div style="background:#48c774;color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">A</div>',
+            iconSize: [22, 22], iconAnchor: [11, 11]
+        })
+    }).addTo(map).bindPopup('Board: ' + boardStop.name);
+    allBounds.push([boardStop.lat, boardStop.lon]);
+
+    // Transit legs: full line shown in gray, in-vehicle segment in the leg's color
+    // (each transfer gets its own color), distinct board/alight markers, all stops as dots.
+    itinerary.transit.forEach((leg, idx) => {
+        const color = legColor(idx);
+        const allStops = leg.lineStops || leg.intermediateStops || [];
+        const inVehicle = leg.intermediateStops || [];
+        const allCoords = allStops.map(s => [s.lat, s.lon]);
+        const segCoords = inVehicle.map(s => [s.lat, s.lon]);
+
+        // Full line (entire direction) — thin gray
+        if (allCoords.length >= 2) {
+            L.polyline(allCoords, { color: '#888', weight: 2, opacity: 0.55 }).addTo(map);
+        }
+        // In-vehicle segment — thick, per-leg color
+        if (segCoords.length >= 2) {
+            L.polyline(segCoords, { color: color, weight: 5, opacity: 0.95 })
+             .addTo(map).bindTooltip('Line ' + leg.lineNumber + ' → ' + leg.lineDestination);
+        }
+        // Stops on the rest of the line (outside the user's segment) — small gray dots
+        const inVehicleIds = new Set(inVehicle.map(s => s.id));
+        allStops.forEach(s => {
+            if (inVehicleIds.has(s.id)) return;
+            L.circleMarker([s.lat, s.lon], { radius: 2, color: '#888', weight: 1, fillColor: '#fff', fillOpacity: 1 })
+             .addTo(map).bindTooltip(s.name);
+        });
+        // Intermediate stops in segment (excluding board/alight) — leg-color dots
+        for (let i = 1; i < inVehicle.length - 1; i++) {
+            L.circleMarker([inVehicle[i].lat, inVehicle[i].lon], { radius: 3, color: color, weight: 1, fillColor: '#fff', fillOpacity: 1 })
+             .addTo(map).bindTooltip(inVehicle[i].name);
+        }
+        allCoords.forEach(c => allBounds.push(c));
+
+        // Boarding marker for transfer legs (leg 0 is "A" rendered above)
+        if (idx > 0) {
+            const board = leg.boardStop;
+            L.marker([board.lat, board.lon], {
+                icon: L.divIcon({
+                    className: 'transit-endpoint',
+                    html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">' + (idx + 1) + '</div>',
+                    iconSize: [22, 22], iconAnchor: [11, 11]
+                })
+            }).addTo(map).bindPopup('Board leg ' + (idx + 1) + ': ' + board.name);
+        }
+
+        // Alight marker — leg color, final leg uses "B", intermediates use a down-arrow
+        const alight = leg.alightStop;
+        const isFinal = (idx + 1 === itinerary.transit.length);
+        const alightLabel = isFinal ? 'B' : '↓';
+        L.marker([alight.lat, alight.lon], {
+            icon: L.divIcon({
+                className: 'transit-endpoint',
+                html: '<div style="background:' + color + ';color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;box-shadow:0 2px 6px rgba(0,0,0,0.4);">' + alightLabel + '</div>',
+                iconSize: [22, 22], iconAnchor: [11, 11]
+            })
+        }).addTo(map).bindPopup((isFinal ? 'Alight: ' : 'Transfer at: ') + alight.name);
+        allBounds.push([alight.lat, alight.lon]);
+
+        // Transfer walk to next leg — green dashed with tooltip so it's clearly identifiable
+        if (!isFinal) {
+            const nextBoard = itinerary.transit[idx + 1].boardStop;
+            L.polyline([ [alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon] ],
+                       { color: '#48c774', weight: 4, dashArray: '6 6', opacity: 0.95 })
+             .addTo(map).bindTooltip('Transfer walk to ' + nextBoard.name);
+        }
+    });
+
+    // Walk from last alight to destination
+    const lastLeg = itinerary.transit[itinerary.transit.length - 1];
+    L.polyline([ [lastLeg.alightStop.lat, lastLeg.alightStop.lon], d ],
+               { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
+     .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkFromStop.durationSeconds||0)/60)) + ' min to destination');
+
+    map.fitBounds(L.latLngBounds(allBounds), { padding: [24, 24] });
+}
+
+function renderBreakdown(itinerary, meta) {
+    const lines = itinerary.transit.map((t, i) =>
+        `<span class="line-badge" style="background:${legColor(i)}">🚊 ${t.lineNumber}</span>`
+    ).join(' ');
+    let html = `
+        <div class="transit-card">
+            <div class="transit-label">Total time</div>
+            <div class="transit-value">${fmtMin(itinerary.totalSeconds)} &nbsp; ${lines}</div>
+        </div>
+        <div class="transit-card">
+            <div class="leg-row"><span class="icon">🚶</span><span>Walk ${fmtMin(itinerary.walkToStop.durationSeconds)} to <b>${itinerary.walkToStop.stop.name}</b> <span class="muted">(${itinerary.walkToStop.distanceMeters} m)</span></span></div>
+    `;
+    itinerary.transit.forEach((leg, idx) => {
+        const color = legColor(idx);
+        const dep = fmtClock(leg.realTimeDeparture || leg.scheduledDeparture);
+        const delay = leg.delayed ? ' <span class="delay">⚠ delayed</span>' : '';
+        html += `
+            <div class="leg-row"><span class="icon" style="color:${color}">🚊</span><span>Line <b style="color:${color}">${leg.lineNumber}</b> → ${leg.lineDestination} · departs ${dep} · ${leg.stopCount} stops · ${fmtMin(leg.rideSeconds)}${delay}</span></div>
+            <div class="leg-row"><span class="icon">↳</span><span class="muted">${idx + 1 < itinerary.transit.length ? 'Transfer at' : 'Alight at'} <b>${leg.alightStop.name}</b></span></div>
+        `;
+        if (idx + 1 < itinerary.transit.length) {
+            const next = itinerary.transit[idx + 1];
+            html += `<div class="leg-row"><span class="icon">🚶</span><span class="muted">Walk to <b>${next.boardStop.name}</b> for line ${next.lineNumber}</span></div>`;
+        }
+    });
+    html += `
+            <div class="leg-row"><span class="icon">🚶</span><span>Walk ${fmtMin(itinerary.walkFromStop.durationSeconds)} to destination <span class="muted">(${itinerary.walkFromStop.distanceMeters} m)</span></span></div>
+        </div>
+        <div class="transit-card">
+            <div class="transit-label">From</div>
+            <div class="transit-value">${meta.startAddress}</div>
+            <div class="transit-label" style="margin-top:0.6rem">To</div>
+            <div class="transit-value">${meta.endAddress}</div>
+        </div>
+    `;
+    document.getElementById('transitInfo').innerHTML = html;
+}
+
+function showFatal(msg) {
+    document.getElementById('routeMap').style.display = 'none';
+    document.getElementById('actionButtons').innerHTML =
+        '<div class="transit-card" style="text-align:center; padding: 2rem; color: var(--color-danger);">'
+        + msg + ' <a href="javascript:history.back()" style="color: var(--color-accent);">' + I18N_BACK + '</a></div>';
+}
+
+async function displayStops() {
+    const rawSaved = sessionStorage.getItem('transitRoute');
+    const dump = document.getElementById('debugDump');
+    if (dump) dump.textContent = rawSaved ? rawSaved.substring(0, 4000) : '(sessionStorage transitRoute is empty)';
+
+    let transitData = null;
+    try {
+        transitData = JSON.parse(rawSaved || 'null');
+    } catch (e) {
+        console.error('Bad sessionStorage transitRoute:', e);
+        showFatal('Saved route is corrupted.');
+        return;
+    }
+    if (!transitData) { showFatal(I18N_NOT_FOUND + ' (no saved selection)'); return; }
+    if (!transitData.itinerary) { showFatal(I18N_NOT_FOUND + ' (missing itinerary)'); return; }
+
+    const { itinerary, meta } = transitData;
+    if (!itinerary.transit || itinerary.transit.length === 0) { showFatal('Selected route has no transit legs.'); return; }
+    if (!meta || meta.originLat == null || meta.destLat == null) { showFatal('Selected route is missing coordinates.'); return; }
+
+    const lineLabel = itinerary.transit.map(t => 'Line ' + t.lineNumber).join(' → ');
+    document.getElementById('lineHeading').textContent = lineLabel;
+
+    try {
+        buildMap(itinerary, meta);
+        renderBreakdown(itinerary, meta);
+    } catch (e) {
+        console.error('Failed to render route:', e);
+        showFatal('Map render failed: ' + e.message);
         return;
     }
 
-    const dep = transitData.dep;
-    const time = dep.scheduledTime || dep.realTime || '';
-    const displayTime = time.includes('T') ? time.split('T')[1].substring(0, 5) : time.substring(0, 5);
-
-    document.getElementById('lineHeading').textContent = `Line ${dep.lineNumber}`;
-
-    let infoHtml = `
-        <div class="transit-card">
-            <div class="transit-label">${I18N_DEPARTURE}</div>
-            <div class="transit-value">${displayTime}</div>
-        </div>
-        <div class="transit-card">
-            <div class="transit-info-grid">
-                <div>
-                    <div class="transit-label">${I18N_FROM}</div>
-                    <div class="transit-value">${transitData.startAddress}</div>
-                </div>
-                <div>
-                    <div class="transit-label">${I18N_TO}</div>
-                    <div class="transit-value">${transitData.endAddress}</div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    let buttonsHtml = `
+    document.getElementById('actionButtons').innerHTML = `
         <div class="transit-buttons">
             <a href="javascript:history.back()" class="transit-btn transit-btn-secondary">${I18N_BACK}</a>
-            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=${dep.type}" class="transit-btn transit-btn-primary">${I18N_FIND_GROUP}</a>
+            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=BUS" class="transit-btn transit-btn-primary">${I18N_FIND_GROUP}</a>
         </div>
     `;
-
-    document.getElementById('transitInfo').innerHTML = infoHtml;
-    document.getElementById('actionButtons').innerHTML = buttonsHtml;
 }
 
 displayStops();
