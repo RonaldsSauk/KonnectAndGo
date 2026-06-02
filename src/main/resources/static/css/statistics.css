@@ -1,142 +1,173 @@
 .stats-page {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
 }
 
-/* ── shared card styles ─────────────────────────────────────────────────── */
 .stats-title-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-light);
+    background: rgba(57, 62, 70, 0.45);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 50px;
-    padding: 18px 24px;
+    padding: 16px 24px;
     text-align: center;
     font-weight: 600;
     font-size: 1.05rem;
+    color: var(--color-text);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.2);
 }
 
 .admin-title {
     margin-top: 12px;
 }
 
-/* Stats Cards Container */
 .stats-cards-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 12px;
 }
 
 .stat-card {
-    background: var(--color-surface);
-    border: 1.5px solid var(--color-light);
+    background: rgba(57, 62, 70, 0.4);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 20px;
-    padding: 28px 20px;
+    padding: 28px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    min-height: 180px;
-    transition: all 0.3s ease;
+    gap: 10px;
+    min-height: 160px;
     position: relative;
     overflow: hidden;
+    transition: all 0.2s ease;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.2),
+        0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.stat-card::before {
+.stat-card::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
     pointer-events: none;
 }
 
 .stat-card:hover {
-    border-color: rgba(59, 130, 246, 0.4);
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(59, 130, 246, 0.12);
+    background: rgba(69, 75, 84, 0.55);
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+        0 12px 40px rgba(0, 0, 0, 0.25),
+        0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .stat-card-icon {
-    font-size: 2.4rem;
+    font-size: 2.2rem;
     flex-shrink: 0;
 }
 
 .stat-card-value {
     font-size: 2.2rem;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-accent);
     line-height: 1;
 }
 
 .stat-card-label {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var(--color-muted);
     text-align: center;
     font-weight: 500;
 }
 
-/* CO2 Card Highlight */
 .stat-card.co2-card {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(251, 191, 36, 0.08));
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(72, 199, 116, 0.3);
+    background: rgba(72, 199, 116, 0.08);
 }
 
 .stat-card.co2-card:hover {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(251, 191, 36, 0.12));
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: 0 12px 28px rgba(59, 130, 246, 0.15);
+    background: rgba(72, 199, 116, 0.14);
+    border-color: rgba(72, 199, 116, 0.45);
 }
 
 .stat-card.co2-card .stat-card-value {
-    color: #3B82F6;
-    font-size: 2.4rem;
+    color: #48c774;
 }
 
-/* Light mode */
-html.light-mode .stat-card {
-    background: rgba(255, 255, 255, 0.7);
-    border-color: rgba(59, 130, 246, 0.2);
+.stats-chart-card {
+    background: rgba(57, 62, 70, 0.4);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 20px 16px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.2);
 }
 
-html.light-mode .stat-card:hover {
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: 0 12px 28px rgba(59, 130, 246, 0.08);
+.chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: center;
+    margin-bottom: 4px;
 }
 
-html.light-mode .stat-card.co2-card {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(251, 191, 36, 0.05));
-    border-color: rgba(59, 130, 246, 0.25);
+.chart-subtitle {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    text-align: center;
+    margin-bottom: 14px;
 }
 
-html.light-mode .stat-card.co2-card:hover {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(251, 191, 36, 0.08));
-    border-color: rgba(59, 130, 246, 0.4);
+.period-btns {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 14px;
 }
 
-/* Mobile responsiveness */
-@media (max-width: 480px) {
-    .stats-cards-container {
-        grid-template-columns: 1fr;
-    }
+.period-btn {
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
 
-    .stat-card-value {
-        font-size: 2rem;
-    }
-
-    .stat-card-icon {
-        font-size: 2.2rem;
-    }
-
-    .stat-card {
-        min-height: 160px;
-        padding: 24px 16px;
-    }
+.period-btn.active,
+.period-btn:hover {
+    background: rgba(255, 211, 105, 0.18);
+    border-color: rgba(255, 211, 105, 0.5);
+    color: var(--color-accent);
 }
 
 .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
 }
 
 .stats-grid.compact {
@@ -147,46 +178,51 @@ html.light-mode .stat-card.co2-card:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 12px;
-    background: var(--color-bg);
-    border-radius: 12px;
+    gap: 6px;
+    padding: 14px 10px;
+    background: rgba(57, 62, 70, 0.35);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
     transition: all 0.2s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .stat-item:hover {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(69, 75, 84, 0.5);
+    border-color: rgba(255, 255, 255, 0.15);
     transform: translateY(-2px);
 }
 
 .stat-icon {
-    font-size: 1.8rem;
+    font-size: 1.7rem;
 }
 
 .stat-content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
 }
 
 .stat-value {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-accent);
 }
 
 .stat-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--color-muted);
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.3;
 }
 
 .stat-item.co2-highlight {
     grid-column: 1 / -1;
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(251, 191, 36, 0.1));
-    border: 1.5px solid rgba(59, 130, 246, 0.3);
+    background: rgba(72, 199, 116, 0.1);
+    border-color: rgba(72, 199, 116, 0.3);
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -199,77 +235,29 @@ html.light-mode .stat-card.co2-card:hover {
 }
 
 .stat-item.co2-highlight:hover {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(251, 191, 36, 0.15));
-    border-color: rgba(59, 130, 246, 0.5);
+    background: rgba(72, 199, 116, 0.16);
+    border-color: rgba(72, 199, 116, 0.45);
 }
 
 .stat-item.co2-highlight .stat-icon {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
 }
 
 .stat-item.co2-highlight .stat-value {
-    font-size: 1.8rem;
-    color: #3B82F6;
+    font-size: 1.7rem;
+    color: #48c774;
 }
 
 .stat-item.co2-highlight .stat-label {
     font-size: 0.8rem;
-    color: var(--color-muted);
 }
 
-.stats-chart-card {
-    background: var(--color-surface);
-    border-radius: 18px;
-    padding: 18px 16px;
-}
-
-.chart-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 4px;
-}
-
-.chart-subtitle {
-    font-size: 0.85rem;
-    color: var(--color-muted);
-    text-align: center;
-    margin-bottom: 12px;
-}
-
-/* ── period toggle buttons ──────────────────────────────────────────────── */
-.period-btns {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 14px;
-}
-
-.period-btn {
-    background: var(--color-bg);
-    color: var(--color-text);
-    border: 1px solid var(--color-muted);
-    border-radius: 8px;
-    padding: 6px 16px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-}
-
-.period-btn.active,
-.period-btn:hover {
-    background: #1A6FBD;
-    border-color: #1A6FBD;
-    color: #fff;
-}
-
-/* ── average group size card ────────────────────────────────────────────── */
 .group-size-card {
     text-align: center;
 }
 
 .group-size-number {
-    font-size: 2.8rem;
+    font-size: 2.6rem;
     font-weight: 700;
     color: var(--color-accent);
     margin: 8px 0;
@@ -284,13 +272,99 @@ html.light-mode .stat-card.co2-card:hover {
 }
 
 .person-icon {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
 }
 
-/* ── admin section layouts ──────────────────────────────────────────────── */
 .admin-section-1,
 .admin-section-2 {
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+html.light-mode .stats-title-card {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.07);
+}
+
+html.light-mode .stat-card {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.07),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+html.light-mode .stat-card:hover {
+    background: rgba(255, 255, 255, 0.75);
+}
+
+html.light-mode .stat-card.co2-card {
+    background: rgba(72, 199, 116, 0.07);
+    border-color: rgba(72, 199, 116, 0.25);
+}
+
+html.light-mode .stat-card.co2-card:hover {
+    background: rgba(72, 199, 116, 0.12);
+}
+
+html.light-mode .stats-chart-card {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.07);
+}
+
+html.light-mode .period-btn {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
+    color: var(--color-muted);
+}
+
+html.light-mode .period-btn.active,
+html.light-mode .period-btn:hover {
+    background: rgba(230, 168, 0, 0.12);
+    border-color: rgba(230, 168, 0, 0.5);
+    color: #b07d00;
+}
+
+html.light-mode .stat-item {
+    background: rgba(255, 255, 255, 0.5);
+    border-color: rgba(255, 255, 255, 0.75);
+}
+
+html.light-mode .stat-item:hover {
+    background: rgba(255, 255, 255, 0.72);
+}
+
+html.light-mode .stat-item.co2-highlight {
+    background: rgba(72, 199, 116, 0.07);
+    border-color: rgba(72, 199, 116, 0.25);
+}
+
+@media (max-width: 480px) {
+    .stats-cards-container {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-card {
+        min-height: 140px;
+        padding: 22px 12px;
+    }
+
+    .stat-card-value {
+        font-size: 1.9rem;
+    }
+
+    .stat-card-icon {
+        font-size: 2rem;
+    }
 }

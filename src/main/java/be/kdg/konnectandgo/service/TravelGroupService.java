@@ -208,7 +208,7 @@ public class TravelGroupService {
             : (dto.destAddress() != null && !dto.destAddress().isEmpty()
                 ? dto.destAddress().split(",", 2)[0].trim()
                 : "Destination");
-        String chatTitle = startName + " → " + destName;
+        String chatTitle = startName + " ➡️ " + destName;
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(
                 savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())

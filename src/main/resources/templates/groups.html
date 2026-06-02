@@ -236,7 +236,6 @@
                       + '&destLat=' + endLat + '&destLon=' + endLon
                       + '&transport=' + transport;
             const r = await fetch(url);
-            // 204 No Content (no itineraries found) and any error → fall back.
             if (r.status === 204) { console.warn('Transit minimap: 204 from', url); return false; }
             if (!r.ok)            { console.warn('Transit minimap: HTTP', r.status, 'from', url); return false; }
             const text = await r.text();
@@ -257,7 +256,6 @@
             const s = [startLat, startLon];
             const e = [endLat, endLon];
 
-            // Walk-to-board (dashed green) + distinct "A" board marker
             const board = opt.walkToStop.stop;
             L.polyline([s, [board.lat, board.lon]], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
             L.marker([board.lat, board.lon], {
@@ -269,8 +267,6 @@
             }).addTo(map).bindTooltip('Board: ' + board.name);
             all.push(s, [board.lat, board.lon]);
 
-            // Transit legs: full line gray, in-vehicle segment uses per-leg color.
-            // Transfer legs get a numbered boarding marker; alights show ↓ (transfer) or B (final).
             opt.transit.forEach((leg, idx) => {
                 const color = legColor(idx);
                 const allStops = leg.lineStops || leg.intermediateStops || [];
@@ -325,7 +321,6 @@
                 }
             });
 
-            // Walk-from-alight to destination
             const last = opt.transit[opt.transit.length - 1];
             L.polyline([[last.alightStop.lat, last.alightStop.lon], e], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
             L.circleMarker(e, { radius: 5, color: '#333', weight: 2, fillColor: '#999', fillOpacity: 1 }).addTo(map);
@@ -351,14 +346,11 @@
         const transport = (mapEl.dataset.transport || '').toUpperCase();
         if (!startLat || !startLon || !endLat || !endLon) { mapEl.style.display = 'none'; return; }
 
-        // Transit modes get a multi-segment map (walk + transit + walk) with stop markers.
         if (transport === 'BUS' || transport === 'TRAM') {
             const ok = await renderTransitCardMap(card, mapEl, startLat, startLon, endLat, endLon, transport);
             if (ok) return;
-            mapEl.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;'
-                + 'font-size:0.8rem;color:var(--color-muted);background:repeating-linear-gradient(45deg,'
-                + 'rgba(255,255,255,0.04),rgba(255,255,255,0.04) 8px,transparent 8px,transparent 16px);'
-                + 'border-radius:8px;text-align:center;padding:0.5rem;">No transit route found<br>(see console)</div>';
+            const map = buildMap(mapEl, startLat, startLon, endLat, endLon, null, '#2462ff');
+            attachZoom(card, map);
             return;
         }
 
@@ -398,7 +390,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let display = timeStr;
 
-        // Add date if available
         if (dateStr) {
             const date = new Date(dateStr);
             const dateFormatted = date.toLocaleString('en-US', { month: 'short', day: 'numeric' });
