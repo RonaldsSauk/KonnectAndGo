@@ -44,11 +44,18 @@
     <p th:text="${pageHeading}" style="color: var(--color-muted); margin-bottom: 1.5rem;"></p>
 
     <div class="form-section">
-        <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;">
-            <span th:if="${direction == 'to'}" th:text="#{transit.from.label}">Where are you traveling from?</span>
-            <span th:if="${direction == 'from'}" th:text="#{transit.to.label}">Where are you traveling to?</span>
-        </label>
-        <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
+        <div th:if="${direction == 'to'}">
+            <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.from.label}">Where are you traveling from?</label>
+            <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
+            <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.to.label}">Where are you traveling to?</label>
+            <input type="text" th:value="${event.location.address}" readonly style="opacity: 0.65; cursor: default;" />
+        </div>
+        <div th:if="${direction == 'from'}">
+            <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.from.label}">Where are you traveling from?</label>
+            <input type="text" th:value="${event.location.address}" readonly style="opacity: 0.65; cursor: default;" />
+            <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.to.label}">Where are you traveling to?</label>
+            <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
+        </div>
 
         <div class="form-buttons">
             <button class="btn-secondary" onclick="window.history.back()" th:text="#{transit.btn.back}">Back</button>
@@ -136,7 +143,6 @@ async function loadTransit() {
     const startLocation = direction === 'to' ? userAddress : eventLocation;
     const destLocation  = direction === 'to' ? eventLocation : userAddress;
 
-    // Surface start/dest in the URL so refresh / share / back keep them.
     setQueryParam('start', startLocation);
     setQueryParam('dest',  destLocation);
 
@@ -197,7 +203,6 @@ function selectTransit(index) {
     window.location.href = `/map/transit-route?eventId=${eventId}&direction=${direction}`;
 }
 
-// Pre-populate the address field from ?start= or ?dest= so the page is deep-linkable.
 function applyUrlParams() {
     const qStart = getQueryParam('start');
     const qDest  = getQueryParam('dest');
@@ -207,9 +212,7 @@ function applyUrlParams() {
 
 document.addEventListener('DOMContentLoaded', function() {
     applyUrlParams();
-    // Restore cached results from previous Find Transit, if any.
     const restored = restoreFromCache();
-    // If we have a typed address but no cached results, auto-run the search.
     if (!restored) {
         const addr = document.getElementById('userAddress').value.trim();
         if (addr) loadTransit();

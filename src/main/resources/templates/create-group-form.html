@@ -39,8 +39,8 @@
         <fieldset class="endpoint" data-role="start" th:attr="hidden=${start == null} ? 'hidden' : null">
             <legend th:text="#{create.group.start}">Starting point</legend>
 
-            <!-- Read-only display if pre-filled from URL -->
-            <div th:if="${start != null and start != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
+            <div th:if="${start != null and start != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;"
+                 th:attr="data-geocode-address=${startEndpoint.addressBased ? startEndpoint.customLocation : null}">
                 <th:block th:if="${!startEndpoint.addressBased}">
                     <th:block th:each="e : ${events}" th:if="${e.eventId == startEndpoint.eventId}">
                         <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:text="${e.description}"></p>
@@ -50,9 +50,10 @@
                 <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:if="${startEndpoint.addressBased}" th:text="${startEndpoint.customLocation}"></p>
                 <input type="hidden" name="startEventId" th:if="${!startEndpoint.addressBased}" th:value="${startEndpoint.eventId}">
                 <input type="hidden" name="startAddress" th:if="${startEndpoint.addressBased}" th:value="${startEndpoint.customLocation}">
+                <input type="hidden" name="startLatitude" th:if="${startEndpoint.addressBased}">
+                <input type="hidden" name="startLongitude" th:if="${startEndpoint.addressBased}">
             </div>
 
-            <!-- Full form if not pre-filled -->
             <div th:if="${start == null or start == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="startMode" value="event"
@@ -94,8 +95,8 @@
         <fieldset class="endpoint" data-role="dest" th:attr="hidden=${dest == null} ? 'hidden' : null">
             <legend th:text="#{create.group.dest}">Destination</legend>
 
-            <!-- Read-only display if pre-filled from URL -->
-            <div th:if="${dest != null and dest != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;">
+            <div th:if="${dest != null and dest != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;"
+                 th:attr="data-geocode-address=${destEndpoint.addressBased ? destEndpoint.customLocation : null}">
                 <th:block th:if="${!destEndpoint.addressBased}">
                     <th:block th:each="e : ${events}" th:if="${e.eventId == destEndpoint.eventId}">
                         <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:text="${e.description}"></p>
@@ -105,9 +106,10 @@
                 <p style="margin: 0; font-size: 0.9rem; color: var(--color-text); font-weight: 500;" th:if="${destEndpoint.addressBased}" th:text="${destEndpoint.customLocation}"></p>
                 <input type="hidden" name="destEventId" th:if="${!destEndpoint.addressBased}" th:value="${destEndpoint.eventId}">
                 <input type="hidden" name="destAddress" th:if="${destEndpoint.addressBased}" th:value="${destEndpoint.customLocation}">
+                <input type="hidden" name="destLatitude" th:if="${destEndpoint.addressBased}">
+                <input type="hidden" name="destLongitude" th:if="${destEndpoint.addressBased}">
             </div>
 
-            <!-- Full form if not pre-filled -->
             <div th:if="${dest == null or dest == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="destMode" value="event"
@@ -257,7 +259,6 @@
     const seatsGroup = document.getElementById('seats-group');
     const seatsInput = document.getElementById('availableSeats');
 
-    // Map mode state
     let leafletMap = null;
     let pickerMarker = null;
     let pickerRole = null;
@@ -270,7 +271,6 @@
     const TRANSIT_TYPES = ['BUS', 'TRAM', 'TRAIN'];
 
     function syncSeatsVisibility() {
-        // Get transport type from select (if visible) or hidden input
         let transport = '';
         if (transportSelect) {
             transport = transportSelect.value;
@@ -282,7 +282,6 @@
         const isCar = transport === 'CAR';
         const isTransit = TRANSIT_TYPES.includes(transport);
 
-        // Seats: only show for CAR
         if (seatsGroup) {
             seatsGroup.hidden = !isCar;
             if (seatsInput) {
@@ -292,12 +291,10 @@
             }
         }
 
-        // Vehicle type: only show for CAR
         if (vehicleTypeGroup) {
             vehicleTypeGroup.hidden = !isCar;
         }
 
-        // Occupancy: only show for BUS, TRAM, TRAIN
         if (occupancyGroup) {
             occupancyGroup.hidden = !isTransit;
         }
@@ -307,7 +304,6 @@
         transportSelect.addEventListener('change', syncSeatsVisibility);
     }
 
-    // Sync visibility immediately on page load
     syncSeatsVisibility();
 
     form.querySelectorAll('.endpoint').forEach(setupEndpoint);
@@ -319,7 +315,6 @@
         const customPanel = fieldset.querySelector('.mode-custom');
         const mapPanel = fieldset.querySelector('.mode-map');
 
-        // Skip setup if panels don't exist (pre-filled endpoint case)
         if (!eventPanel || !customPanel || !mapPanel) return;
 
         const eventSelect = eventPanel.querySelector('select');
@@ -354,7 +349,6 @@
                 eventSelect.value = '';
             } else if (isMap) {
                 eventSelect.value = '';
-                // If no prior selection, open map; otherwise show the selection
                 const hasPriorSelection = latInput.value && lngInput.value;
                 if (hasPriorSelection && pickerConfirmedCoords[role]) {
                     mapSelectedAddress.textContent = pickerConfirmedCoords[role].addr;
@@ -416,7 +410,6 @@
             lngInput.value = '';
             clearFeedback();
             clearTimeout(validationTimeout);
-            // Auto-validate after user stops typing for 800ms
             validationTimeout = setTimeout(autoValidate, 800);
         });
 
@@ -429,19 +422,45 @@
         validateBtn.style.display = 'none';
     }
 
+    document.querySelectorAll('[data-geocode-address]').forEach(container => {
+        const addr = container.dataset.geocodeAddress;
+        if (!addr) return;
+        const latInput = container.querySelector('input[name$="Latitude"]');
+        const lonInput = container.querySelector('input[name$="Longitude"]');
+        if (!latInput || !lonInput) return;
+        fetch(`/api/geocode?address=${encodeURIComponent(addr)}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.valid) {
+                    latInput.value = data.latitude;
+                    lonInput.value = data.longitude;
+                }
+            });
+    });
+
     form.addEventListener('submit', (e) => {
         formError.hidden = true;
         formError.textContent = '';
 
-        const startMode = form.querySelector('input[name="startMode"]:checked').value;
-        const destMode  = form.querySelector('input[name="destMode"]:checked').value;
+        const startModeEl = form.querySelector('input[name="startMode"]:checked');
+        const destModeEl  = form.querySelector('input[name="destMode"]:checked');
+        const startMode = startModeEl ? startModeEl.value : null;
+        const destMode  = destModeEl  ? destModeEl.value  : null;
 
-        if (startMode !== 'event' && destMode !== 'event') {
+        const startIsEvent = startMode === 'event' || (!startModeEl && form.querySelector('input[name="startEventId"][type="hidden"]'));
+        const destIsEvent  = destMode  === 'event' || (!destModeEl  && form.querySelector('input[name="destEventId"][type="hidden"]'));
+        if (!startIsEvent && !destIsEvent) {
             return reject(e, 'At least one endpoint must be an event.');
         }
 
         for (const role of ['start', 'dest']) {
-            const mode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
+            const modeEl = form.querySelector(`input[name="${role}Mode"]:checked`);
+            if (!modeEl) {
+                const latInput = form.querySelector(`input[name="${role}Latitude"]`);
+                if (latInput && !latInput.value) return reject(e, 'Address is still being validated, please wait a moment and try again.');
+                continue;
+            }
+            const mode = modeEl.value;
             if (mode === 'event') {
                 const sel = form.querySelector(`select[name="${role}EventId"]`);
                 if (!sel.value) return reject(e, `Please select a ${role === 'start' ? 'starting' : 'destination'} event.`);
@@ -461,14 +480,12 @@
         formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    // Map mode functions
     function openMapOverlay(role) {
         const mapOverlay = document.getElementById('map-overlay');
         pickerRole = role;
         pickerPreviousMode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
         mapOverlay.removeAttribute('hidden');
 
-        // Init map if not already done
         if (!leafletMap) {
             const mapPicker = document.getElementById('map-picker');
             leafletMap = L.map(mapPicker).setView([51.2194, 4.4025], 13);
@@ -479,7 +496,6 @@
             leafletMap.on('click', (e) => handleMapClick(e.latlng));
         }
 
-        // If prior selection exists, restore marker
         if (pickerConfirmedCoords[role]) {
             const { lat, lng } = pickerConfirmedCoords[role];
             if (pickerMarker) leafletMap.removeLayer(pickerMarker);
@@ -487,23 +503,19 @@
             leafletMap.setView([lat, lng], 15);
         }
 
-        // Reset UI
         document.getElementById('map-selected-address').textContent = document.getElementById('map-selected-address').dataset.defaultText || 'Tap the map to select a location';
         document.getElementById('map-confirm-btn').disabled = true;
         pendingPick = null;
     }
 
     function handleMapClick(latlng) {
-        // Place marker
         if (pickerMarker) leafletMap.removeLayer(pickerMarker);
         pickerMarker = L.marker([latlng.lat, latlng.lng]).addTo(leafletMap);
 
-        // Show loading state
         const addressEl = document.getElementById('map-selected-address');
         addressEl.textContent = 'Fetching address…';
         document.getElementById('map-confirm-btn').disabled = true;
 
-        // Reverse geocode via Nominatim
         const url = `https://nominatim.openstreetmap.org/reverse?lat=${latlng.lat}&lon=${latlng.lng}&format=json&addressdetails=1`;
         fetch(url)
             .then(res => res.json())
@@ -541,7 +553,6 @@
         addressInput.value = pendingPick.addr;
         mapPanel.querySelector('.map-selected-address').textContent = pendingPick.addr;
 
-        // Switch to custom mode so backend recognizes it
         modeRadio.checked = true;
         modeRadio.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -557,7 +568,6 @@
         console.log('Cancel button clicked');
         document.getElementById('map-overlay').setAttribute('hidden', '');
 
-        // Revert to previous mode if no confirmed selection, else stay on map
         if (pickerRole) {
             const latInput = form.querySelector(`input[name="${pickerRole}Latitude"]`);
             const hasSelection = latInput.value;

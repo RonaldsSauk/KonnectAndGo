@@ -115,16 +115,7 @@ public class ModeratorController {
     @ModeratorOnly
     @PostMapping("/reports/{reportId}/reject")
     public ModelAndView rejectReport(@PathVariable Long reportId) {
-        var report = reportService.getAllReports().stream()
-                .filter(r -> r.getReportId().equals(reportId))
-                .findFirst();
-
-        if (report.isPresent()) {
-            var r = report.get();
-            r.reject();
-            reportService.saveReport(r);
-        }
-
+        reportService.deleteReport(reportId);
         return new ModelAndView("redirect:/moderator/reports");
     }
 

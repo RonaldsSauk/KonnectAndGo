@@ -67,4 +67,8 @@ public class ReportService {
     public void saveReport(Report report) {
         reportRepository.save(report);
     }
+
+    public void deleteReport(Long reportId) {
+        reportRepository.deleteById(reportId);
+    }
 }
