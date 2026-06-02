@@ -67,12 +67,10 @@ function buildMap(itinerary, meta) {
     const o = [meta.originLat, meta.originLon];
     const d = [meta.destLat,   meta.destLon];
 
-    // Origin & destination markers
     L.marker(o, { title: 'Start' }).addTo(map).bindPopup('Start: ' + meta.startAddress);
     L.marker(d, { title: 'End'   }).addTo(map).bindPopup('End: '   + meta.endAddress);
     allBounds.push(o, d);
 
-    // Walk to first board stop — distinct green ring with "A" label
     const boardStop = itinerary.walkToStop.stop;
     L.polyline([o, [boardStop.lat, boardStop.lon]], { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
      .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkToStop.durationSeconds||0)/60)) + ' min');
@@ -85,8 +83,6 @@ function buildMap(itinerary, meta) {
     }).addTo(map).bindPopup('Board: ' + boardStop.name);
     allBounds.push([boardStop.lat, boardStop.lon]);
 
-    // Transit legs: full line shown in gray, in-vehicle segment in the leg's color
-    // (each transfer gets its own color), distinct board/alight markers, all stops as dots.
     itinerary.transit.forEach((leg, idx) => {
         const color = legColor(idx);
         const allStops = leg.lineStops || leg.intermediateStops || [];
@@ -94,30 +90,25 @@ function buildMap(itinerary, meta) {
         const allCoords = allStops.map(s => [s.lat, s.lon]);
         const segCoords = inVehicle.map(s => [s.lat, s.lon]);
 
-        // Full line (entire direction) — thin gray
         if (allCoords.length >= 2) {
             L.polyline(allCoords, { color: '#888', weight: 2, opacity: 0.55 }).addTo(map);
         }
-        // In-vehicle segment — thick, per-leg color
         if (segCoords.length >= 2) {
             L.polyline(segCoords, { color: color, weight: 5, opacity: 0.95 })
              .addTo(map).bindTooltip('Line ' + leg.lineNumber + ' → ' + leg.lineDestination);
         }
-        // Stops on the rest of the line (outside the user's segment) — small gray dots
         const inVehicleIds = new Set(inVehicle.map(s => s.id));
         allStops.forEach(s => {
             if (inVehicleIds.has(s.id)) return;
             L.circleMarker([s.lat, s.lon], { radius: 2, color: '#888', weight: 1, fillColor: '#fff', fillOpacity: 1 })
              .addTo(map).bindTooltip(s.name);
         });
-        // Intermediate stops in segment (excluding board/alight) — leg-color dots
         for (let i = 1; i < inVehicle.length - 1; i++) {
             L.circleMarker([inVehicle[i].lat, inVehicle[i].lon], { radius: 3, color: color, weight: 1, fillColor: '#fff', fillOpacity: 1 })
              .addTo(map).bindTooltip(inVehicle[i].name);
         }
         allCoords.forEach(c => allBounds.push(c));
 
-        // Boarding marker for transfer legs (leg 0 is "A" rendered above)
         if (idx > 0) {
             const board = leg.boardStop;
             L.marker([board.lat, board.lon], {
@@ -129,7 +120,6 @@ function buildMap(itinerary, meta) {
             }).addTo(map).bindPopup('Board leg ' + (idx + 1) + ': ' + board.name);
         }
 
-        // Alight marker — leg color, final leg uses "B", intermediates use a down-arrow
         const alight = leg.alightStop;
         const isFinal = (idx + 1 === itinerary.transit.length);
         const alightLabel = isFinal ? 'B' : '↓';
@@ -142,7 +132,6 @@ function buildMap(itinerary, meta) {
         }).addTo(map).bindPopup((isFinal ? 'Alight: ' : 'Transfer at: ') + alight.name);
         allBounds.push([alight.lat, alight.lon]);
 
-        // Transfer walk to next leg — green dashed with tooltip so it's clearly identifiable
         if (!isFinal) {
             const nextBoard = itinerary.transit[idx + 1].boardStop;
             L.polyline([ [alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon] ],
@@ -151,7 +140,6 @@ function buildMap(itinerary, meta) {
         }
     });
 
-    // Walk from last alight to destination
     const lastLeg = itinerary.transit[itinerary.transit.length - 1];
     L.polyline([ [lastLeg.alightStop.lat, lastLeg.alightStop.lon], d ],
                { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
@@ -237,10 +225,13 @@ async function displayStops() {
         return;
     }
 
+    const groupsUrl = direction === 'to'
+        ? `/groups?start=${encodeURIComponent(meta.startAddress)}&dest=${eventId}&transport=BUS`
+        : `/groups?start=${eventId}&dest=${encodeURIComponent(meta.endAddress)}&transport=BUS`;
     document.getElementById('actionButtons').innerHTML = `
         <div class="transit-buttons">
             <a href="javascript:history.back()" class="transit-btn transit-btn-secondary">${I18N_BACK}</a>
-            <a href="/groups?${direction === 'to' ? 'dest' : 'start'}=${eventId}&transport=BUS" class="transit-btn transit-btn-primary">${I18N_FIND_GROUP}</a>
+            <a href="${groupsUrl}" class="transit-btn transit-btn-primary">${I18N_FIND_GROUP}</a>
         </div>
     `;
 }
