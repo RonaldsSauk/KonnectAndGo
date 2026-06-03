@@ -57,11 +57,12 @@ public class AnalyticsService {
                 joined.size(),
                 totalCo2,
                 accountAgeDays,
-                co2SavedLastSixMonths(all)
+                co2SavedLastSixMonths(all),
+                transportDistribution(all)
         );
     }
 
-    private double co2SavedForTrip(TravelGroup g) {
+    double co2SavedForTrip(TravelGroup g) {
         if (g.getTransportType() == null) return 0.0;
         double km = g.getDistanceKm() != null && g.getDistanceKm() > 0
                 ? g.getDistanceKm() : FALLBACK_TRIP_KM;
@@ -70,17 +71,17 @@ public class AnalyticsService {
         boolean isZeroEmission = g.getTransportType() == TransportType.WALK
                               || g.getTransportType() == TransportType.BICYCLE;
 
-        // For zero-emission transports, use actual value (even if 0)
-        // For others, default to petrol baseline if not set
-        double actualCo2 = (isZeroEmission || g.getCo2Usage() > 0)
-            ? g.getCo2Usage()
-            : CAR_BASELINE_CO2_PER_KM;
+        if (isZeroEmission) {
+            return CAR_BASELINE_CO2_PER_KM * km * size;
+        }
+
+        double actualCo2 = g.getVehicleType() != null
+                ? g.getVehicleType().getCo2PerKm()
+                : (g.getCo2Usage() > 0 ? g.getCo2Usage() : CAR_BASELINE_CO2_PER_KM);
 
         if (g.getTransportType() == TransportType.CAR) {
-            // N solo petrol cars vs 1 vehicle (type-specific emission)
             return km * (size * CAR_BASELINE_CO2_PER_KM - actualCo2);
         }
-        // Each person saved a solo petrol car minus the actual per-person emission
         double saving = Math.max(CAR_BASELINE_CO2_PER_KM - actualCo2, 0.0);
         return saving * km * size;
     }
@@ -115,7 +116,8 @@ public class AnalyticsService {
             int tripsTaken,
             double totalCo2Saved,
             long accountAgeDays,
-            Map<String, Double> co2ByMonth
+            Map<String, Double> co2ByMonth,
+            Map<String, Long> transportDistribution
     ) {
         public int totalTrips() {
             return tripsCreated + tripsTaken;
@@ -124,7 +126,7 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public AdminStats buildAdminStats() {
-        List<TravelGroup> all = travelGroupRepository.findAllWithDetails();
+        List<TravelGroup> all = travelGroupRepository.findAllForAnalytics();
 
         return new AdminStats(
                 globalCo2ByMonth(all),
@@ -233,8 +235,8 @@ public class AnalyticsService {
     private String label(TransportType t) {
         return switch (t) {
             case CAR -> "Car";
-            case BUS -> "Bus";
-            case TRAM -> "Tram";
+            case BUS -> "Public Transport";
+            case TRAM -> "Public Transport";
             case TRAIN -> "Train";
             case BICYCLE -> "Bicycle";
             case WALK -> "Walk";
