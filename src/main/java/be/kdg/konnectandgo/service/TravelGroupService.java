@@ -4,6 +4,7 @@ import be.kdg.konnectandgo.domain.*;
 import be.kdg.konnectandgo.repository.EventRepository;
 import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
 import be.kdg.konnectandgo.repository.GroupChatRepository;
+import be.kdg.konnectandgo.repository.TravelGroupMemberRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import be.kdg.konnectandgo.service.dto.ServiceTravelGroupDto;
@@ -23,6 +24,7 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final JoinRequestService joinRequestService;
     private final GroupChatMemberRepository groupChatMemberRepository;
     private final GroupChatRepository groupChatRepository;
@@ -32,7 +34,9 @@ public class TravelGroupService {
     private final RoutingService routingService;
 
     public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
-                              TravelGroupRepository travelGroupRepository, JoinRequestService joinRequestService,
+                              TravelGroupRepository travelGroupRepository,
+                              TravelGroupMemberRepository travelGroupMemberRepository,
+                              JoinRequestService joinRequestService,
                               GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository,
                               EventService eventService, ChatService chatService,
                               TransportTypeStrategyRegistry transportTypeStrategyRegistry,
@@ -40,6 +44,7 @@ public class TravelGroupService {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.joinRequestService = joinRequestService;
         this.groupChatMemberRepository = groupChatMemberRepository;
         this.groupChatRepository = groupChatRepository;
@@ -194,6 +199,7 @@ public class TravelGroupService {
         TravelGroupMember hostMember = hostLocation != null
                 ? new TravelGroupMember(creator, savedGroup, hostLocation)
                 : new TravelGroupMember(creator, savedGroup);
+        hostMember.setConfirmed(true);
         savedGroup.getMembers().add(hostMember);
         savedGroup.setHost(hostMember);
         savedGroup = travelGroupRepository.save(savedGroup);
@@ -319,6 +325,51 @@ public class TravelGroupService {
         return Map.of();
     }
 
+
+    public List<TravelGroup> getPendingConfirmationGroupsForUser(Long userId) {
+        return getFinishedGroupsForUser(userId).stream()
+                .filter(g -> g.getMembers().stream()
+                        .anyMatch(m -> m.getUser().getUserId().equals(userId)
+                                   && m.getConfirmed() == null))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void confirmParticipation(Long groupId, Long userId, boolean confirmed) {
+        TravelGroupMember member = travelGroupMemberRepository
+                .findByTravelGroup_TravelGroupIdAndUser_UserId(groupId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Membership not found"));
+        member.setConfirmed(confirmed);
+        travelGroupMemberRepository.save(member);
+
+        if (confirmed) {
+            TravelGroup confirmedGroup = travelGroupRepository.findById(groupId)
+                    .orElseThrow(() -> new IllegalArgumentException("Group not found"));
+            travelGroupRepository.findFinishedGroupsByMemberUserId(userId).stream()
+                    .filter(other -> !other.getTravelGroupId().equals(groupId))
+                    .filter(other -> conflictsWith(confirmedGroup, other))
+                    .forEach(other -> travelGroupMemberRepository
+                            .findByTravelGroup_TravelGroupIdAndUser_UserId(other.getTravelGroupId(), userId)
+                            .ifPresent(m -> {
+                                if (m.getConfirmed() == null) {
+                                    m.setConfirmed(false);
+                                    travelGroupMemberRepository.save(m);
+                                }
+                            }));
+        }
+    }
+
+    private boolean conflictsWith(TravelGroup a, TravelGroup b) {
+        if (a.getStartEvent() != null && b.getStartEvent() != null
+                && a.getStartEvent().getEventId().equals(b.getStartEvent().getEventId())) {
+            return true;
+        }
+        if (a.getDestEvent() != null && b.getDestEvent() != null
+                && a.getDestEvent().getEventId().equals(b.getDestEvent().getEventId())) {
+            return true;
+        }
+        return false;
+    }
 
     public void cancelGroup(Long groupId) {
         TravelGroup group = travelGroupRepository.findById(groupId)

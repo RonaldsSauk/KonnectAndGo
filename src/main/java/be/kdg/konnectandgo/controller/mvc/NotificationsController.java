@@ -1,9 +1,9 @@
 package be.kdg.konnectandgo.controller.mvc;
 
+import be.kdg.konnectandgo.domain.Notification;
 import be.kdg.konnectandgo.domain.TravelGroup;
-import be.kdg.konnectandgo.domain.TravelGroupMember;
 import be.kdg.konnectandgo.domain.User;
-import be.kdg.konnectandgo.service.ReviewService;
+import be.kdg.konnectandgo.service.NotificationService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,73 +12,101 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping("/reviews")
+@RequestMapping("/notifications")
 public class NotificationsController {
 
     private final TravelGroupService travelGroupService;
+    private final NotificationService notificationService;
     private final UserService userService;
-    private final ReviewService reviewService;
 
     public NotificationsController(TravelGroupService travelGroupService,
-                                   UserService userService,
-                                   ReviewService reviewService) {
+                                   NotificationService notificationService,
+                                   UserService userService) {
         this.travelGroupService = travelGroupService;
+        this.notificationService = notificationService;
         this.userService = userService;
-        this.reviewService = reviewService;
     }
-
 
     @GetMapping
-    public String showNotifications(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
-        if (oidcUser == null) {
-            return "redirect:/login";
-        }
+    public String showHub(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+        if (oidcUser == null) return "redirect:/login";
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = currentUser.getUserId();
 
-        List<TravelGroup> finishedGroups = travelGroupService.getFinishedGroupsForUser(currentUser.getUserId());
+        model.addAttribute("pendingTripCount",
+                travelGroupService.getPendingConfirmationGroupsForUser(userId).size());
+        model.addAttribute("unreadAlertCount",
+                notificationService.countUnreadForUser(userId));
 
-        Map<TravelGroup, List<User>> reviewableGroups = new HashMap<>();
-        for (TravelGroup group : finishedGroups) {
-            List<User> membersToReview = group.getMembers().stream()
-                .map(TravelGroupMember::getUser)
-                .filter(user -> !user.getUserId().equals(currentUser.getUserId()))
-                .filter(user -> !reviewService.hasReviewedInGroup(currentUser.getUserId(), user.getUserId(), group.getTravelGroupId()))
-                .collect(Collectors.toList());
-
-            if (!membersToReview.isEmpty()) {
-                reviewableGroups.put(group, membersToReview);
-            }
-        }
-
-        model.addAttribute("reviewableGroups", reviewableGroups);
-
-        return "reviews";
+        return "notifications";
     }
 
+    @GetMapping("/trips")
+    public String showTrips(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+        if (oidcUser == null) return "redirect:/login";
 
-    @PostMapping("/review")
-    public String submitReview(
-            @RequestParam Long revieweeId,
-            @RequestParam int rating,
-            @RequestParam Long travelGroupId,
-            @AuthenticationPrincipal OidcUser oidcUser) {
-        if (oidcUser == null) {
-            return "redirect:/login";
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = currentUser.getUserId();
+
+        List<TravelGroup> allFinished = travelGroupService.getFinishedGroupsForUser(userId);
+
+        Map<Long, Boolean> confirmationStatus = new LinkedHashMap<>();
+        for (TravelGroup group : allFinished) {
+            group.getMembers().stream()
+                    .filter(m -> m.getUser().getUserId().equals(userId))
+                    .findFirst()
+                    .ifPresent(m -> confirmationStatus.put(group.getTravelGroupId(), m.getConfirmed()));
         }
+
+        allFinished.sort(Comparator.comparingInt(g -> {
+            Boolean status = confirmationStatus.get(g.getTravelGroupId());
+            if (status == null) return 0;
+            return Boolean.TRUE.equals(status) ? 1 : 2;
+        }));
+
+        model.addAttribute("travelGroups", allFinished);
+        model.addAttribute("confirmationStatus", confirmationStatus);
+
+        return "notifications-trips";
+    }
+
+    @GetMapping("/alerts")
+    public String showAlerts(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
+        if (oidcUser == null) return "redirect:/login";
+
+        User currentUser = userService.getUserByEmail(oidcUser.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = currentUser.getUserId();
+
+        List<Notification> notifications = notificationService.getNotificationsForUser(userId);
+        notificationService.markAllReadForUser(userId);
+
+        model.addAttribute("notifications", notifications);
+
+        return "notifications-alerts";
+    }
+
+    @PostMapping("/confirm")
+    public String confirmParticipation(
+            @RequestParam Long groupId,
+            @RequestParam boolean confirmed,
+            @AuthenticationPrincipal OidcUser oidcUser) {
+        if (oidcUser == null) return "redirect:/login";
 
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        reviewService.submitReview(currentUser.getUserId(), revieweeId, rating, travelGroupId);
+        travelGroupService.confirmParticipation(groupId, currentUser.getUserId(), confirmed);
 
-        return "redirect:/reviews";
+        return "redirect:/notifications/trips";
     }
 }

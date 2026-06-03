@@ -9,6 +9,7 @@ import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ReportService {
@@ -17,14 +18,17 @@ public class ReportService {
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
     private final GroupChatRepository groupChatRepository;
+    private final NotificationService notificationService;
 
-    public ReportService(ReportRepository reportRepository, UserRepository userRepository, MessageRepository messageRepository, GroupChatRepository groupChatRepository) {
+    public ReportService(ReportRepository reportRepository, UserRepository userRepository,
+                         MessageRepository messageRepository, GroupChatRepository groupChatRepository,
+                         NotificationService notificationService) {
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
         this.groupChatRepository = groupChatRepository;
+        this.notificationService = notificationService;
     }
-
 
     public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String description) {
         var reportedBy = userRepository.findById(reportedById).orElseThrow();
@@ -55,13 +59,35 @@ public class ReportService {
         return reportRepository.findByStatus(ReportStatus.REVIEWED);
     }
 
+    public Optional<Report> findById(Long reportId) {
+        return reportRepository.findById(reportId);
+    }
+
     public void reviewReport(Long reportId) {
-        var report = reportRepository.findById(reportId);
-        if (report.isPresent()) {
-            var r = report.get();
-            r.review();
-            reportRepository.save(r);
-        }
+        reportRepository.findById(reportId).ifPresent(report -> {
+            report.review();
+            reportRepository.save(report);
+            notificationService.createNotification(report.getReportedBy(),
+                    "Your report has been reviewed by a moderator.");
+        });
+    }
+
+    public void resolveReport(Long reportId) {
+        reportRepository.findById(reportId).ifPresent(report -> {
+            report.resolve();
+            reportRepository.save(report);
+            notificationService.createNotification(report.getReportedBy(),
+                    "Your report has been resolved. Thank you for helping keep the community safe.");
+        });
+    }
+
+    public void rejectReport(Long reportId) {
+        reportRepository.findById(reportId).ifPresent(report -> {
+            report.reject();
+            reportRepository.save(report);
+            notificationService.createNotification(report.getReportedBy(),
+                    "Your report was reviewed but no action was taken.");
+        });
     }
 
     public void saveReport(Report report) {

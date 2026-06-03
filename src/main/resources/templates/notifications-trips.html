@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Trip Confirmations – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/notifications.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="/notifications" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content notifications-page">
+    <div class="notifications-header">
+        <h1 class="page-heading">Trip Confirmations</h1>
+        <p class="subtitle">Did you travel with these groups?</p>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(travelGroups)}" class="confirmation-section">
+        <div class="confirmation-list">
+            <div th:each="group : ${travelGroups}"
+                 th:with="status=${confirmationStatus[group.travelGroupId]}"
+                 class="confirmation-card">
+                <div class="confirmation-info">
+                    <p class="confirmation-group-title">
+                        <span th:text="${group.transportType.emoji()}"></span>
+                        <span th:text="${group.transportType.name()}"></span>
+                        <span class="confirmation-group-label"> group</span>
+                    </p>
+                    <p class="confirmation-route">
+                        <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'start')}"></span>
+                        <span> → </span>
+                        <span th:replace="~{fragments/waypoint :: waypoint(${group}, 'dest')}"></span>
+                    </p>
+                </div>
+                <div th:if="${status == null}" class="confirmation-actions">
+                    <form method="post" th:action="@{/notifications/confirm}" class="confirmation-form">
+                        <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
+                        <input type="hidden" name="confirmed" value="true">
+                        <button type="submit" class="btn btn-confirm-yes">Yes</button>
+                    </form>
+                    <form method="post" th:action="@{/notifications/confirm}" class="confirmation-form">
+                        <input type="hidden" name="groupId" th:value="${group.travelGroupId}">
+                        <input type="hidden" name="confirmed" value="false">
+                        <button type="submit" class="btn btn-confirm-no">No</button>
+                    </form>
+                </div>
+                <span th:if="${status == true}"  class="confirmation-status-label label-confirmed">Confirmed</span>
+                <span th:if="${status == false}" class="confirmation-status-label label-declined">Declined</span>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(travelGroups)}" class="empty-state-container">
+        <div class="empty-state">
+            <p class="empty-message">No trips yet</p>
+            <p class="empty-hint">Your completed trips will appear here</p>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script>
+document.querySelectorAll('.confirmation-form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const buttons = this.closest('.confirmation-actions').querySelectorAll('button');
+        buttons.forEach(b => { b.disabled = true; b.style.opacity = '0.6'; });
+
+        fetch(this.action, { method: 'POST', body: new FormData(this) })
+            .then(r => { if (r.ok) location.reload(); })
+            .catch(() => buttons.forEach(b => { b.disabled = false; b.style.opacity = '1'; }));
+    });
+});
+</script>
+
+</body>
+</html>
