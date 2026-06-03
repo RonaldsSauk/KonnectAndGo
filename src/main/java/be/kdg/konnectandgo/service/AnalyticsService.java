@@ -61,7 +61,8 @@ public class AnalyticsService {
                 joined.size(),
                 totalCo2,
                 accountAgeDays,
-                co2SavedLastSixMonths(countable)
+                co2SavedLastSixMonths(countable),
+                transportDistribution(countable)
         );
     }
 
