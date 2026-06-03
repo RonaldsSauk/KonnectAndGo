@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -14,11 +14,11 @@
 <main id="map" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100dvh; margin: 0; padding: 0;"></main>
 
 <header class="top-bar" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1001; background: transparent; max-width: 100vw;">
-    <a href="/menu" class="hamburger-btn-map" aria-label="Menu">
+    <button type="button" class="hamburger-btn-map" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
-    </a>
+    </button>
 </header>
 
 <div style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: calc(100vw - 40px); width: 440px;" class="greeting-bubble-container">
@@ -126,5 +126,6 @@ html.light-mode .hamburger-btn-map {
 
 <script th:src="@{/js/map.js}"></script>
 
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

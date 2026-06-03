@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -32,11 +32,11 @@
 <body>
 
 <header class="top-bar">
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+    <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
-    </a>
+    </button>
 </header>
 
 <main class="page-content">
@@ -223,5 +223,6 @@ window.addEventListener('pageshow', function(e) {
 });
 </script>
 
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,11 +10,11 @@
 <body>
 
 <header class="top-bar">
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+    <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
-    </a>
+    </button>
 </header>
 
 <main class="page-content">
@@ -33,5 +33,6 @@
 <!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

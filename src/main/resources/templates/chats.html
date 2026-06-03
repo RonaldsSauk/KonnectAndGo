@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -15,11 +15,11 @@
     <a href="/home" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+    <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
-    </a>
+    </button>
 </header>
 
 <main class="page-content">
@@ -28,7 +28,12 @@
         <button class="add-btn" id="openNewChat" aria-label="New Chat">+</button>
     </div>
 
-    <input type="text" id="chatSearch" class="modal-input" placeholder="Search conversations..."/>
+    <div class="chat-search-wrapper">
+        <svg class="chat-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="chatSearch" placeholder="Search conversations..."/>
+    </div>
 
 
     <ul class="chat-list" id="chatList">
@@ -142,5 +147,6 @@
 </div>
 
 <script src="/js/chats.js"></script>
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

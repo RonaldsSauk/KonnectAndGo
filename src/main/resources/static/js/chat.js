@@ -102,23 +102,29 @@ const locationBtn = document.getElementById('locationBtn');
 const locationMenu = document.getElementById('locationMenu');
 const liveTray = document.getElementById('liveLocationTray');
 
-locationBtn.addEventListener('click', () => {
-    locationMenu.style.display = 'flex';
+locationBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = locationBtn.getBoundingClientRect();
+    locationMenu.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
+    locationMenu.classList.toggle('visible');
 });
 
 locationMenu.addEventListener('click', (e) => {
-    if (e.target === locationMenu) {
-        locationMenu.style.display = 'none';
-        return;
-    }
-    const action = e.target.dataset.action;
+    const action = e.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
-    locationMenu.style.display = 'none';
+    locationMenu.classList.remove('visible');
 
     if (action === 'send-static') sendStaticLocation();
     else if (action === 'live-15') startLiveLocation('FIFTEEN_MINUTES');
     else if (action === 'live-60') startLiveLocation('ONE_HOUR');
     else if (action === 'live-480') startLiveLocation('EIGHT_HOURS');
+    else if (action === 'show-map') openChatMap();
+});
+
+document.addEventListener('click', (e) => {
+    if (!locationMenu.contains(e.target) && e.target !== locationBtn) {
+        locationMenu.classList.remove('visible');
+    }
 });
 
 function sendStaticLocation() {
@@ -244,6 +250,7 @@ function handleLiveEvent(evt) {
         activeLiveSessions.delete(evt.sessionId);
         if (liveSessionId === evt.sessionId) clearOwnWatcher();
         renderLiveTray();
+        removeChatMapMarker(evt.sessionId);
         return;
     }
     upsertLiveSession(evt);
@@ -251,7 +258,7 @@ function handleLiveEvent(evt) {
 
 function upsertLiveSession(evt) {
     const endTimeDate = evt.endTime ? new Date(evt.endTime) : null;
-    activeLiveSessions.set(evt.sessionId, {
+    const session = {
         sessionId: evt.sessionId,
         userId: evt.userId,
         senderFirstName: evt.senderFirstName,
@@ -259,8 +266,10 @@ function upsertLiveSession(evt) {
         longitude: evt.longitude,
         endTime: endTimeDate,
         mine: evt.userId === currentUserId
-    });
+    };
+    activeLiveSessions.set(evt.sessionId, session);
     renderLiveTray();
+    updateChatMapMarker(session);
 }
 
 function renderLiveTray() {
@@ -283,16 +292,6 @@ function renderLiveTray() {
         const remaining = formatRemaining(s.endTime);
         label.textContent = `${s.mine ? 'You' : s.senderFirstName} · live · ${remaining}`;
         pill.appendChild(label);
-
-        if (s.latitude != null && s.longitude != null) {
-            const view = document.createElement('a');
-            view.className = 'live-view';
-            view.href = `https://www.google.com/maps?q=${s.latitude},${s.longitude}`;
-            view.target = '_blank';
-            view.rel = 'noopener';
-            view.textContent = 'view';
-            pill.appendChild(view);
-        }
 
         if (s.mine) {
             const stopBtn = document.createElement('button');
@@ -337,6 +336,109 @@ window.addEventListener('beforeunload', () => {
         navigator.sendBeacon?.(`/api/live/stop/${id}`);
     }
 });
+
+// ---------------- Chat Map Panel ----------------
+
+let chatMap = null;
+const chatMapMarkers = new Map(); // sessionId → L.marker
+
+function loadLeaflet() {
+    return new Promise((resolve) => {
+        if (window.L) { resolve(); return; }
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.onload = resolve;
+        document.head.appendChild(script);
+    });
+}
+
+async function openChatMap() {
+    const panel = document.getElementById('chatMapPanel');
+    panel.classList.add('open');
+
+    await loadLeaflet();
+
+    if (!chatMap) {
+        chatMap = L.map('chatMapEl', { zoomControl: true });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        }).addTo(chatMap);
+    }
+
+    // Leaflet needs the container to be visible before it can calculate its size
+    setTimeout(() => {
+        chatMap.invalidateSize();
+        refreshChatMapMarkers();
+    }, 50);
+}
+
+function closeChatMap() {
+    document.getElementById('chatMapPanel').classList.remove('open');
+}
+
+function refreshChatMapMarkers() {
+    if (!chatMap) return;
+
+    chatMapMarkers.forEach(m => chatMap.removeLayer(m));
+    chatMapMarkers.clear();
+
+    const positions = [];
+    for (const s of activeLiveSessions.values()) {
+        if (s.latitude == null || s.longitude == null) continue;
+        const marker = L.marker([s.latitude, s.longitude])
+            .addTo(chatMap)
+            .bindPopup(`<strong>${s.mine ? 'You' : s.senderFirstName}</strong>`);
+        chatMapMarkers.set(s.sessionId, marker);
+        positions.push([s.latitude, s.longitude]);
+    }
+
+    const emptyEl = document.getElementById('chatMapEmpty');
+    if (positions.length === 0) {
+        emptyEl.style.display = 'flex';
+    } else {
+        emptyEl.style.display = 'none';
+        if (positions.length === 1) {
+            chatMap.setView(positions[0], 15);
+        } else {
+            chatMap.fitBounds(L.latLngBounds(positions), { padding: [32, 32] });
+        }
+    }
+}
+
+function updateChatMapMarker(session) {
+    if (!chatMap || !window.L) return;
+    if (session.latitude == null || session.longitude == null) return;
+
+    const existing = chatMapMarkers.get(session.sessionId);
+    if (existing) {
+        existing.setLatLng([session.latitude, session.longitude]);
+    } else {
+        const marker = L.marker([session.latitude, session.longitude])
+            .addTo(chatMap)
+            .bindPopup(`<strong>${session.mine ? 'You' : session.senderFirstName}</strong>`);
+        chatMapMarkers.set(session.sessionId, marker);
+        document.getElementById('chatMapEmpty').style.display = 'none';
+    }
+}
+
+function removeChatMapMarker(sessionId) {
+    if (!chatMap) return;
+    const marker = chatMapMarkers.get(sessionId);
+    if (marker) {
+        chatMap.removeLayer(marker);
+        chatMapMarkers.delete(sessionId);
+    }
+    if (chatMapMarkers.size === 0) {
+        const emptyEl = document.getElementById('chatMapEmpty');
+        if (emptyEl) emptyEl.style.display = 'flex';
+    }
+}
+
+document.getElementById('closeChatMapBtn').addEventListener('click', closeChatMap);
 
 // ---------------- Existing member management ----------------
 

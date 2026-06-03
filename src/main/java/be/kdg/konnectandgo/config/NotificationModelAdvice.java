@@ -38,4 +38,12 @@ public class NotificationModelAdvice {
                 })
                 .orElse(0);
     }
+
+    @ModelAttribute("menuUserFirstName")
+    public String menuUserFirstName(@AuthenticationPrincipal OidcUser oidcUser) {
+        if (oidcUser == null) return null;
+        return userService.getUserByEmail(oidcUser.getEmail())
+                .map(User::getFirstName)
+                .orElse(null);
+    }
 }

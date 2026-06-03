@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"
       xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
@@ -18,11 +18,11 @@
 <header class="top-bar">
     <div class="chat-top-actions">
         <button class="add-btn" id="addMemberBtn" title="Add member">+</button>
-        <a href="/menu" class="hamburger-btn" aria-label="Menu">
+        <button type="button" class="hamburger-btn" aria-label="Menu">
             <span></span>
             <span></span>
             <span></span>
-        </a>
+        </button>
     </div>
 </header>
 
@@ -56,14 +56,28 @@
         <button class="chat-send-btn" id="sendBtn">➤</button>
     </div>
 
-    <div id="locationMenu" class="location-menu" style="display:none;">
+    <div id="locationMenu" class="location-menu">
         <button type="button" data-action="send-static" th:text="#{chat.location.static}">Send current location</button>
         <button type="button" data-action="live-15" th:text="#{chat.location.15}">Share live · 15 min</button>
         <button type="button" data-action="live-60" th:text="#{chat.location.60}">Share live · 1 hour</button>
         <button type="button" data-action="live-480" th:text="#{chat.location.480}">Share live · 8 hours</button>
+        <button type="button" data-action="show-map" class="location-menu-map">🗺 Show chat map</button>
         <button type="button" data-action="cancel" class="location-menu-cancel" th:text="#{chat.location.cancel}">Cancel</button>
     </div>
 </main>
+
+<!-- Chat Map Panel -->
+<div id="chatMapPanel" class="chat-map-panel">
+    <div class="chat-map-handle"></div>
+    <div class="chat-map-header">
+        <span class="chat-map-title">Chat Map</span>
+        <button id="closeChatMapBtn" class="chat-map-close">✕</button>
+    </div>
+    <div id="chatMapEl" class="chat-map-el"></div>
+    <div id="chatMapEmpty" class="chat-map-empty" style="display:none;">
+        <p>No live locations active</p>
+    </div>
+</div>
 
 <div id="groupChatData"
      th:data-group-chat-id="${groupChatId}"
@@ -159,5 +173,6 @@
 <div th:replace="~{fragments/footer :: footer}"></div>
 
 <script th:src="@{/js/chat.js}"></script>
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

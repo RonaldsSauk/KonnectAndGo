@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -17,11 +17,11 @@
     <a href="/groups" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
-    <a href="/menu" class="hamburger-btn" aria-label="Menu">
+    <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
-    </a>
+    </button>
 </header>
 
 <main class="page-content groups-page">
@@ -224,5 +224,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

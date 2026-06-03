@@ -114,6 +114,7 @@
 
 .confirmation-card {
     background: var(--color-surface);
+    border: 1px solid var(--color-accent);
     border-radius: 12px;
     padding: 16px;
     display: flex;
@@ -219,6 +220,7 @@
 /* Event Notification Cards */
 .notification-item-card {
     background: var(--color-surface);
+    border: 1px solid var(--color-accent);
     border-radius: 12px;
     padding: 14px 16px;
     display: flex;
