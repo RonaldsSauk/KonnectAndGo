@@ -49,7 +49,7 @@ public class LocationService {
         var chat = groupChatRepository.findById(chatId);
         var user = userRepository.findById(userId);
         if (chat.isEmpty() || user.isEmpty()) return Optional.empty();
-        if (isMember(chatId, userId)) return Optional.empty();
+        if (!isMember(chatId, userId)) return Optional.empty();
 
         var message = new Message(user.get(), chat.get(), latitude, longitude);
         var saved = messageRepository.save(message);
@@ -63,7 +63,7 @@ public class LocationService {
         var chat = groupChatRepository.findById(chatId);
         var user = userRepository.findById(userId);
         if (chat.isEmpty() || user.isEmpty()) return Optional.empty();
-        if (isMember(chatId, userId)) return Optional.empty();
+        if (!isMember(chatId, userId)) return Optional.empty();
 
         liveLocationSessionRepository
                 .findFirstByUser_UserIdAndGroupChat_GroupChatIdAndActiveTrue(userId, chatId)

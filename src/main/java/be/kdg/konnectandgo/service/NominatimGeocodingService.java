@@ -1,11 +1,13 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.Location;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
@@ -14,6 +16,8 @@ import java.util.regex.Pattern;
 
 @Service
 public class NominatimGeocodingService implements GeocodingService {
+
+    private static final Logger log = LoggerFactory.getLogger(NominatimGeocodingService.class);
 
     private static final String NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 
@@ -37,15 +41,14 @@ public class NominatimGeocodingService implements GeocodingService {
             String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
             String urlString = NOMINATIM_URL + "?q=" + encodedQuery + "&format=json&limit=1&countrycodes=be";
 
-            URL url = new URL(urlString);
-            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) URI.create(urlString).toURL().openConnection();
             conn.setRequestProperty("User-Agent", "KonnectAndGo/1.0");
             conn.setRequestProperty("Accept", "application/json");
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
 
             if (conn.getResponseCode() != 200) {
-                System.err.println("Nominatim API error: " + conn.getResponseCode());
+                log.warn("Nominatim API error: {}", conn.getResponseCode());
                 return Optional.empty();
             }
 
@@ -84,7 +87,7 @@ public class NominatimGeocodingService implements GeocodingService {
 
                     return Optional.of(new Location(cleanAddress, lat, lon));
                 } catch (Exception e) {
-                    System.err.println("Error parsing Nominatim response: " + e.getMessage());
+                    log.warn("Error parsing Nominatim response: {}", e.getMessage());
                     return Optional.empty();
                 }
             }
@@ -92,8 +95,7 @@ public class NominatimGeocodingService implements GeocodingService {
             return Optional.empty();
 
         } catch (Exception e) {
-            System.err.println("Geocoding error for address '" + address + "': " + e.getMessage());
-            e.printStackTrace();
+            log.error("Geocoding error for address '{}': {}", address, e.getMessage());
             return Optional.empty();
         }
     }

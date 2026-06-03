@@ -6,6 +6,7 @@ import be.kdg.konnectandgo.controller.api.dto.RouteStopDto;
 import be.kdg.konnectandgo.controller.api.dto.TransitLegDto;
 import be.kdg.konnectandgo.controller.api.dto.WalkLegDto;
 import be.kdg.konnectandgo.domain.TransportType;
+import be.kdg.konnectandgo.util.DistanceCalculator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -222,20 +223,10 @@ public class DeLijnService {
         );
         if (cached != null) return cached;
         // Fallback: haversine × 1.3 detour factor when OSRM is unavailable / rate-limited.
-        double haversineKm = haversineKm(lat1, lon1, lat2, lon2);
+        double haversineKm = DistanceCalculator.haversineKm(lat1, lon1, lat2, lon2);
         double estimate = haversineKm * 1.3;
         log.debug("OSRM unavailable, haversine fallback {} km", estimate);
         return estimate;
-    }
-
-    private double haversineKm(double lat1, double lon1, double lat2, double lon2) {
-        double r = 6371.0;
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     private List<ItineraryDto> findDirectItineraries(List<CandidateStop> originCandidates, List<CandidateStop> destCandidates,

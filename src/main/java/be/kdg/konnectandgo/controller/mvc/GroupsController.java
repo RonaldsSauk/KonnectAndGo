@@ -78,24 +78,8 @@ public class GroupsController {
 
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
-        Map<Long, String> groupSeatsDisplay = new HashMap<>();
-        Map<Long, Map<Long, String>> memberRatings = new HashMap<>();
-
-        for (TravelGroup group : groups) {
-            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
-                int availableSeats = group.getAvailableSeats() - group.getMembers().size();
-                groupSeatsDisplay.put(group.getTravelGroupId(),
-                        availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
-            }
-
-            // Get ratings for each member in the group
-            Map<Long, String> groupMemberRatings = new HashMap<>();
-            for (var member : group.getMembers()) {
-                String rating = reviewService.getStarRating(member.getUser().getUserId(), ReviewType.TRAVELLER);
-                groupMemberRatings.put(member.getUser().getUserId(), rating);
-            }
-            memberRatings.put(group.getTravelGroupId(), groupMemberRatings);
-        }
+        Map<Long, String> groupSeatsDisplay = buildGroupSeatsDisplay(groups, seatsLeftLabel);
+        Map<Long, Map<Long, String>> memberRatings = buildMemberRatings(groups);
 
         model.addAttribute("groups", groups);
         model.addAttribute("memberRatings", memberRatings);
@@ -148,24 +132,8 @@ public class GroupsController {
 
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
-        Map<Long, String> groupSeatsDisplay = new HashMap<>();
-        Map<Long, Map<Long, String>> memberRatings = new HashMap<>();
-
-        for (TravelGroup group : finishedGroups) {
-            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
-                int availableSeats = group.getAvailableSeats() - group.getMembers().size();
-                groupSeatsDisplay.put(group.getTravelGroupId(),
-                        availableSeats + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
-            }
-
-            // Get ratings for each member in the group
-            Map<Long, String> groupMemberRatings = new HashMap<>();
-            for (var member : group.getMembers()) {
-                String rating = reviewService.getStarRating(member.getUser().getUserId(), ReviewType.TRAVELLER);
-                groupMemberRatings.put(member.getUser().getUserId(), rating);
-            }
-            memberRatings.put(group.getTravelGroupId(), groupMemberRatings);
-        }
+        Map<Long, String> groupSeatsDisplay = buildGroupSeatsDisplay(finishedGroups, seatsLeftLabel);
+        Map<Long, Map<Long, String>> memberRatings = buildMemberRatings(finishedGroups);
 
         model.addAttribute("groups", finishedGroups);
         model.addAttribute("memberRatings", memberRatings);
@@ -274,6 +242,31 @@ public class GroupsController {
         return "redirect:" + buildGroupsRedirect(start, dest, transport);
     }
 
+
+    private Map<Long, String> buildGroupSeatsDisplay(List<TravelGroup> groups, String seatsLeftLabel) {
+        Map<Long, String> display = new HashMap<>();
+        for (TravelGroup group : groups) {
+            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
+                int available = group.getAvailableSeats() - group.getMembers().size();
+                display.put(group.getTravelGroupId(),
+                        available + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
+            }
+        }
+        return display;
+    }
+
+    private Map<Long, Map<Long, String>> buildMemberRatings(List<TravelGroup> groups) {
+        Map<Long, Map<Long, String>> ratings = new HashMap<>();
+        for (TravelGroup group : groups) {
+            Map<Long, String> groupRatings = new HashMap<>();
+            for (var member : group.getMembers()) {
+                groupRatings.put(member.getUser().getUserId(),
+                        reviewService.getStarRating(member.getUser().getUserId(), ReviewType.TRAVELLER));
+            }
+            ratings.put(group.getTravelGroupId(), groupRatings);
+        }
+        return ratings;
+    }
 
     private String buildGroupsRedirect(String start, String dest, String transport) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath("/groups");

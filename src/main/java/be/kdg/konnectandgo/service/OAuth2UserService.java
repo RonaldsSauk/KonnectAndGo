@@ -10,6 +10,8 @@ import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -17,6 +19,8 @@ import java.util.Set;
 
 @Service
 public class OAuth2UserService extends OidcUserService {
+
+    private static final Logger log = LoggerFactory.getLogger(OAuth2UserService.class);
 
     private final UserRepository userRepository;
 
@@ -53,7 +57,7 @@ public class OAuth2UserService extends OidcUserService {
         Set<GrantedAuthority> authorities = new HashSet<>(oidcUser.getAuthorities());
         String roleAuthority = "ROLE_" + user.getRole().toString();
         authorities.add(new SimpleGrantedAuthority(roleAuthority));
-        System.out.println("OAuth2 Login: " + email + " - Adding authority: " + roleAuthority);
+        log.debug("OAuth2 Login: {} - Adding authority: {}", email, roleAuthority);
 
         return new DefaultOidcUser(authorities, oidcUser.getIdToken(), oidcUser.getUserInfo());
     }
