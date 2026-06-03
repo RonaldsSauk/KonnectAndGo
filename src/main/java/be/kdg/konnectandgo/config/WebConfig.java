@@ -1,6 +1,7 @@
 package be.kdg.konnectandgo.config;
 
 import be.kdg.konnectandgo.security.ProfileCompletionInterceptor;
+import be.kdg.konnectandgo.security.UserStatusInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -16,9 +17,12 @@ import java.util.Locale;
 public class WebConfig implements WebMvcConfigurer {
 
     private final ProfileCompletionInterceptor profileCompletionInterceptor;
+    private final UserStatusInterceptor userStatusInterceptor;
 
-    public WebConfig(ProfileCompletionInterceptor profileCompletionInterceptor) {
+    public WebConfig(ProfileCompletionInterceptor profileCompletionInterceptor,
+                     UserStatusInterceptor userStatusInterceptor) {
         this.profileCompletionInterceptor = profileCompletionInterceptor;
+        this.userStatusInterceptor = userStatusInterceptor;
     }
 
     @Bean
@@ -39,6 +43,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
+        registry.addInterceptor(userStatusInterceptor);
         registry.addInterceptor(profileCompletionInterceptor);
     }
 }

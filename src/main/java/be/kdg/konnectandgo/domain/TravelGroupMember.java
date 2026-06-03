@@ -23,7 +23,11 @@ public class TravelGroupMember {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "travel_group_id")
     private TravelGroup travelGroup;
+
+    @Column(name = "confirmed")
+    private Boolean confirmed;
 
     public TravelGroupMember(User user, TravelGroup group) {
         this.user = user;

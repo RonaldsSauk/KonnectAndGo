@@ -23,6 +23,13 @@
             <span class="footer-emoji">🚀</span>
             <span class="footer-label">groups</span>
         </a>
+        <span class="footer-divider">|</span>
+        <a href="/notifications" class="footer-item" th:title="Notifications">
+            <span class="footer-emoji">🔔</span>
+            <span class="footer-label">alerts</span>
+            <span class="unread-indicator"
+                  th:classappend="${pendingNotificationCount != null and pendingNotificationCount > 0} ? 'active' : ''"></span>
+        </a>
     </nav>
 </footer>
 </body>

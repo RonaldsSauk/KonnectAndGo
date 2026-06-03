@@ -99,50 +99,35 @@ public class ModeratorController {
     @ModeratorOnly
     @PostMapping("/reports/{reportId}/resolve")
     public ModelAndView resolveReport(@PathVariable Long reportId) {
-        var report = reportService.getAllReports().stream()
-                .filter(r -> r.getReportId().equals(reportId))
-                .findFirst();
-
-        if (report.isPresent()) {
-            var r = report.get();
-            r.resolve();
-            reportService.saveReport(r);
-        }
-
+        reportService.resolveReport(reportId);
         return new ModelAndView("redirect:/moderator/reports");
     }
 
     @ModeratorOnly
     @PostMapping("/reports/{reportId}/reject")
     public ModelAndView rejectReport(@PathVariable Long reportId) {
-        var report = reportService.getAllReports().stream()
-                .filter(r -> r.getReportId().equals(reportId))
-                .findFirst();
-
-        if (report.isPresent()) {
-            var r = report.get();
-            r.reject();
-            reportService.saveReport(r);
-        }
-
+        reportService.rejectReport(reportId);
         return new ModelAndView("redirect:/moderator/reports");
     }
 
     @ModeratorOnly
     @PostMapping("/users/{userId}/suspend")
     public ModelAndView suspendUser(@PathVariable Long userId) {
+        userService.suspendUser(userId);
         return new ModelAndView("redirect:/moderator/users");
     }
 
     @ModeratorOnly
     @PostMapping("/users/{userId}/block")
     public ModelAndView blockUser(@PathVariable Long userId) {
+        userService.blockUser(userId);
         return new ModelAndView("redirect:/moderator/users");
     }
 
     @ModeratorOnly
     @PostMapping("/users/{userId}/reactivate")
     public ModelAndView reactivateUser(@PathVariable Long userId) {
+        userService.activateUser(userId);
         return new ModelAndView("redirect:/moderator/users");
     }
 
