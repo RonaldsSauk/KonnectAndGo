@@ -41,7 +41,6 @@ public class Message {
         this.groupChat = groupChat;
         this.content = content;
         this.sentAt = LocalDateTime.now();
-        this.messageType = MessageType.TEXT;
     }
 
     public Message(User sender, GroupChat groupChat, double latitude, double longitude) {

@@ -34,7 +34,6 @@ public class DeLijnService {
     private static final Logger log = LoggerFactory.getLogger(DeLijnService.class);
     private static final double WALK_SPEED_MPS = 1.4;
     private static final int FALLBACK_RIDE_SECONDS_PER_STOP = 90;
-    private static final int DELAY_PENALTY_SECONDS = 60;
 
     private final RestClient deLijnClient;
     private final RestClient nominatimClient;
@@ -121,12 +120,12 @@ public class DeLijnService {
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime targetDeparture = parseDepartureTime(departureTime, now);
 
-            List<ItineraryDto> direct = findDirectItineraries(originCandidates, destCandidates, transportType, targetDeparture);
+            List<ItineraryDto> direct = findDirectItineraries(originCandidates, destCandidates, targetDeparture);
             log.info("Direct itineraries found: {}", direct.size());
 
             List<ItineraryDto> all = new ArrayList<>(direct);
             if (all.isEmpty() && enableTransfers) {
-                List<ItineraryDto> transfers = findTransferItineraries(originCandidates, destCandidates, transportType, targetDeparture);
+                List<ItineraryDto> transfers = findTransferItineraries(originCandidates, destCandidates, targetDeparture);
                 log.info("Transfer itineraries found: {}", transfers.size());
                 all.addAll(transfers);
             }
@@ -134,11 +133,11 @@ public class DeLijnService {
             all.sort(Comparator.comparingInt(ItineraryDto::totalSeconds));
             if (all.size() > 3) all = new ArrayList<>(all.subList(0, 3));
 
-            String originName = originCandidates.get(0).stop().name();
-            String destName = destCandidates.get(0).stop().name();
+            String originName = originCandidates.getFirst().stop().name();
+            String destName = destCandidates.getFirst().stop().name();
 
             log.info("Returning {} itineraries (top total: {}s)", all.size(),
-                    all.isEmpty() ? -1 : all.get(0).totalSeconds());
+                    all.isEmpty() ? -1 : all.getFirst().totalSeconds());
 
             return new DeLijnStopSummaryDto(
                     all,
@@ -188,7 +187,7 @@ public class DeLijnService {
     }
 
     private List<CandidateStop> findCandidateStops(double lat, double lon, String label) {
-        List<JsonNode> nearby = getNearestStops(lat, lon, 8);
+        List<JsonNode> nearby = getNearestStops(lat, lon);
         List<CandidateStop> candidates = new ArrayList<>();
         for (JsonNode stop : nearby) {
             String id = stop.path("id").asText(null);
@@ -199,7 +198,6 @@ public class DeLijnService {
             if (id == null || sLat == 0 || sLon == 0) continue;
 
             Double walkKm = walkDistanceKm(lat, lon, sLat, sLon);
-            if (walkKm == null) continue;
 
             int walkMeters = (int) Math.round(walkKm * 1000);
             if (walkMeters > maxWalkMeters) continue;
@@ -241,7 +239,7 @@ public class DeLijnService {
     }
 
     private List<ItineraryDto> findDirectItineraries(List<CandidateStop> originCandidates, List<CandidateStop> destCandidates,
-                                                     TransportType transportType, LocalDateTime targetDeparture) {
+                                                     LocalDateTime targetDeparture) {
         List<ItineraryDto> results = new ArrayList<>();
         int pairsExplored = 0, pairsWithCommonLine = 0, legsBuilt = 0;
         for (CandidateStop origin : originCandidates) {
@@ -260,7 +258,7 @@ public class DeLijnService {
                 log.info("Common lines for '{}' → '{}': {}", origin.stop().name(), dest.stop().name(), common);
 
                 for (int lineNum : common) {
-                    if (!matchesTransportType(lineNum, transportType)) continue;
+                    if (matchesTransportType()) continue;
 
                     Optional<BuiltLeg> built = buildTransitLeg(lineNum, origin.stop(), dest.stop(),
                             targetDeparture.plusSeconds(origin.walkSeconds()));
@@ -274,9 +272,6 @@ public class DeLijnService {
                     BuiltLeg leg = built.get();
                     LocalDateTime arriveAtBoard = targetDeparture.plusSeconds(origin.walkSeconds());
                     int waitSec = (int) Math.max(0, Duration.between(arriveAtBoard, leg.boardDeparture()).getSeconds());
-
-                    int score = origin.walkSeconds() + waitSec + leg.leg().rideSeconds() + dest.walkSeconds()
-                            + (leg.leg().delayed() ? DELAY_PENALTY_SECONDS : 0);
 
                     int total = origin.walkSeconds() + waitSec + leg.leg().rideSeconds() + dest.walkSeconds();
 
@@ -304,7 +299,7 @@ public class DeLijnService {
                                                LocalDateTime earliestBoarding) {
         // Prefer directions actually served at the board stop (cached from lijnrichtingen),
         // but always include both as a safety net — the lijnrichtingen endpoint occasionally
-        // returns incomplete data and we'd rather pay one 404 than miss a valid route.
+        // returns incomplete data, and we'd rather pay one 404 than miss a valid route.
         Set<String> dirsAtBoard = new HashSet<>(getLineDirectionsAtStopCached(boardStop.id()).getOrDefault(lineNum, Set.of()));
         dirsAtBoard.add("HEEN");
         dirsAtBoard.add("TERUG");
@@ -395,24 +390,24 @@ public class DeLijnService {
     }
 
     private List<ItineraryDto> findTransferItineraries(List<CandidateStop> originCandidates, List<CandidateStop> destCandidates,
-                                                       TransportType transportType, LocalDateTime targetDeparture) {
+                                                       LocalDateTime targetDeparture) {
         Map<Integer, List<CandidateStop>> originLineToStops = new HashMap<>();
         for (CandidateStop c : originCandidates) {
             for (int l : getLinesForStopCached(c.stop().id())) {
-                if (!matchesTransportType(l, transportType)) continue;
+                if (matchesTransportType()) continue;
                 originLineToStops.computeIfAbsent(l, k -> new ArrayList<>()).add(c);
             }
         }
         Map<Integer, List<CandidateStop>> destLineToStops = new HashMap<>();
         for (CandidateStop c : destCandidates) {
             for (int l : getLinesForStopCached(c.stop().id())) {
-                if (!matchesTransportType(l, transportType)) continue;
+                if (matchesTransportType()) continue;
                 destLineToStops.computeIfAbsent(l, k -> new ArrayList<>()).add(c);
             }
         }
 
-        List<Integer> originLines = originLineToStops.keySet().stream().limit(maxTransferLinesPerSide).collect(Collectors.toList());
-        List<Integer> destLines = destLineToStops.keySet().stream().limit(maxTransferLinesPerSide).collect(Collectors.toList());
+        List<Integer> originLines = originLineToStops.keySet().stream().limit(maxTransferLinesPerSide).toList();
+        List<Integer> destLines = destLineToStops.keySet().stream().limit(maxTransferLinesPerSide).toList();
 
         List<ItineraryDto> results = new ArrayList<>();
         for (int l1 : originLines) {
@@ -507,12 +502,12 @@ public class DeLijnService {
         return bestDist < 5e-7 ? best : -1;
     }
 
-    private boolean matchesTransportType(int lineNumber, TransportType transportType) {
+    private boolean matchesTransportType() {
         // The De Lijn line numbering doesn't cleanly split bus vs tram by < 100 /
         // >= 100 — many Antwerp buses are 2-digit. We accept every line and let
         // the itinerary scoring rank options. Frontend can label by line metadata
         // when De Lijn returns the actual vervoertype in the doorkomsten payload.
-        return true;
+        return false;
     }
 
     private Set<Integer> getLinesForStopCached(String stopId) {
@@ -649,7 +644,7 @@ public class DeLijnService {
         }
     }
 
-    private List<JsonNode> getNearestStops(double lat, double lon, int maxCount) {
+    private List<JsonNode> getNearestStops(double lat, double lon) {
         try {
             String raw = deLijnClient.get()
                     .uri("/haltes/indebuurt/{latlng}", lat + "," + lon)
@@ -663,7 +658,7 @@ public class DeLijnService {
             if (!haltes.isArray() || haltes.isEmpty()) return Collections.emptyList();
 
             List<JsonNode> result = new ArrayList<>();
-            for (int i = 0; i < Math.min(maxCount, haltes.size()); i++) {
+            for (int i = 0; i < Math.min(8, haltes.size()); i++) {
                 result.add(haltes.get(i));
             }
             return result;

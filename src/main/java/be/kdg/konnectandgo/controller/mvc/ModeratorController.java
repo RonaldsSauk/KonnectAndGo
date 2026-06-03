@@ -1,7 +1,6 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.domain.ReportStatus;
-import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.security.ModeratorOnly;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.EventService;
@@ -9,7 +8,6 @@ import be.kdg.konnectandgo.service.ReportService;
 import be.kdg.konnectandgo.service.UserService;
 import be.kdg.konnectandgo.service.BugReportService;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;

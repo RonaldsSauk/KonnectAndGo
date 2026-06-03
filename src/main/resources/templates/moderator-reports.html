@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -19,25 +19,21 @@
             width: 100%;
             margin: 0 auto;
         }
-
         .moderator-header {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-
         .moderator-title {
             font-size: 1.8rem;
             font-weight: 600;
             color: var(--color-text);
             margin: 0;
         }
-
         .stats-grid {
             display: flex;
             gap: 12px;
         }
-
         .stat-card {
             flex: 1;
             display: flex;
@@ -56,25 +52,21 @@
                 0 8px 32px rgba(0, 0, 0, 0.15),
                 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-
         .stat-value {
             font-size: 2rem;
             font-weight: 700;
             color: var(--color-accent);
         }
-
         .stat-label {
             font-size: 0.8rem;
             color: var(--color-muted);
             font-weight: 500;
         }
-
         .report-list {
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-
         .report-card {
             display: flex;
             flex-direction: column;
@@ -92,7 +84,6 @@
                 0 8px 32px rgba(0, 0, 0, 0.15),
                 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-
         .report-card:hover {
             background: rgba(69, 75, 84, 0.55);
             border-color: rgba(255, 255, 255, 0.18);
@@ -102,20 +93,17 @@
                 0 12px 40px rgba(0, 0, 0, 0.25),
                 0 4px 12px rgba(0, 0, 0, 0.12);
         }
-
         .report-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
         }
-
         .report-id {
             font-weight: 600;
             color: var(--color-text);
             font-size: 0.95rem;
         }
-
         .report-status {
             padding: 4px 12px;
             border-radius: 20px;
@@ -123,22 +111,18 @@
             font-weight: 600;
             text-transform: uppercase;
         }
-
         .report-status.status-pending {
             background: rgba(255, 193, 7, 0.2);
             color: #FFC107;
         }
-
         .report-status.status-reviewed {
             background: rgba(33, 150, 243, 0.2);
             color: #2196F3;
         }
-
         .report-status.status-resolved {
             background: rgba(76, 175, 80, 0.2);
             color: #4CAF50;
         }
-
         .report-details-panel {
             display: flex;
             flex-direction: column;
@@ -148,20 +132,17 @@
             border-radius: 8px;
             border-left: 3px solid rgba(255, 255, 255, 0.1);
         }
-
         .report-description {
             font-size: 0.9rem;
             color: var(--color-text);
             line-height: 1.4;
         }
-
         .report-details {
             display: flex;
             flex-direction: column;
             gap: 8px;
             font-size: 0.85rem;
         }
-
         .detail-row {
             display: flex;
             flex-direction: column;
@@ -170,7 +151,6 @@
             background: rgba(0, 0, 0, 0.1);
             border-radius: 6px;
         }
-
         .detail-label {
             color: var(--color-muted);
             font-weight: 500;
@@ -178,23 +158,19 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
-
         .detail-value {
             color: var(--color-text);
             word-break: break-word;
         }
-
         .report-actions {
             display: flex;
             flex-direction: column;
             gap: 8px;
             margin-top: 8px;
         }
-
         .action-form {
             display: contents;
         }
-
         .btn {
             padding: 10px 16px;
             border-radius: 10px;
@@ -211,7 +187,6 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 4px 16px rgba(0, 0, 0, 0.15);
         }
-
         .btn::after {
             content: '';
             position: absolute;
@@ -220,79 +195,65 @@
             background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
             pointer-events: none;
         }
-
         .btn-review {
             background: rgba(33, 150, 243, 0.18);
             border-color: rgba(33, 150, 243, 0.35);
             color: rgba(100, 181, 246, 1);
         }
-
         .btn-review:hover {
             background: rgba(33, 150, 243, 0.28);
             border-color: rgba(33, 150, 243, 0.5);
         }
-
         .btn-resolve {
             background: rgba(76, 175, 80, 0.18);
             border-color: rgba(76, 175, 80, 0.35);
             color: rgba(129, 199, 132, 1);
         }
-
         .btn-resolve:hover {
             background: rgba(76, 175, 80, 0.28);
             border-color: rgba(76, 175, 80, 0.5);
         }
-
         .btn-reject {
             background: rgba(244, 67, 54, 0.18);
             border-color: rgba(244, 67, 54, 0.35);
             color: rgba(239, 154, 154, 1);
         }
-
         .btn-reject:hover {
             background: rgba(244, 67, 54, 0.28);
             border-color: rgba(244, 67, 54, 0.5);
         }
-
         .btn-view-chat {
             background: rgba(156, 39, 176, 0.18);
             border-color: rgba(156, 39, 176, 0.35);
             color: rgba(206, 147, 216, 1);
         }
-
         .btn-view-chat:hover {
             background: rgba(156, 39, 176, 0.28);
             border-color: rgba(156, 39, 176, 0.5);
         }
-
         html.light-mode .btn {
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.07);
         }
-
         html.light-mode .btn-review {
             background: rgba(33, 150, 243, 0.12);
             border-color: rgba(33, 150, 243, 0.3);
             color: rgba(21, 101, 192, 1);
         }
-
         html.light-mode .btn-resolve {
             background: rgba(76, 175, 80, 0.12);
             border-color: rgba(76, 175, 80, 0.3);
             color: rgba(46, 125, 50, 1);
         }
-
         html.light-mode .btn-reject {
             background: rgba(244, 67, 54, 0.12);
             border-color: rgba(244, 67, 54, 0.3);
             color: rgba(183, 28, 28, 1);
         }
-
         html.light-mode .btn-view-chat {
             background: rgba(156, 39, 176, 0.12);
             border-color: rgba(156, 39, 176, 0.3);
             color: rgba(106, 27, 154, 1);
         }
-
         .resolved-message {
             padding: 12px;
             background: rgba(76, 175, 80, 0.1);
@@ -301,13 +262,11 @@
             color: var(--color-text);
             font-size: 0.9rem;
         }
-
         .empty-state {
             text-align: center;
             padding: 40px 20px;
             color: var(--color-muted);
         }
-
         html.light-mode .stat-card {
             background: rgba(255, 255, 255, 0.5);
             border-color: rgba(255, 255, 255, 0.8);
@@ -317,7 +276,6 @@
                 0 8px 32px rgba(0, 0, 0, 0.07),
                 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-
         html.light-mode .report-card {
             background: rgba(255, 255, 255, 0.5);
             border-color: rgba(255, 255, 255, 0.8);
@@ -327,7 +285,6 @@
                 0 8px 32px rgba(0, 0, 0, 0.07),
                 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-
         html.light-mode .report-card:hover {
             background: rgba(255, 255, 255, 0.7);
             box-shadow:
@@ -339,18 +296,15 @@
     </style>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/moderator" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="moderator-page">
     <div class="moderator-header">
         <h1 class="moderator-title" th:text="#{mod.reports.heading}">📋 Manage Reports</h1>
     </div>
-
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-value" th:text="${pendingCount}">0</div>
@@ -361,11 +315,9 @@
             <div class="stat-label" th:text="#{mod.reports.reviewed}">Reviewed</div>
         </div>
     </div>
-
     <div th:if="${#lists.isEmpty(reports)}" class="empty-state">
         <p th:text="#{mod.reports.empty}">✨ No pending reports - community is in good standing!</p>
     </div>
-
     <div th:if="${!#lists.isEmpty(reports)}" class="report-list">
         <div th:each="report : ${reports}" class="report-card" th:id="'card-' + ${report.reportId}">
             <div class="report-header">
@@ -374,9 +326,7 @@
                       th:class="'report-status status-' + ${#strings.toLowerCase(report.status.toString())}"
                       th:text="${report.status}">PENDING</span>
             </div>
-
             <div class="report-description" th:text="${report.description}"></div>
-
             <div class="report-details-panel"
                  th:id="'details-' + ${report.reportId}"
                  th:style="${report.status.toString() == 'PENDING'} ? 'display:none' : ''">
@@ -404,7 +354,6 @@
                     </a>
                 </div>
             </div>
-
             <div class="report-actions"
                  th:id="'pending-actions-' + ${report.reportId}"
                  th:style="${report.status.toString() != 'PENDING'} ? 'display:none' : ''">
@@ -414,7 +363,6 @@
                     <button class="btn btn-reject" type="submit" th:text="#{mod.reports.btn.reject}">Reject</button>
                 </form>
             </div>
-
             <div class="report-actions"
                  th:id="'reviewed-actions-' + ${report.reportId}"
                  th:style="${report.status.toString() != 'REVIEWED'} ? 'display:none' : ''">
@@ -425,7 +373,6 @@
                     <button class="btn btn-reject" type="submit" th:text="#{mod.reports.btn.reject}">Reject</button>
                 </form>
             </div>
-
             <div class="resolved-message"
                  th:style="${report.status.toString() != 'RESOLVED'} ? 'display:none' : ''">
                 <span th:text="#{mod.reports.resolved.prefix}">This report has been</span> <strong>resolved</strong>
@@ -433,9 +380,7 @@
         </div>
     </div>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script>
 function reviewReport(reportId) {
     const csrf = document.querySelector('meta[name="_csrf"]').content;

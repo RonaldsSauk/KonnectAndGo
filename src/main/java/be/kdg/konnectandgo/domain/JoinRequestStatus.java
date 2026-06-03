@@ -5,4 +5,3 @@ public enum JoinRequestStatus {
     ACCEPTED,
     REJECTED
 }
-

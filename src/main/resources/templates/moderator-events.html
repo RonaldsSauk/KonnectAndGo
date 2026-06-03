@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -11,28 +11,23 @@
     <script src="/js/moderator-events.js" type="module"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/moderator" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <div class="moderator-container">
     <div class="moderator-header">
         <h1 th:text="#{mod.events.heading}">📅 Manage Events</h1>
     </div>
-
     <div class="event-filters">
         <button class="filter-btn filter-active" data-filter="all" th:text="#{mod.events.filter.all}">All</button>
         <button class="filter-btn" data-filter="pending" th:text="#{mod.events.filter.pending}">Pending</button>
         <button class="filter-btn" data-filter="verified" th:text="#{mod.events.filter.verified}">Verified</button>
     </div>
-
     <div th:if="${#lists.isEmpty(events)}" class="empty-state">
         <p th:text="#{mod.events.empty}">✨ No events to moderate at the moment</p>
     </div>
-
     <div th:if="${!#lists.isEmpty(events)}">
         <div th:each="event : ${events}"
              th:id="'event-' + ${event.eventId}"
@@ -48,37 +43,28 @@
                       th:classappend="${event.verified} ? 'status-verified' : 'status-pending'"
                       th:text="${event.verified} ? #{mod.events.status.verified} : #{mod.events.status.pending}">Pending</span>
             </div>
-
             <div class="event-content">
                 <div class="event-field">
                     <span class="event-label" th:text="#{mod.events.hosted.by}">Hosted By</span>
                     <div class="event-value" th:text="${event.hostedBy}">Event Organizer</div>
                 </div>
-
                 <div class="event-field">
                     <span class="event-label" th:text="#{mod.events.description}">Description</span>
                     <div class="event-value" th:text="${event.description}">Event description</div>
                 </div>
-
                 <div class="event-field">
                     <span class="event-label" th:text="#{mod.events.address}">Address</span>
                     <div class="event-value" th:text="${event.location.address}">123 Main Street</div>
                 </div>
             </div>
-
-            <!-- PENDING: Show accept, decline, edit buttons -->
             <div class="event-actions" th:if="${!event.verified}">
                 <button type="button" class="btn btn-resolve accept-btn" th:text="#{mod.events.btn.accept}">Accept</button>
                 <button type="button" class="btn btn-reject decline-btn" th:text="#{mod.events.btn.decline}">Decline</button>
                 <button type="button" class="btn btn-secondary edit-btn" data-toggle="modal" th:data-target="'#editModal' + ${event.eventId}" th:text="#{mod.events.btn.edit}">Edit</button>
             </div>
-
-            <!-- VERIFIED: Show delete button -->
             <div class="event-actions" th:if="${event.verified}">
                 <button type="button" class="btn btn-danger delete-btn" th:text="#{mod.events.btn.delete}">Delete</button>
             </div>
-
-            <!-- Edit Modal -->
             <div th:if="${!event.verified}" th:id="'editModal' + ${event.eventId}" class="edit-modal" style="display: none;">
                 <div class="modal-content">
                     <span class="close" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
@@ -113,9 +99,6 @@
         </div>
     </div>
 </div>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

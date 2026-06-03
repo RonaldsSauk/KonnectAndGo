@@ -97,7 +97,7 @@ public class ProfileController {
             @RequestParam("program") String program,
             OAuth2AuthenticationToken token) {
 
-        String email = token.getPrincipal().getAttribute("email");
+        String email = token.getPrincipal() != null ? token.getPrincipal().getAttribute("email") : null;
         userService.completeUserProfile(email, birthday, program);
         return "redirect:/";
     }

@@ -1,9 +1,8 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import be.kdg.konnectandgo.controller.api.dto.GroupChatDto;
 import be.kdg.konnectandgo.controller.api.dto.MessageDto;
 import be.kdg.konnectandgo.controller.api.dto.ChatDto;
-import be.kdg.konnectandgo.domain.GroupChat;
+import be.kdg.konnectandgo.domain.GroupChatMember;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +15,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class ChatController {
@@ -34,8 +34,6 @@ public class ChatController {
         var currentUser = userService.getUserByEmail(oidcUser.getEmail()).orElseThrow();
         var mav = new ModelAndView("chats");
 
-        List<ChatDto> allChats = new ArrayList<>();
-
         // Add direct messages
         var directChats = chatService.getDirectChatsForUser(oidcUser.getEmail());
         var directChatDtos = directChats.stream()
@@ -43,7 +41,7 @@ public class ChatController {
                     var otherUser = chat.getMembers().stream()
                             .filter(m -> !m.getUser().getUserId().equals(currentUser.getUserId()))
                             .findFirst()
-                            .map(m -> m.getUser());
+                            .map(GroupChatMember::getUser);
                     if (otherUser.isPresent()) {
                         var u = otherUser.get();
                         var lastMessageTime = chatService.getLastMessageTime(chat.getGroupChatId());
@@ -51,9 +49,9 @@ public class ChatController {
                     }
                     return null;
                 })
-                .filter(dto -> dto != null)
+                .filter(Objects::nonNull)
                 .toList();
-        allChats.addAll(directChatDtos);
+        List<ChatDto> allChats = new ArrayList<>(directChatDtos);
 
         // Add group chats
         var groupChats = chatService.getGroupChatsForUser(oidcUser.getEmail());
@@ -111,10 +109,10 @@ public class ChatController {
         var groupChat = chatService.getGroupChat(groupChatId).orElseThrow();
         var groupTitle = groupChat.isDirect() ?
                 groupChat.getMembers().stream()
-                        .filter(m -> !m.getUser().getUserId().equals(currentUser.getUserId()))
-                        .findFirst()
-                        .map(m -> m.getUser().getFirstName() + " " + m.getUser().getLastName())
-                        .orElse("Direct Message")
+                .filter(m -> !m.getUser().getUserId().equals(currentUser.getUserId()))
+                .findFirst()
+                .map(m -> m.getUser().getFirstName() + " " + m.getUser().getLastName())
+                .orElse("Direct Message")
                 : groupChat.getGroupTitle();
 
         mav.addObject("groupChatId", groupChatId);

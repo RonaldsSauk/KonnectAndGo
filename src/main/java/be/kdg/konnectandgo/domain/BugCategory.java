@@ -1,5 +1,8 @@
 package be.kdg.konnectandgo.domain;
 
+import lombok.Getter;
+
+@Getter
 public enum BugCategory {
     UI_UX("User Interface / Design"),
     PERFORMANCE("Performance Issue"),
@@ -16,7 +19,4 @@ public enum BugCategory {
         this.displayName = displayName;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
 }

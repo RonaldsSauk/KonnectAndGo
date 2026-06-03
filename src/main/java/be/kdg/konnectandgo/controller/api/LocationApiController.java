@@ -34,24 +34,22 @@ public class LocationApiController {
     public ResponseEntity<MessageDto> sendStatic(@RequestBody @Valid SendLocationRequest request,
                                                  @AuthenticationPrincipal OidcUser oidcUser) {
         var user = userService.getUserByEmail(oidcUser.getEmail());
-        if (user.isEmpty()) return ResponseEntity.status(401).build();
-
-        return locationService
-                .sendStaticLocation(user.get().getUserId(), request.chatId(), request.latitude(), request.longitude())
+        return user.map(value -> locationService
+                .sendStaticLocation(value.getUserId(), request.chatId(), request.latitude(), request.longitude())
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(403).build());
+                .orElseGet(() -> ResponseEntity.status(403).build())).orElseGet(() -> ResponseEntity.status(401).build());
+
     }
 
     @PostMapping("/api/live/start")
     public ResponseEntity<LiveLocationSessionDto> startLive(@RequestBody @Valid StartLiveLocationRequest request,
                                                             @AuthenticationPrincipal OidcUser oidcUser) {
         var user = userService.getUserByEmail(oidcUser.getEmail());
-        if (user.isEmpty()) return ResponseEntity.status(401).build();
-
-        return locationService
-                .startLiveLocation(user.get().getUserId(), request.chatId(), request.duration())
+        return user.map(value -> locationService
+                .startLiveLocation(value.getUserId(), request.chatId(), request.duration())
                 .map(dto -> ResponseEntity.status(201).body(dto))
-                .orElseGet(() -> ResponseEntity.status(403).build());
+                .orElseGet(() -> ResponseEntity.status(403).build())).orElseGet(() -> ResponseEntity.status(401).build());
+
     }
 
     @PostMapping("/api/live/update")

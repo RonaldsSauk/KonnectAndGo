@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -12,13 +12,11 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content create-group-page">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
         <h1 class="form-title" style="margin: 0;" th:text="#{create.group.heading}">Host a Travel Group</h1>
@@ -31,14 +29,11 @@
             <span th:case="'WALK'">🚶</span>
         </div>
     </div>
-
     <form id="create-group-form" method="post"
           th:action="@{/groups/create(ctxStart=${start},ctxDest=${dest},ctxTransport=${transport})}"
           class="create-group-form" novalidate>
-
         <fieldset class="endpoint" data-role="start" th:attr="hidden=${start == null} ? 'hidden' : null">
             <legend th:text="#{create.group.start}">Starting point</legend>
-
             <div th:if="${start != null and start != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;"
                  th:attr="data-geocode-address=${startEndpoint.addressBased ? startEndpoint.customLocation : null}">
                 <th:block th:if="${!startEndpoint.addressBased}">
@@ -53,7 +48,6 @@
                 <input type="hidden" name="startLatitude" th:if="${startEndpoint.addressBased}">
                 <input type="hidden" name="startLongitude" th:if="${startEndpoint.addressBased}">
             </div>
-
             <div th:if="${start == null or start == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="startMode" value="event"
@@ -62,7 +56,6 @@
                               th:checked="${startEndpoint.addressBased}"> <span th:text="#{create.group.mode.address}">🏠 Address</span></label>
                 <label><input type="radio" name="startMode" value="map"> <span th:text="#{create.group.mode.map}">🗺️ Map</span></label>
             </div>
-
             <div class="mode-panel mode-event">
                 <select name="startEventId" class="form-input">
                     <option value="" th:text="#{create.group.select.event}">— select an event —</option>
@@ -72,7 +65,6 @@
                             th:selected="${startEndpoint.eventId != null and startEndpoint.eventId == e.eventId}"></option>
                 </select>
             </div>
-
             <div class="mode-panel mode-custom" th:attr="hidden=${!startEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="startAddress" class="form-input address-input"
@@ -84,17 +76,14 @@
                 <input type="hidden" name="startLatitude">
                 <input type="hidden" name="startLongitude">
             </div>
-
             <div class="mode-panel mode-map" hidden>
                 <button type="button" class="btn btn-secondary open-map-btn" style="width: 100%;">Open Map</button>
                 <p class="map-selected-address" style="font-size: 0.85rem; color: var(--color-muted); margin-top: 0.5rem;"></p>
             </div>
             </div>
         </fieldset>
-
         <fieldset class="endpoint" data-role="dest" th:attr="hidden=${dest == null} ? 'hidden' : null">
             <legend th:text="#{create.group.dest}">Destination</legend>
-
             <div th:if="${dest != null and dest != ''}" style="margin: 0; padding: 8px 12px; background: var(--color-surface); border-radius: 8px;"
                  th:attr="data-geocode-address=${destEndpoint.addressBased ? destEndpoint.customLocation : null}">
                 <th:block th:if="${!destEndpoint.addressBased}">
@@ -109,7 +98,6 @@
                 <input type="hidden" name="destLatitude" th:if="${destEndpoint.addressBased}">
                 <input type="hidden" name="destLongitude" th:if="${destEndpoint.addressBased}">
             </div>
-
             <div th:if="${dest == null or dest == ''}">
             <div class="mode-toggle">
                 <label><input type="radio" name="destMode" value="event"
@@ -118,7 +106,6 @@
                               th:checked="${destEndpoint.addressBased}"> <span th:text="#{create.group.mode.address}">🏠 Address</span></label>
                 <label><input type="radio" name="destMode" value="map"> <span th:text="#{create.group.mode.map}">🗺️ Map</span></label>
             </div>
-
             <div class="mode-panel mode-event">
                 <select name="destEventId" class="form-input">
                     <option value="" th:text="#{create.group.select.event}">— select an event —</option>
@@ -128,7 +115,6 @@
                             th:selected="${destEndpoint.eventId != null and destEndpoint.eventId == e.eventId}"></option>
                 </select>
             </div>
-
             <div class="mode-panel mode-custom" th:attr="hidden=${!destEndpoint.addressBased} ? 'hidden' : null">
                 <div class="address-row">
                     <input type="text" name="destAddress" class="form-input address-input"
@@ -140,16 +126,13 @@
                 <input type="hidden" name="destLatitude">
                 <input type="hidden" name="destLongitude">
             </div>
-
             <div class="mode-panel mode-map" hidden>
                 <button type="button" class="btn btn-secondary open-map-btn" style="width: 100%;">Open Map</button>
                 <p class="map-selected-address" style="font-size: 0.85rem; color: var(--color-muted); margin-top: 0.5rem;"></p>
             </div>
             </div>
         </fieldset>
-
         <input type="hidden" name="transport" th:value="${transport}" th:if="${transport != null}">
-
         <div class="form-group" th:if="${transport == null}">
             <label for="transport-select" th:text="#{create.group.transport}">Transport:</label>
             <select id="transport-select" name="transport" class="form-input" required>
@@ -158,14 +141,12 @@
                         th:text="${t.emoji() + ' ' + t.name()}"></option>
             </select>
         </div>
-
         <div id="seats-group" class="form-group" hidden>
             <label for="availableSeats" th:text="#{create.group.seats}">Available Seats:</label>
             <input type="number" id="availableSeats" name="availableSeats"
                    min="1" max="7" value="3" class="form-input">
             <span class="form-hint" th:text="#{create.group.seats.hint}">Total seats including driver</span>
         </div>
-
         <div id="vehicle-type-group" class="form-group" hidden>
             <label>Vehicle type:</label>
             <div class="radio-group">
@@ -174,7 +155,6 @@
                 <label><input type="radio" name="vehicleType" value="ELECTRIC"> ⚡ Electric</label>
             </div>
         </div>
-
         <div id="occupancy-group" class="form-group" hidden>
             <label>How full is the vehicle typically?</label>
             <div class="radio-group">
@@ -183,7 +163,6 @@
                 <label><input type="radio" name="occupancyLevel" value="PACKED"> 🚌 Packed</label>
             </div>
         </div>
-
         <div id="vehicle-type-group" class="form-group" hidden>
             <label>Vehicle type:</label>
             <div class="radio-group">
@@ -192,7 +171,6 @@
                 <label><input type="radio" name="vehicleType" value="ELECTRIC"> ⚡ Electric</label>
             </div>
         </div>
-
         <div id="occupancy-group" class="form-group" hidden>
             <label>How full is the vehicle typically?</label>
             <div class="radio-group">
@@ -201,12 +179,10 @@
                 <label><input type="radio" name="occupancyLevel" value="PACKED"> 🚌 Packed</label>
             </div>
         </div>
-
         <div class="form-group">
             <label for="departureTime" th:text="#{create.group.departure}">Estimated Departure Time:</label>
             <input type="datetime-local" id="departureTime" name="departureTime" required class="form-input">
         </div>
-
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const now = new Date();
@@ -221,16 +197,13 @@
                 }
             });
         </script>
-
         <div class="form-group">
             <label for="notes" th:text="#{create.group.notes}">Notes (Optional):</label>
             <textarea id="notes" name="notes" class="form-input"
                       th:placeholder="#{create.group.notes.placeholder}" placeholder="E.g., Need to stop for gas, prefer quiet ride…"></textarea>
         </div>
-
         <p id="form-error" class="form-error" role="alert" hidden></p>
     </form>
-
     <div id="map-overlay" hidden>
         <div id="map-picker"></div>
         <div id="map-overlay-bar">
@@ -242,14 +215,11 @@
         </div>
     </div>
 </main>
-
 <div class="form-actions">
     <a href="javascript:history.back()" class="btn btn-secondary" th:text="#{create.group.btn.cancel}">Cancel</a>
     <button type="submit" form="create-group-form" class="btn btn-success" th:text="#{create.group.btn.create}">Create Group</button>
 </div>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="javascript">
 (function () {
     console.log('Create group form script initializing');
@@ -258,18 +228,15 @@
     const transportSelect = document.getElementById('transport-select');
     const seatsGroup = document.getElementById('seats-group');
     const seatsInput = document.getElementById('availableSeats');
-
     let leafletMap = null;
     let pickerMarker = null;
     let pickerRole = null;
     let pickerPreviousMode = null;
     let pickerConfirmedCoords = {};
     let pendingPick = null;
-
     const vehicleTypeGroup = document.getElementById('vehicle-type-group');
     const occupancyGroup = document.getElementById('occupancy-group');
     const TRANSIT_TYPES = ['BUS', 'TRAM', 'TRAIN'];
-
     function syncSeatsVisibility() {
         let transport = '';
         if (transportSelect) {
@@ -278,10 +245,8 @@
             const hiddenTransport = document.querySelector('input[name="transport"][type="hidden"]');
             transport = hiddenTransport ? hiddenTransport.value : '';
         }
-
         const isCar = transport === 'CAR';
         const isTransit = TRANSIT_TYPES.includes(transport);
-
         if (seatsGroup) {
             seatsGroup.hidden = !isCar;
             if (seatsInput) {
@@ -290,33 +255,25 @@
                 else if (!seatsInput.value) seatsInput.value = '3';
             }
         }
-
         if (vehicleTypeGroup) {
             vehicleTypeGroup.hidden = !isCar;
         }
-
         if (occupancyGroup) {
             occupancyGroup.hidden = !isTransit;
         }
     }
-
     if (transportSelect) {
         transportSelect.addEventListener('change', syncSeatsVisibility);
     }
-
     syncSeatsVisibility();
-
     form.querySelectorAll('.endpoint').forEach(setupEndpoint);
-
     function setupEndpoint(fieldset) {
         const role = fieldset.dataset.role;
         const radios = fieldset.querySelectorAll(`input[name="${role}Mode"]`);
         const eventPanel = fieldset.querySelector('.mode-event');
         const customPanel = fieldset.querySelector('.mode-custom');
         const mapPanel = fieldset.querySelector('.mode-map');
-
         if (!eventPanel || !customPanel || !mapPanel) return;
-
         const eventSelect = eventPanel.querySelector('select');
         const addressInput = customPanel.querySelector('.address-input');
         const latInput = customPanel.querySelector(`input[name="${role}Latitude"]`);
@@ -325,21 +282,17 @@
         const feedback = customPanel.querySelector('.address-feedback');
         const openMapBtn = mapPanel.querySelector('.open-map-btn');
         const mapSelectedAddress = mapPanel.querySelector('.map-selected-address');
-
         function applyMode() {
             const mode = fieldset.querySelector(`input[name="${role}Mode"]:checked`).value;
             const isEvent = mode === 'event';
             const isCustom = mode === 'custom';
             const isMap = mode === 'map';
-
             eventPanel.hidden = !isEvent;
             customPanel.hidden = !isCustom;
             mapPanel.hidden = !isMap;
-
             eventSelect.disabled = !isEvent;
             addressInput.disabled = !isCustom;
             validateBtn.disabled = !isCustom;
-
             if (isEvent) {
                 addressInput.value = '';
                 latInput.value = '';
@@ -358,24 +311,18 @@
                 }
             }
         }
-
         function clearFeedback() {
             feedback.textContent = '';
             feedback.className = 'address-feedback';
         }
-
         function setFeedback(ok, text) {
             feedback.textContent = text;
             feedback.className = 'address-feedback ' + (ok ? 'ok' : 'err');
         }
-
         radios.forEach(r => r.addEventListener('change', applyMode));
         applyMode();
-
         openMapBtn.addEventListener('click', () => openMapOverlay(role));
-
         let validationTimeout = null;
-
         function autoValidate() {
             const addr = addressInput.value.trim();
             if (!addr) {
@@ -384,7 +331,6 @@
                 lngInput.value = '';
                 return;
             }
-
             setFeedback(true, 'Validating…');
             fetch(`/api/geocode?address=${encodeURIComponent(addr)}`)
                 .then(res => res.json())
@@ -404,7 +350,6 @@
                     setFeedback(false, '✗ Could not reach geocoding service');
                 });
         }
-
         addressInput.addEventListener('input', () => {
             latInput.value = '';
             lngInput.value = '';
@@ -412,16 +357,13 @@
             clearTimeout(validationTimeout);
             validationTimeout = setTimeout(autoValidate, 800);
         });
-
         addressInput.addEventListener('blur', () => {
             clearTimeout(validationTimeout);
             autoValidate();
         });
-
         validateBtn.addEventListener('click', autoValidate);
         validateBtn.style.display = 'none';
     }
-
     document.querySelectorAll('[data-geocode-address]').forEach(container => {
         const addr = container.dataset.geocodeAddress;
         if (!addr) return;
@@ -437,22 +379,18 @@
                 }
             });
     });
-
     form.addEventListener('submit', (e) => {
         formError.hidden = true;
         formError.textContent = '';
-
         const startModeEl = form.querySelector('input[name="startMode"]:checked');
         const destModeEl  = form.querySelector('input[name="destMode"]:checked');
         const startMode = startModeEl ? startModeEl.value : null;
         const destMode  = destModeEl  ? destModeEl.value  : null;
-
         const startIsEvent = startMode === 'event' || (!startModeEl && form.querySelector('input[name="startEventId"][type="hidden"]'));
         const destIsEvent  = destMode  === 'event' || (!destModeEl  && form.querySelector('input[name="destEventId"][type="hidden"]'));
         if (!startIsEvent && !destIsEvent) {
             return reject(e, 'At least one endpoint must be an event.');
         }
-
         for (const role of ['start', 'dest']) {
             const modeEl = form.querySelector(`input[name="${role}Mode"]:checked`);
             if (!modeEl) {
@@ -472,20 +410,17 @@
             }
         }
     });
-
     function reject(e, msg) {
         e.preventDefault();
         formError.textContent = msg;
         formError.hidden = false;
         formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-
     function openMapOverlay(role) {
         const mapOverlay = document.getElementById('map-overlay');
         pickerRole = role;
         pickerPreviousMode = form.querySelector(`input[name="${role}Mode"]:checked`).value;
         mapOverlay.removeAttribute('hidden');
-
         if (!leafletMap) {
             const mapPicker = document.getElementById('map-picker');
             leafletMap = L.map(mapPicker).setView([51.2194, 4.4025], 13);
@@ -495,27 +430,22 @@
             }).addTo(leafletMap);
             leafletMap.on('click', (e) => handleMapClick(e.latlng));
         }
-
         if (pickerConfirmedCoords[role]) {
             const { lat, lng } = pickerConfirmedCoords[role];
             if (pickerMarker) leafletMap.removeLayer(pickerMarker);
             pickerMarker = L.marker([lat, lng]).addTo(leafletMap);
             leafletMap.setView([lat, lng], 15);
         }
-
         document.getElementById('map-selected-address').textContent = document.getElementById('map-selected-address').dataset.defaultText || 'Tap the map to select a location';
         document.getElementById('map-confirm-btn').disabled = true;
         pendingPick = null;
     }
-
     function handleMapClick(latlng) {
         if (pickerMarker) leafletMap.removeLayer(pickerMarker);
         pickerMarker = L.marker([latlng.lat, latlng.lng]).addTo(leafletMap);
-
         const addressEl = document.getElementById('map-selected-address');
         addressEl.textContent = 'Fetching address…';
         document.getElementById('map-confirm-btn').disabled = true;
-
         const url = `https://nominatim.openstreetmap.org/reverse?lat=${latlng.lat}&lon=${latlng.lng}&format=json&addressdetails=1`;
         fetch(url)
             .then(res => res.json())
@@ -530,44 +460,35 @@
                 console.error('Nominatim error:', err);
             });
     }
-
     const confirmBtn = document.getElementById('map-confirm-btn');
     const cancelBtn = document.getElementById('map-cancel-btn');
     console.log('Map buttons found. Confirm:', confirmBtn, 'Cancel:', cancelBtn);
-
     confirmBtn.addEventListener('click', () => {
         console.log('Confirm button clicked. pendingPick:', pendingPick, 'pickerRole:', pickerRole);
         if (!pendingPick || !pickerRole) {
             console.log('Early return - no pending pick or role');
             return;
         }
-
         const latInput = form.querySelector(`input[name="${pickerRole}Latitude"]`);
         const lngInput = form.querySelector(`input[name="${pickerRole}Longitude"]`);
         const addressInput = form.querySelector(`input[name="${pickerRole}Address"]`);
         const mapPanel = form.querySelector(`.endpoint[data-role="${pickerRole}"] .mode-map`);
         const modeRadio = form.querySelector(`input[name="${pickerRole}Mode"][value="custom"]`);
-
         latInput.value = pendingPick.lat;
         lngInput.value = pendingPick.lng;
         addressInput.value = pendingPick.addr;
         mapPanel.querySelector('.map-selected-address').textContent = pendingPick.addr;
-
         modeRadio.checked = true;
         modeRadio.dispatchEvent(new Event('change', { bubbles: true }));
-
         pickerConfirmedCoords[pickerRole] = pendingPick;
-
         document.getElementById('map-overlay').setAttribute('hidden', '');
         pickerMarker = null;
         pendingPick = null;
         pickerRole = null;
     });
-
     cancelBtn.addEventListener('click', () => {
         console.log('Cancel button clicked');
         document.getElementById('map-overlay').setAttribute('hidden', '');
-
         if (pickerRole) {
             const latInput = form.querySelector(`input[name="${pickerRole}Latitude"]`);
             const hasSelection = latInput.value;
@@ -576,13 +497,11 @@
                 form.querySelector(`.endpoint[data-role="${pickerRole}"]`).dispatchEvent(new Event('change', { bubbles: true }));
             }
         }
-
         pickerMarker = null;
         pendingPick = null;
         pickerRole = null;
     });
 })();
 </script>
-
 </body>
 </html>

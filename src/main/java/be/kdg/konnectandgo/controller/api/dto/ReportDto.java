@@ -9,4 +9,5 @@ public record ReportDto(
         Long reportedById,
         Long reportedUserId,
         Long messageId
-) {}
+) {
+}

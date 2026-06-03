@@ -4,7 +4,7 @@ public enum TransportType {
     TRAM, BUS, CAR, BICYCLE, WALK, TRAIN;
 
     public String emoji() {
-        return switch(this) {
+        return switch (this) {
             case CAR -> "🚗";
             case BUS -> "🚌";
             case BICYCLE -> "🚲";

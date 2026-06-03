@@ -1,15 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.springframework.org/security/tags"
       lang="en">
 <body>
 <div th:fragment="menu-panel">
-
     <div id="menuBackdrop" class="menu-backdrop"></div>
-
     <nav id="menuPanel" class="menu-panel" aria-label="Main menu">
-
-        <!-- User section -->
         <div class="menu-user-section">
             <div class="menu-user-avatar"
                  th:text="${menuUserFirstName != null} ? ${#strings.substring(menuUserFirstName, 0, 1).toUpperCase()} : '?'">?</div>
@@ -19,12 +15,8 @@
             </div>
             <button id="menuClose" class="menu-panel-close" aria-label="Close menu">✕</button>
         </div>
-
-        <!-- Main navigation -->
         <div class="menu-panel-body">
-
             <p class="menu-section-label">General</p>
-
             <a href="/notifications" class="menu-panel-link">
                 <span class="menu-link-icon">🔔</span>
                 <span class="menu-link-label">Notifications</span>
@@ -33,58 +25,46 @@
                       th:text="${pendingNotificationCount}"></span>
                 <span class="menu-link-arrow" th:if="${pendingNotificationCount == null or pendingNotificationCount == 0}">›</span>
             </a>
-
             <a href="/profile" class="menu-panel-link">
                 <span class="menu-link-icon">👤</span>
                 <span class="menu-link-label">My Profile</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
             <a href="/co2-savings" class="menu-panel-link">
                 <span class="menu-link-icon">🌿</span>
                 <span class="menu-link-label">CO2 Savings</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
             <p class="menu-section-label">More</p>
-
             <a href="/settings" class="menu-panel-link">
                 <span class="menu-link-icon">⚙️</span>
                 <span class="menu-link-label">Settings</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
             <a href="/privacy" class="menu-panel-link">
                 <span class="menu-link-icon">🔒</span>
                 <span class="menu-link-label">Privacy Disclosure</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
             <a href="/report" class="menu-panel-link">
                 <span class="menu-link-icon">🐛</span>
                 <span class="menu-link-label">Report Issue</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
-            <!-- Admin / Moderator section -->
             <p class="menu-section-label"
                sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">Staff</p>
-
             <a href="/moderator" class="menu-panel-link"
                sec:authorize="hasRole('MODERATOR') or hasRole('ADMIN') or hasRole('SUPERADMIN')">
                 <span class="menu-link-icon">🛡️</span>
                 <span class="menu-link-label">Moderator Dashboard</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
             <a href="/admin" class="menu-panel-link"
                sec:authorize="hasRole('ADMIN') or hasRole('SUPERADMIN')">
                 <span class="menu-link-icon">👑</span>
                 <span class="menu-link-label">Admin Dashboard</span>
                 <span class="menu-link-arrow">›</span>
             </a>
-
-            <!-- Logout -->
             <form th:action="@{/logout}" method="post" class="menu-panel-logout-form">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <button type="submit" class="menu-panel-link menu-panel-link--logout">
@@ -94,41 +74,34 @@
             </form>
         </div>
     </nav>
-
     <script>
     (function () {
         var backdrop = document.getElementById('menuBackdrop');
         var panel    = document.getElementById('menuPanel');
         var closeBtn = document.getElementById('menuClose');
-
         function openMenu() {
             panel.classList.add('open');
             backdrop.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
-
         function closeMenu() {
             panel.classList.remove('open');
             backdrop.classList.remove('open');
             document.body.style.overflow = '';
         }
-
         document.querySelectorAll('.hamburger-btn, .hamburger-btn-map').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 openMenu();
             });
         });
-
         closeBtn.addEventListener('click', closeMenu);
         backdrop.addEventListener('click', closeMenu);
-
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeMenu();
         });
     })();
     </script>
-
 </div>
 </body>
 </html>

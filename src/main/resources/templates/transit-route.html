@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -28,11 +28,9 @@
     </style>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Back"></a>
 </header>
-
 <main class="page-content">
     <h1 class="page-heading" id="lineHeading">Loading transit route…</h1>
     <div id="routeMap"></div>
@@ -43,34 +41,26 @@
         <pre id="debugDump" style="white-space:pre-wrap; word-break:break-all; max-height:200px; overflow:auto; background:rgba(0,0,0,0.15); padding:0.5rem; border-radius:6px;"></pre>
     </details>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="javascript">
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
 const I18N_BACK = [[#{transit.route.btn.back}]];
 const I18N_FIND_GROUP = [[#{transit.route.btn.group}]];
 const I18N_NOT_FOUND = [[#{transit.route.not.found}]];
-
 function fmtMin(secs) { return Math.max(1, Math.round((secs||0)/60)) + ' min'; }
 function fmtClock(ts) { if (!ts) return ''; return ts.includes('T') ? ts.split('T')[1].substring(0,5) : ts.substring(0,5); }
-
 const LEG_COLORS = ['#D72323', '#2462ff', '#9b59b6', '#e67e22', '#16a085', '#c0392b'];
 function legColor(idx) { return LEG_COLORS[idx % LEG_COLORS.length]; }
-
 function buildMap(itinerary, meta) {
     const map = L.map('routeMap', { scrollWheelZoom: false });
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OSM, © CARTO' }).addTo(map);
-
     const allBounds = [];
     const o = [meta.originLat, meta.originLon];
     const d = [meta.destLat,   meta.destLon];
-
     L.marker(o, { title: 'Start' }).addTo(map).bindPopup('Start: ' + meta.startAddress);
     L.marker(d, { title: 'End'   }).addTo(map).bindPopup('End: '   + meta.endAddress);
     allBounds.push(o, d);
-
     const boardStop = itinerary.walkToStop.stop;
     L.polyline([o, [boardStop.lat, boardStop.lon]], { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
      .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkToStop.durationSeconds||0)/60)) + ' min');
@@ -82,14 +72,12 @@ function buildMap(itinerary, meta) {
         })
     }).addTo(map).bindPopup('Board: ' + boardStop.name);
     allBounds.push([boardStop.lat, boardStop.lon]);
-
     itinerary.transit.forEach((leg, idx) => {
         const color = legColor(idx);
         const allStops = leg.lineStops || leg.intermediateStops || [];
         const inVehicle = leg.intermediateStops || [];
         const allCoords = allStops.map(s => [s.lat, s.lon]);
         const segCoords = inVehicle.map(s => [s.lat, s.lon]);
-
         if (allCoords.length >= 2) {
             L.polyline(allCoords, { color: '#888', weight: 2, opacity: 0.55 }).addTo(map);
         }
@@ -108,7 +96,6 @@ function buildMap(itinerary, meta) {
              .addTo(map).bindTooltip(inVehicle[i].name);
         }
         allCoords.forEach(c => allBounds.push(c));
-
         if (idx > 0) {
             const board = leg.boardStop;
             L.marker([board.lat, board.lon], {
@@ -119,7 +106,6 @@ function buildMap(itinerary, meta) {
                 })
             }).addTo(map).bindPopup('Board leg ' + (idx + 1) + ': ' + board.name);
         }
-
         const alight = leg.alightStop;
         const isFinal = (idx + 1 === itinerary.transit.length);
         const alightLabel = isFinal ? 'B' : '↓';
@@ -131,7 +117,6 @@ function buildMap(itinerary, meta) {
             })
         }).addTo(map).bindPopup((isFinal ? 'Alight: ' : 'Transfer at: ') + alight.name);
         allBounds.push([alight.lat, alight.lon]);
-
         if (!isFinal) {
             const nextBoard = itinerary.transit[idx + 1].boardStop;
             L.polyline([ [alight.lat, alight.lon], [nextBoard.lat, nextBoard.lon] ],
@@ -139,15 +124,12 @@ function buildMap(itinerary, meta) {
              .addTo(map).bindTooltip('Transfer walk to ' + nextBoard.name);
         }
     });
-
     const lastLeg = itinerary.transit[itinerary.transit.length - 1];
     L.polyline([ [lastLeg.alightStop.lat, lastLeg.alightStop.lon], d ],
                { color: '#48c774', weight: 3, dashArray: '6 6', opacity: 0.9 })
      .addTo(map).bindTooltip('Walk ' + Math.max(1, Math.round((itinerary.walkFromStop.durationSeconds||0)/60)) + ' min to destination');
-
     map.fitBounds(L.latLngBounds(allBounds), { padding: [24, 24] });
 }
-
 function renderBreakdown(itinerary, meta) {
     const lines = itinerary.transit.map((t, i) =>
         `<span class="line-badge" style="background:${legColor(i)}">🚊 ${t.lineNumber}</span>`
@@ -185,19 +167,16 @@ function renderBreakdown(itinerary, meta) {
     `;
     document.getElementById('transitInfo').innerHTML = html;
 }
-
 function showFatal(msg) {
     document.getElementById('routeMap').style.display = 'none';
     document.getElementById('actionButtons').innerHTML =
         '<div class="transit-card" style="text-align:center; padding: 2rem; color: var(--color-danger);">'
         + msg + ' <a href="javascript:history.back()" style="color: var(--color-accent);">' + I18N_BACK + '</a></div>';
 }
-
 async function displayStops() {
     const rawSaved = sessionStorage.getItem('transitRoute');
     const dump = document.getElementById('debugDump');
     if (dump) dump.textContent = rawSaved ? rawSaved.substring(0, 4000) : '(sessionStorage transitRoute is empty)';
-
     let transitData = null;
     try {
         transitData = JSON.parse(rawSaved || 'null');
@@ -208,14 +187,11 @@ async function displayStops() {
     }
     if (!transitData) { showFatal(I18N_NOT_FOUND + ' (no saved selection)'); return; }
     if (!transitData.itinerary) { showFatal(I18N_NOT_FOUND + ' (missing itinerary)'); return; }
-
     const { itinerary, meta } = transitData;
     if (!itinerary.transit || itinerary.transit.length === 0) { showFatal('Selected route has no transit legs.'); return; }
     if (!meta || meta.originLat == null || meta.destLat == null) { showFatal('Selected route is missing coordinates.'); return; }
-
     const lineLabel = itinerary.transit.map(t => 'Line ' + t.lineNumber).join(' → ');
     document.getElementById('lineHeading').textContent = lineLabel;
-
     try {
         buildMap(itinerary, meta);
         renderBreakdown(itinerary, meta);
@@ -224,7 +200,6 @@ async function displayStops() {
         showFatal('Map render failed: ' + e.message);
         return;
     }
-
     const groupsUrl = direction === 'to'
         ? `/groups?start=${encodeURIComponent(meta.startAddress)}&dest=${eventId}&transport=BUS`
         : `/groups?start=${eventId}&dest=${encodeURIComponent(meta.endAddress)}&transport=BUS`;
@@ -235,9 +210,7 @@ async function displayStops() {
         </div>
     `;
 }
-
 displayStops();
 </script>
-
 </body>
 </html>

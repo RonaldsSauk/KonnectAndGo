@@ -1,4 +1,5 @@
 package be.kdg.konnectandgo.domain;
+
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import be.kdg.konnectandgo.config.EventTypeSerializer;
 
@@ -10,8 +11,8 @@ public enum EventType {
         return switch (this) {
             case LECTURE -> "📚";
             case COUNCIL -> "🏛️";
-            case PARTY   -> "🍹";
-            case OTHER   -> "✨";
+            case PARTY -> "🍹";
+            case OTHER -> "✨";
         };
     }
 }

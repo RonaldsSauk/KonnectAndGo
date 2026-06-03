@@ -1,11 +1,13 @@
 package be.kdg.konnectandgo.controller.api.dto;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
 
 public record StartLiveLocationRequest(
         @NotNull Long chatId,
         @NotNull LiveLocationDuration duration
 ) {
+    @Getter
     public enum LiveLocationDuration {
         FIFTEEN_MINUTES(15),
         ONE_HOUR(60),
@@ -17,8 +19,5 @@ public record StartLiveLocationRequest(
             this.minutes = minutes;
         }
 
-        public int getMinutes() {
-            return minutes;
-        }
     }
 }

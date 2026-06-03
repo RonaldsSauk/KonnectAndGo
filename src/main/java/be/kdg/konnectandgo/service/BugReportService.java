@@ -16,15 +16,15 @@ public class BugReportService {
     private final NotificationService notificationService;
 
     public BugReportService(BugReportRepository bugReportRepository, UserRepository userRepository,
-                             NotificationService notificationService) {
+                            NotificationService notificationService) {
         this.bugReportRepository = bugReportRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
     }
 
-    public BugReport submitBugReport(BugCategory category, String title, String description, String userEmail) {
+    public void submitBugReport(BugCategory category, String title, String description, String userEmail) {
         BugReport report = new BugReport(null, category, title, description, userEmail, null, false);
-        return bugReportRepository.save(report);
+        bugReportRepository.save(report);
     }
 
     public List<BugReport> getAllUnresolvedReports() {

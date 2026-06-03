@@ -70,7 +70,7 @@ public class NotificationsController {
         allFinished.sort(Comparator.comparingInt(g -> {
             Boolean status = confirmationStatus.get(g.getTravelGroupId());
             if (status == null) return 0;
-            return Boolean.TRUE.equals(status) ? 1 : 2;
+            return status ? 1 : 2;
         }));
 
         model.addAttribute("travelGroups", allFinished);

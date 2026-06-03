@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -11,7 +11,6 @@
         .top-bar {
             justify-content: flex-start;
         }
-
         .moderator-page {
             display: flex;
             flex-direction: column;
@@ -21,32 +20,27 @@
             width: 100%;
             margin: 0 auto;
         }
-
         .moderator-header {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-
         .moderator-title {
             font-size: 1.8rem;
             font-weight: 600;
             color: var(--color-text);
             margin: 0;
         }
-
         .moderator-subtitle {
             font-size: 0.95rem;
             color: var(--color-muted);
             margin: 0;
         }
-
         .moderator-grid {
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-
         .moderator-card {
             display: flex;
             align-items: center;
@@ -68,7 +62,6 @@
                 0 2px 8px rgba(0, 0, 0, 0.1);
             flex: 1;
         }
-
         .moderator-card:hover {
             background: rgba(69, 75, 84, 0.55);
             border-color: rgba(255, 255, 255, 0.18);
@@ -79,34 +72,28 @@
                 0 12px 40px rgba(0, 0, 0, 0.25),
                 0 4px 12px rgba(0, 0, 0, 0.12);
         }
-
         .moderator-card:active {
             transform: translateY(0);
         }
-
         .card-icon {
             font-size: 2rem;
             flex-shrink: 0;
         }
-
         .card-content {
             display: flex;
             flex-direction: column;
             gap: 4px;
             flex: 1;
         }
-
         .card-title {
             font-size: 1.1rem;
             font-weight: 600;
             color: var(--color-text);
         }
-
         .card-desc {
             font-size: 0.85rem;
             color: var(--color-muted);
         }
-
         html.light-mode .moderator-card {
             background: rgba(255, 255, 255, 0.5);
             border-color: rgba(255, 255, 255, 0.8);
@@ -116,7 +103,6 @@
                 0 8px 32px rgba(0, 0, 0, 0.07),
                 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-
         html.light-mode .moderator-card:hover {
             background: rgba(255, 255, 255, 0.7);
             box-shadow:
@@ -128,19 +114,16 @@
     </style>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="moderator-page">
     <div class="moderator-header">
         <h1 class="moderator-title" th:text="#{mod.heading}">⚖️ Moderator Dashboard</h1>
         <p class="moderator-subtitle" th:text="#{mod.subtitle}">Manage reports, events, and users</p>
     </div>
-
     <div class="moderator-grid">
         <a href="/moderator/reports" class="moderator-card">
             <div class="card-icon">📋</div>
@@ -149,7 +132,6 @@
                 <div class="card-desc" th:text="#{mod.reports.desc}">Review and handle reports</div>
             </div>
         </a>
-
         <a href="/moderator/bugs" class="moderator-card">
             <div class="card-icon">🐛</div>
             <div class="card-content">
@@ -157,7 +139,6 @@
                 <div class="card-desc">Review bug reports</div>
             </div>
         </a>
-
         <a href="/moderator/events" class="moderator-card">
             <div class="card-icon">📅</div>
             <div class="card-content">
@@ -165,7 +146,6 @@
                 <div class="card-desc" th:text="#{mod.events.desc}">Oversee all events</div>
             </div>
         </a>
-
         <a href="/moderator/users" class="moderator-card">
             <div class="card-icon">👥</div>
             <div class="card-content">
@@ -175,9 +155,6 @@
         </a>
     </div>
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

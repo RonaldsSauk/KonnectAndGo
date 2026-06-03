@@ -35,10 +35,6 @@ public class JoinRequest {
     public JoinRequest(TravelGroup travelGroup, User requester) {
         this.travelGroup = travelGroup;
         this.requester = requester;
-        this.status = JoinRequestStatus.PENDING;
         this.createdAt = LocalDateTime.now();
     }
 }
-
-
-

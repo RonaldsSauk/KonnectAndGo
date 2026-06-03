@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -9,22 +9,17 @@
     <link rel="stylesheet" th:href="@{/css/privacy.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content privacy-page">
-
     <h1 class="privacy-title" th:text="#{privacy.title}">Privacy Disclosure</h1>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s1.title}">1. Introduction</h2>
         <p th:text="#{privacy.s1.body}">KonnectAndGo is a platform that connects students and travelers for shared transportation and trip planning. We are committed to protecting your privacy and ensuring you understand how we collect, use, and safeguard your personal information. This privacy disclosure outlines our practices regarding your data and your rights as a user.</p>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s2.title}">2. Data We Collect</h2>
         <p th:text="#{privacy.s2.intro}">We collect various types of information to provide you with a personalized and secure experience on KonnectAndGo:</p>
@@ -37,7 +32,6 @@
             <li><strong th:text="#{privacy.s2.item6.label}">Authentication Data:</strong> <span th:text="#{privacy.s2.item6.body}">Information from your OAuth provider (Google, etc.) used to authenticate your account.</span></li>
         </ul>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s3.title}">3. How We Use Your Data</h2>
         <p th:text="#{privacy.s3.intro}">Your data is used to provide, improve, and secure our services:</p>
@@ -50,7 +44,6 @@
             <li><strong th:text="#{privacy.s3.item6.label}">Compliance:</strong> <span th:text="#{privacy.s3.item6.body}">To comply with legal obligations and enforce our terms of service.</span></li>
         </ul>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s4.title}">4. Data Sharing</h2>
         <p th:text="#{privacy.s4.intro}">We are committed to protecting your privacy and only share data when necessary:</p>
@@ -62,7 +55,6 @@
         </ul>
         <p style="margin-top: 1rem;" th:text="#{privacy.s4.footer}">We do not sell your personal information to third parties.</p>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s5.title}">5. Your Rights</h2>
         <p th:text="#{privacy.s5.intro}">You have the following rights regarding your personal information:</p>
@@ -75,18 +67,14 @@
         </ul>
         <p style="margin-top: 1rem;" th:text="#{privacy.s5.footer}">To exercise these rights or for privacy concerns, contact us through the app's support menu.</p>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s6.title}">6. Data Security</h2>
         <p th:text="#{privacy.s6.body}">We employ industry-standard encryption and security measures to protect your data during transmission and storage. However, no system is completely secure. We encourage you to use strong passwords and maintain account security on your end.</p>
     </section>
-
     <section class="privacy-section">
         <h2 th:text="#{privacy.s7.title}">7. Changes to This Policy</h2>
         <p th:text="#{privacy.s7.body}">We may update this privacy disclosure periodically to reflect changes in our practices or legal requirements. We will notify users of significant changes through the app. Your continued use of KonnectAndGo constitutes acceptance of any updates to this policy.</p>
     </section>
-
 </main>
-
 </body>
 </html>

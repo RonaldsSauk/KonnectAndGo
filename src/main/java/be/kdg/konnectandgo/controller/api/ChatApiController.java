@@ -40,7 +40,7 @@ public class ChatApiController {
 
     @PostMapping("/{groupChatId}/members")
     public ResponseEntity<AddMemberResponseDto> addMember(@PathVariable Long groupChatId,
-                                                           @RequestBody @Valid AddMemberRequest request) {
+                                                          @RequestBody @Valid AddMemberRequest request) {
         var user = userService.getUserById(request.userId());
         if (user.isEmpty()) return ResponseEntity.notFound().build();
 
@@ -118,7 +118,7 @@ public class ChatApiController {
 
     @GetMapping("/{groupChatId}/members")
     public ResponseEntity<List<MemberDto>> getChatMembers(@PathVariable Long groupChatId,
-                                                           @AuthenticationPrincipal OidcUser oidcUser) {
+                                                          @AuthenticationPrincipal OidcUser oidcUser) {
         var members = chatService.getMembersForChat(groupChatId);
         var currentUser = userService.getUserByEmail(oidcUser.getEmail());
         boolean currentUserIsAdmin = currentUser.isPresent() && chatService.isUserAdmin(groupChatId, currentUser.get().getUserId());
@@ -138,7 +138,7 @@ public class ChatApiController {
 
     @PutMapping("/{groupChatId}/title")
     public ResponseEntity<Void> updateChatTitle(@PathVariable Long groupChatId,
-                                                 @RequestBody @Valid UpdateChatTitleRequest request) {
+                                                @RequestBody @Valid UpdateChatTitleRequest request) {
         chatService.updateChatTitle(groupChatId, request.title());
         return ResponseEntity.noContent().build();
     }

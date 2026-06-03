@@ -30,21 +30,21 @@ public class ReportService {
         this.notificationService = notificationService;
     }
 
-    public Report createReport(Long reportedById, Long reportedUserId, Long messageId, String description) {
+    public void createReport(Long reportedById, Long reportedUserId, Long messageId, String description) {
         var reportedBy = userRepository.findById(reportedById).orElseThrow();
         var reportedUser = userRepository.findById(reportedUserId).orElseThrow();
         var message = messageRepository.findById(messageId).orElseThrow();
 
         var report = new Report(reportedBy, reportedUser, message, description);
-        return reportRepository.save(report);
+        reportRepository.save(report);
     }
 
-    public Report createChatReport(Long reportedById, Long groupChatId, String description) {
+    public void createChatReport(Long reportedById, Long groupChatId, String description) {
         var reportedBy = userRepository.findById(reportedById).orElseThrow();
         var groupChat = groupChatRepository.findById(groupChatId).orElseThrow();
 
         var report = new Report(reportedBy, groupChat, description);
-        return reportRepository.save(report);
+        reportRepository.save(report);
     }
 
     public List<Report> getAllReports() {
@@ -53,10 +53,6 @@ public class ReportService {
 
     public List<Report> getPendingReports() {
         return reportRepository.findByStatus(ReportStatus.PENDING);
-    }
-
-    public List<Report> getReviewedReports() {
-        return reportRepository.findByStatus(ReportStatus.REVIEWED);
     }
 
     public Optional<Report> findById(Long reportId) {
@@ -90,11 +86,4 @@ public class ReportService {
         });
     }
 
-    public void saveReport(Report report) {
-        reportRepository.save(report);
-    }
-
-    public void deleteReport(Long reportId) {
-        reportRepository.deleteById(reportId);
-    }
 }

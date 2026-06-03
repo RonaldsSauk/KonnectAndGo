@@ -4,6 +4,7 @@ import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -22,7 +23,7 @@ public class UserStatusInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) throws Exception {
         String uri = request.getRequestURI();
 
         if (uri.startsWith("/css") || uri.startsWith("/js") || uri.startsWith("/images") ||
@@ -35,7 +36,7 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
-            String email = oauthToken.getPrincipal().getAttribute("email");
+            String email = oauthToken.getPrincipal() != null ? oauthToken.getPrincipal().getAttribute("email") : null;
             Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
 
             if (userOpt.isPresent()) {

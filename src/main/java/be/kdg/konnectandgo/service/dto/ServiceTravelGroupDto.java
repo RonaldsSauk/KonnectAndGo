@@ -19,5 +19,5 @@ public record ServiceTravelGroupDto(
         String notes,
         VehicleType vehicleType,
         OccupancyLevel occupancyLevel
-){
+) {
 }

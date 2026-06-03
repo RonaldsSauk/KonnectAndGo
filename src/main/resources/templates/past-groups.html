@@ -12,7 +12,6 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/groups" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
@@ -23,21 +22,15 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content groups-page">
-
     <div class="groups-header">
         <h1 class="page-heading">Past Groups</h1>
         <p th:if="${transportType != null}" class="transport-mode"
            th:text="#{groups.going.by} + ' ' + ${transportType.name().toLowerCase()}"></p>
     </div>
-
-    <!-- Past Groups -->
     <div th:if="${not #lists.isEmpty(groups)}" class="groups-container" style="opacity: 0.8;">
         <div class="groups-list">
             <div th:each="group : ${groups}" class="group-card" style="opacity: 0.85;">
-
-                <!-- Map preview -->
                 <div style="position: relative;">
                     <div class="card-map"
                          th:if="${group.startLocation != null and group.destLocation != null}"
@@ -51,22 +44,16 @@
                         <button class="map-zoom-btn map-zoom-out">−</button>
                     </div>
                 </div>
-
-                <!-- Badge + member count -->
                 <div class="card-top">
                     <span class="transport-badge" th:text="${group.transportType.name()}"></span>
                     <span class="card-members"
                           th:text="${group.members.size() + ' ' + #messages.msg(group.members.size() == 1 ? 'groups.member.singular' : 'groups.member.plural')}"></span>
                 </div>
-
-                <!-- Route -->
                 <div class="card-route">
                     <span class="route-point" th:text="${group.startAddress ?: 'Unknown'}"></span>
                     <span class="route-arrow">→</span>
                     <span class="route-point" th:text="${group.destAddress ?: 'Unknown'}"></span>
                 </div>
-
-                <!-- Related Events -->
                 <div class="card-events" th:if="${group.startEvent != null or group.destEvent != null}"
                      style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--color-muted); margin:8px 0;">
                     <div th:if="${group.startEvent != null}" style="display:flex; flex-direction:column; gap:4px;">
@@ -84,8 +71,6 @@
                               style="font-size:0.75rem;"></span>
                     </div>
                 </div>
-
-                <!-- Host + departure + seats -->
                 <div class="card-meta">
                     <span th:if="${group.host != null}" class="card-host"
                           th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></span>
@@ -96,13 +81,9 @@
                           th:data-time="${group.departureTime.substring(11, 16)}"
                           th:data-date="${group.startEvent != null ? group.startEvent.startTime : group.createdAt}"></span>
                 </div>
-
-                <!-- Notes -->
                 <p th:if="${group.notes != null and !group.notes.isEmpty()}"
                    style="font-size:0.78rem;color:var(--color-muted);margin:0;"
                    th:text="${group.notes}"></p>
-
-                <!-- Members -->
                 <div th:if="${group.members != null and !group.members.isEmpty()}" class="members-section">
                     <div class="members-list">
                         <div th:each="member : ${group.members}" class="member-item">
@@ -112,24 +93,17 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
-
-    <!-- No past groups -->
     <div th:if="${#lists.isEmpty(groups)}" class="no-groups-container">
         <div class="empty-state">
             <p class="empty-message">No past travel groups yet.</p>
             <p class="empty-message" style="margin-top:4px;font-size:0.85rem;">Groups will appear here once their events have ended.</p>
         </div>
     </div>
-
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="none">
 (function () {
     function decodePolyline6(encoded) {
@@ -146,7 +120,6 @@
         }
         return coords;
     }
-
     function buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color) {
         const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
@@ -161,7 +134,6 @@
         map.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [16, 16] });
         return map;
     }
-
     async function renderCardMap(card) {
         const mapEl = card.querySelector('.card-map');
         if (!mapEl) return;
@@ -188,7 +160,6 @@
                 color = '#61afef';
             }
             const map = buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color);
-
             // Attach zoom button handlers
             const zoomInBtn = card.querySelector('.map-zoom-in');
             const zoomOutBtn = card.querySelector('.map-zoom-out');
@@ -196,34 +167,28 @@
             if (zoomOutBtn) zoomOutBtn.addEventListener('click', function(e) { e.stopPropagation(); map.zoomOut(); });
         } catch (_) { mapEl.style.display = 'none'; }
     }
-
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.group-card').forEach(renderCardMap);
     });
 })();
 </script>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.card-time[data-time]').forEach(function(el) {
         const timeStr = el.getAttribute('data-time');
         const dateStr = el.getAttribute('data-date');
         if (!timeStr) return;
-
         let display = timeStr;
-
         // Add date if available
         if (dateStr) {
             const date = new Date(dateStr);
             const dateFormatted = date.toLocaleString('en-US', { month: 'short', day: 'numeric' });
             display = `${dateFormatted}, ${display}`;
         }
-
         el.textContent = display;
     });
 });
 </script>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

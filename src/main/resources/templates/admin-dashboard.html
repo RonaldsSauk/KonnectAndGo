@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -18,32 +18,27 @@
             width: 100%;
             margin: 0 auto;
         }
-
         .admin-header {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-
         .admin-title {
             font-size: 1.8rem;
             font-weight: 600;
             color: var(--color-text);
             margin: 0;
         }
-
         .admin-subtitle {
             font-size: 0.95rem;
             color: var(--color-muted);
             margin: 0;
         }
-
         .admin-grid {
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-
         .admin-card {
             display: flex;
             align-items: center;
@@ -65,7 +60,6 @@
                 0 2px 8px rgba(0, 0, 0, 0.1);
             flex: 1;
         }
-
         .admin-card:hover {
             background: rgba(69, 75, 84, 0.55);
             border-color: rgba(255, 255, 255, 0.18);
@@ -76,34 +70,28 @@
                 0 12px 40px rgba(0, 0, 0, 0.25),
                 0 4px 12px rgba(0, 0, 0, 0.12);
         }
-
         .admin-card:active {
             transform: translateY(0);
         }
-
         .card-icon {
             font-size: 2rem;
             flex-shrink: 0;
         }
-
         .card-content {
             display: flex;
             flex-direction: column;
             gap: 4px;
             flex: 1;
         }
-
         .card-title {
             font-size: 1.1rem;
             font-weight: 600;
             color: var(--color-text);
         }
-
         .card-desc {
             font-size: 0.85rem;
             color: var(--color-muted);
         }
-
         html.light-mode .admin-card {
             background: rgba(255, 255, 255, 0.5);
             border-color: rgba(255, 255, 255, 0.8);
@@ -113,7 +101,6 @@
                 0 8px 32px rgba(0, 0, 0, 0.07),
                 0 2px 8px rgba(0, 0, 0, 0.04);
         }
-
         html.light-mode .admin-card:hover {
             background: rgba(255, 255, 255, 0.7);
             box-shadow:
@@ -125,19 +112,16 @@
     </style>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="admin-page">
     <div class="admin-header">
         <h1 class="admin-title">⚙️ Admin Dashboard</h1>
         <p class="admin-subtitle">Manage users and view statistics</p>
     </div>
-
     <div class="admin-grid">
         <a href="/admin/manage-users" class="admin-card">
             <div class="card-icon">👥</div>
@@ -146,7 +130,6 @@
                 <div class="card-desc">Control user roles and permissions</div>
             </div>
         </a>
-
         <a href="/admin/statistics" class="admin-card">
             <div class="card-icon">📊</div>
             <div class="card-content">
@@ -156,9 +139,6 @@
         </a>
     </div>
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

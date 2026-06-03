@@ -1,7 +1,6 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.controller.api.dto.CreateGroupRequest;
-import be.kdg.konnectandgo.controller.api.dto.MemberWithRatingDto;
 import be.kdg.konnectandgo.controller.mappers.WebToServiceGroupChatMapper;
 import be.kdg.konnectandgo.domain.ReviewType;
 import be.kdg.konnectandgo.domain.TransportType;
@@ -68,7 +67,7 @@ public class GroupsController {
         Long userId = currentUser.getUserId();
 
         GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
-        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+        GroupEndpoint destEndpoint = GroupEndpoint.parse(dest);
 
         TransportType transportType = transport != null && !transport.isEmpty()
                 ? TransportType.valueOf(transport.toUpperCase())
@@ -138,7 +137,7 @@ public class GroupsController {
         Long userId = currentUser.getUserId();
 
         GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
-        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+        GroupEndpoint destEndpoint = GroupEndpoint.parse(dest);
 
         TransportType transportType = transport != null && !transport.isEmpty()
                 ? TransportType.valueOf(transport.toUpperCase())
@@ -191,7 +190,7 @@ public class GroupsController {
             Model model) {
 
         GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
-        GroupEndpoint destEndpoint  = GroupEndpoint.parse(dest);
+        GroupEndpoint destEndpoint = GroupEndpoint.parse(dest);
 
         model.addAttribute("start", start);
         model.addAttribute("dest", dest);
@@ -278,8 +277,8 @@ public class GroupsController {
 
     private String buildGroupsRedirect(String start, String dest, String transport) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath("/groups");
-        if (start != null && !start.isEmpty())         builder.queryParam("start", start);
-        if (dest != null && !dest.isEmpty())           builder.queryParam("dest", dest);
+        if (start != null && !start.isEmpty()) builder.queryParam("start", start);
+        if (dest != null && !dest.isEmpty()) builder.queryParam("dest", dest);
         if (transport != null && !transport.isEmpty()) builder.queryParam("transport", transport);
         return builder.toUriString();
     }

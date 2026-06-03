@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -13,19 +13,16 @@
     <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 <body>
-
 <main class="login-page">
     <div class="login-card">
         <h1 class="login-title">KonnectAndGo</h1>
         <p class="login-subtitle" th:text="#{login.subtitle}">Travel together, arrive better.</p>
-
         <div th:if="${param.error}" class="login-message login-message-error" th:text="#{login.error}">
             Authentication failed. Please use your @student.kdg.be account.
         </div>
         <div th:if="${param.logout}" class="login-message login-message-success" th:text="#{login.logout}">
             You've been logged out successfully.
         </div>
-
         <a th:href="@{/oauth2/authorization/google}" class="btn-google">
             <svg class="btn-google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -35,7 +32,6 @@
             </svg>
             <span th:text="#{login.google}">Continue with Google</span>
         </a>
-
         <div class="lang-switcher" style="justify-content: center; margin-top: 1.5rem;">
             <a href="?lang=en" class="lang-btn" th:classappend="${#locale.language == 'en'} ? ' lang-active' : ''">EN</a>
             <a href="?lang=nl" class="lang-btn" th:classappend="${#locale.language == 'nl'} ? ' lang-active' : ''">NL</a>
@@ -44,6 +40,5 @@
         </div>
     </div>
 </main>
-
 </body>
 </html>

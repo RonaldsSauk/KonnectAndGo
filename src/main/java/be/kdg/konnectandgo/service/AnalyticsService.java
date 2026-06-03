@@ -6,7 +6,6 @@ import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
-import be.kdg.konnectandgo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,11 +23,9 @@ public class AnalyticsService {
     private static final double CAR_BASELINE_CO2_PER_KM = 0.21;
     private static final double FALLBACK_TRIP_KM = 10.0;
 
-    private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
 
-    public AnalyticsService(UserRepository userRepository, TravelGroupRepository travelGroupRepository) {
-        this.userRepository = userRepository;
+    public AnalyticsService(TravelGroupRepository travelGroupRepository) {
         this.travelGroupRepository = travelGroupRepository;
     }
 
@@ -83,7 +80,7 @@ public class AnalyticsService {
         int size = g.getMembers() == null ? 1 : Math.max(g.getMembers().size(), 1);
 
         boolean isZeroEmission = g.getTransportType() == TransportType.WALK
-                              || g.getTransportType() == TransportType.BICYCLE;
+                || g.getTransportType() == TransportType.BICYCLE;
 
         if (isZeroEmission) {
             return CAR_BASELINE_CO2_PER_KM * km * size;
@@ -118,7 +115,7 @@ public class AnalyticsService {
 
         Map<String, Double> result = new LinkedHashMap<>();
         for (Map.Entry<YearMonth, Double> e : byMonth.entrySet()) {
-            result.put(e.getKey().getMonth().name().substring(0, 1)
+            result.put(e.getKey().getMonth().name().charAt(0)
                             + e.getKey().getMonth().name().substring(1).toLowerCase(),
                     Math.round(e.getValue() * 100.0) / 100.0);
         }
@@ -185,7 +182,8 @@ public class AnalyticsService {
     }
 
     private Map<String, Double> globalCo2ByQuarter(List<TravelGroup> groups) {
-        record Quarter(int year, int q) {}
+        record Quarter(int year, int q) {
+        }
         Map<Quarter, Double> buckets = new LinkedHashMap<>();
         LocalDate today = LocalDate.now();
         for (int i = 3; i >= 0; i--) {
@@ -249,8 +247,7 @@ public class AnalyticsService {
     private String label(TransportType t) {
         return switch (t) {
             case CAR -> "Car";
-            case BUS -> "Public Transport";
-            case TRAM -> "Public Transport";
+            case BUS, TRAM -> "Public Transport";
             case TRAIN -> "Train";
             case BICYCLE -> "Bicycle";
             case WALK -> "Walk";
@@ -268,7 +265,9 @@ public class AnalyticsService {
             Map<String, Long> transportDistribution,
             double averageGroupSize,
             List<EventPopularity> activityPopularity
-    ) {}
+    ) {
+    }
 
-    public record EventPopularity(String name, long memberCount, EventType eventType) {}
+    public record EventPopularity(String name, long memberCount, EventType eventType) {
+    }
 }

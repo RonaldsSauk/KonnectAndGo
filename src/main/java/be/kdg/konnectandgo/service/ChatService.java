@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,15 +38,6 @@ public class ChatService {
     public GroupChat createGroupChat(String title) {
         var groupChat = new GroupChat(title, null);
         return groupChatRepository.save(groupChat);
-    }
-
-    public Optional<GroupChat> createGroupChatForTravelGroup(String title, Long travelGroupId) {
-        var travelGroup = travelGroupRepository.findById(travelGroupId);
-        if (travelGroup.isEmpty()) {
-            return Optional.empty();
-        }
-        var groupChat = new GroupChat(title, travelGroup.get());
-        return Optional.of(groupChatRepository.save(groupChat));
     }
 
     @Transactional
@@ -77,20 +69,12 @@ public class ChatService {
         return Optional.of(messageRepository.save(message));
     }
 
-    public void deleteMessage(Long messageId) {
-        messageRepository.deleteById(messageId);
-    }
-
     public List<Message> getMessages(Long groupChatId) {
         return messageRepository.findByGroupChatId(groupChatId);
     }
 
     public Optional<Message> getMessageById(Long messageId) {
         return messageRepository.findById(messageId);
-    }
-
-    public List<GroupChat> getAllGroupChats() {
-        return groupChatRepository.findAll();
     }
 
     public List<GroupChat> getGroupChatsForUser(String email) {
@@ -151,7 +135,7 @@ public class ChatService {
         var savedGroupChat = groupChatRepository.save(newGroupChat);
 
         var sortedMembers = members.stream()
-                .sorted((a, b) -> a.getJoinedAt().compareTo(b.getJoinedAt()))
+                .sorted(Comparator.comparing(GroupChatMember::getJoinedAt))
                 .toList();
 
         for (int i = 0; i < sortedMembers.size(); i++) {

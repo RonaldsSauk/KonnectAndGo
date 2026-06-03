@@ -48,7 +48,7 @@ public class ReviewsController {
                 .filter(g -> g.getMembers().stream()
                         .anyMatch(m -> m.getUser().getUserId().equals(currentUser.getUserId())
                                     && !Boolean.FALSE.equals(m.getConfirmed())))
-                .collect(Collectors.toList());
+                .toList();
 
         Map<TravelGroup, List<User>> reviewableGroups = new HashMap<>();
         for (TravelGroup group : finishedGroups) {

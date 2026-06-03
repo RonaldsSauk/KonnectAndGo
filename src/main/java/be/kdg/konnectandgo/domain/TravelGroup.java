@@ -8,7 +8,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.time.LocalDateTime;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +17,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-//TODO: consider making car group a subclass of travel group
 public class TravelGroup {
 
     @Id
@@ -74,12 +72,6 @@ public class TravelGroup {
         members.add(member);
     }
 
-    public TravelGroupMember addMember(User user, Location location) {
-        TravelGroupMember member = new TravelGroupMember(user, this, location);
-        members.add(member);
-        return member;
-    }
-
     public void removeMember(User user) {
         members.removeIf(m -> m.getUser().equals(user));
     }
@@ -89,16 +81,6 @@ public class TravelGroup {
         return co2Usage * distanceKm * groupSize;
     }
 
-
-    @Transient
-    public boolean isStartFromEvent() {
-        return startEvent != null;
-    }
-
-    @Transient
-    public boolean isDestFromEvent() {
-        return destEvent != null;
-    }
 
     @Transient
     public Location getStartLocation() {

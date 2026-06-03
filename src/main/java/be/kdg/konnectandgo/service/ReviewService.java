@@ -27,10 +27,6 @@ public class ReviewService {
                 .orElse("No reviews yet");
     }
 
-    public boolean hasReviewed(Long reviewerId, Long revieweeId) {
-        return reviewRepository.existsByReviewerUserIdAndRevieweeUserId(reviewerId, revieweeId);
-    }
-
     public boolean hasReviewedInGroup(Long reviewerId, Long revieweeId, Long travelGroupId) {
         return reviewRepository.existsByReviewerUserIdAndRevieweeUserIdAndTravelGroupId(reviewerId, revieweeId, travelGroupId);
     }

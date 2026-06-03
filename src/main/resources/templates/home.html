@@ -12,7 +12,6 @@
     <link rel="stylesheet" th:href="@{/css/events.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/map" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
@@ -23,18 +22,14 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content">
     <h2 class="page-heading" th:text="#{home.heading}">Events</h2>
-
     <div style="margin-bottom: 1rem;">
         <a href="/new-event" class="map-btn" style="display: block; width: 100%; text-align: center;">
             <span style="margin-right: 0.5rem;">✨</span><span th:text="#{home.add.event}">Add Event</span>
         </a>
     </div>
-
     <h3 style="margin: 2rem 0 1rem 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;" th:text="#{home.ongoing}">Ongoing events</h3>
-
     <div class="event-filters" style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
         <button class="filter-btn filter-active" data-filter="all" th:text="#{home.filter.all}">All</button>
         <button class="filter-btn" data-filter="LECTURE" th:text="#{home.filter.lecture}">Lecture</button>
@@ -42,8 +37,6 @@
         <button class="filter-btn" data-filter="PARTY" th:text="#{home.filter.party}">Party</button>
         <button class="filter-btn" data-filter="OTHER" th:text="#{home.filter.other}">Other</button>
     </div>
-
-    <!-- Hosted Events Section -->
     <div th:if="${not #lists.isEmpty(hostedEvents)}" style="margin-bottom: 1.5rem;">
         <h3 style="margin: 1rem 0 0.5rem 0; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;" th:text="#{home.your.events}">Your Events</h3>
         <div th:each="event : ${hostedEvents}"
@@ -70,8 +63,6 @@
                     🗑️ <span th:text="#{btn.delete}">Delete</span>
                 </button>
             </div>
-
-            <!-- Edit Modal for Hosted Event -->
             <div th:id="'editHostedModal' + ${event.eventId}" class="edit-modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
                 <div class="modal-content" style="background-color: var(--color-surface); margin: 10% auto; padding: 1.5rem; border-radius: 12px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;">
                     <span class="close" style="color: var(--color-muted); float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="this.closest('.edit-modal').style.display='none'">&times;</span>
@@ -107,7 +98,6 @@
             </div>
         </div>
     </div>
-
     <ul class="map-list" th:if="${not #lists.isEmpty(events)}">
         <li th:each="event : ${events}" class="event-list-container" th:attr="data-event-type=${event.eventType}">
             <a href="#" class="map-btn event-list-item" th:data-event-id="${event.eventId}">
@@ -116,13 +106,9 @@
             </a>
         </li>
     </ul>
-
     <p class="no-events-msg" th:if="${#lists.isEmpty(events)}" th:text="#{home.no.events}">No events available.</p>
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="javascript">
     window.mapEvents = [[${events}]];
     window.mapEventsData = {
@@ -140,29 +126,24 @@
         comingFrom: [[#{home.coming.from}]]
     };
 </script>
-
 <script>
 document.querySelectorAll('.event-list-item').forEach(item => {
     item.addEventListener('click', (e) => {
         e.preventDefault();
         const eventId = parseInt(item.dataset.eventId);
-
         const existingCard = item.parentElement.nextElementSibling;
         if (existingCard && existingCard.classList.contains('event-detail-card-inline') &&
             existingCard.dataset.eventId == eventId) {
             existingCard.remove();
             return;
         }
-
         document.querySelectorAll('.event-detail-card-inline').forEach(card => card.remove());
-
         const event = window.mapEventsData.events.find(e => e.eventId === eventId);
         if (event) {
             const card = document.createElement('div');
             card.className = 'event-detail-card-inline';
             card.dataset.eventId = eventId;
             card.style.cssText = 'margin-top: 0.75rem; padding: 1rem; background: var(--color-surface); border-radius: 16px;';
-
             // Format times in human-friendly way
             const formatDate = (isoString) => {
                 if (!isoString) return '';
@@ -180,7 +161,6 @@ document.querySelectorAll('.event-list-item').forEach(item => {
             const startTime = event.startTime ? formatTimeOnly(event.startTime) : '';
             const endTime = event.endTime ? formatTimeOnly(event.endTime) : '';
             const timeRange = startTime && endTime ? `${startTime} - ${endTime}` : '';
-
             card.innerHTML = `
                 <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; font-weight: 600; color: var(--color-text);">${event.description}</h3>
                 <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--color-muted);">
@@ -197,20 +177,16 @@ document.querySelectorAll('.event-list-item').forEach(item => {
                     </a>
                 </div>
             `;
-
             item.parentElement.insertAdjacentElement('afterend', card);
             card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     });
 });
-
 document.addEventListener('click', (e) => {
     const target = e.target.closest('[data-action]');
     if (!target) return;
-
     const action = target.dataset.action;
     const eventId = target.dataset.eventId;
-
     if (action === 'edit-hosted') {
         const modal = document.getElementById('editHostedModal' + eventId);
         if (modal) {
@@ -225,38 +201,31 @@ document.addEventListener('click', (e) => {
         saveHostedEventEdit(e);
     }
 });
-
 async function deleteHostedEvent(eventId) {
     try {
         const response = await fetch(`/api/events/${eventId}/delete`, {
             method: 'DELETE'
         });
-
         if (response.status === 204) {
             const eventElement = document.getElementById('hosted-event-' + eventId);
             const container = eventElement.closest('div[style*="margin-bottom: 1.5rem"]');
             eventElement.remove();
-
             const publicEventItem = document.querySelector(`.event-list-item[data-event-id="${eventId}"]`);
             if (publicEventItem) {
                 const listItem = publicEventItem.closest('li');
                 listItem.remove();
             }
-
             const detailCard = document.querySelector(`.event-detail-card-inline[data-event-id="${eventId}"]`);
             if (detailCard) {
                 detailCard.remove();
             }
-
             if (window.mapEvents) {
                 window.mapEvents = window.mapEvents.filter(e => e.eventId !== parseInt(eventId));
             }
-
             const remainingEvents = container.querySelectorAll('[id^="hosted-event-"]');
             if (remainingEvents.length === 0) {
                 container.remove();
             }
-
             const mapList = document.querySelector('.map-list');
             if (mapList && mapList.querySelectorAll('li').length === 0) {
                 mapList.style.display = 'none';
@@ -270,7 +239,6 @@ async function deleteHostedEvent(eventId) {
         alert('Error: ' + error.message);
     }
 }
-
 async function saveHostedEventEdit(event) {
     const button = event.target.closest('[data-action="save-hosted-edit"]');
     const form = button.closest('.edit-form');
@@ -279,7 +247,6 @@ async function saveHostedEventEdit(event) {
     const hostedBy = form.querySelector('.edit-hosted-by').value;
     const description = form.querySelector('.edit-description').value;
     const address = form.querySelector('.edit-address').value;
-
     try {
         const geocodeRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
         if (!geocodeRes.ok) {
@@ -291,7 +258,6 @@ async function saveHostedEventEdit(event) {
             alert(`Address error: ${geocodeData.message}`);
             return;
         }
-
         const response = await fetch(`/api/events/${eventId}/edit`, {
             method: 'PATCH',
             headers: {
@@ -308,29 +274,24 @@ async function saveHostedEventEdit(event) {
                 }
             })
         });
-
         if (response.status === 204) {
             const eventCard = document.getElementById('hosted-event-' + eventId);
             const descField = eventCard.querySelector('.hosted-event-description');
             const addressField = eventCard.querySelector('.hosted-event-address');
             const typeField = eventCard.querySelector('.hosted-event-type');
-
             descField.textContent = description;
             addressField.innerHTML = '<span>📍</span> <span>' + geocodeData.address + '</span>';
             typeField.textContent = eventType;
-
             const typeInfoDiv = eventCard.querySelector('div:first-of-type');
             const typeInfo = typeInfoDiv.querySelector('p');
             const existingBadge = typeInfo.querySelector('span:nth-of-type(3)');
             const wasApproved = !existingBadge;
-
             if (!existingBadge) {
                 const badge = document.createElement('span');
                 badge.style.cssText = 'margin-left: 0.5rem; padding: 0.25rem 0.5rem; background: rgba(255, 211, 105, 0.2); border-radius: 4px; font-size: 0.75rem; color: var(--color-text);';
                 badge.textContent = window.i18n.pendingReview;
                 typeInfo.appendChild(badge);
             }
-
             if (wasApproved) {
                 const publicEventItem = document.querySelector(`.event-list-item[data-event-id="${eventId}"]`);
                 if (publicEventItem) {
@@ -345,7 +306,6 @@ async function saveHostedEventEdit(event) {
                     window.mapEvents = window.mapEvents.filter(e => e.eventId !== parseInt(eventId));
                 }
             }
-
             form.closest('.edit-modal').style.display = 'none';
         } else if (response.status === 403) {
             alert(window.i18n.errorEditForbidden);
@@ -356,16 +316,13 @@ async function saveHostedEventEdit(event) {
         alert('Error: ' + error.message);
     }
 }
-
 window.addEventListener('click', function(event) {
     if (event.target.classList.contains('edit-modal')) {
         event.target.style.display = 'none';
     }
 });
-
 const filterButtons = document.querySelectorAll('.filter-btn');
 const eventContainers = document.querySelectorAll('.event-list-container');
-
 function applyEventFilter(filter) {
     eventContainers.forEach(container => {
         const eventType = container.dataset.eventType;
@@ -373,7 +330,6 @@ function applyEventFilter(filter) {
         container.style.display = shouldShow ? '' : 'none';
     });
 }
-
 filterButtons.forEach(button => {
     button.addEventListener('click', function() {
         const filter = this.dataset.filter;
@@ -382,7 +338,6 @@ filterButtons.forEach(button => {
         applyEventFilter(filter);
     });
 });
-
 const style = document.createElement('style');
 style.textContent = `
 .event-filters {
@@ -390,7 +345,6 @@ style.textContent = `
     gap: 12px;
     margin-bottom: 24px;
 }
-
 .filter-btn {
     padding: 8px 16px;
     background: rgba(57, 62, 70, 0.55);
@@ -407,7 +361,6 @@ style.textContent = `
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
     flex-basis: calc(33.333% - 8px);
 }
-
 .filter-btn::after {
     content: '';
     position: absolute;
@@ -416,29 +369,24 @@ style.textContent = `
     background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
     pointer-events: none;
 }
-
 .filter-btn:hover {
     border-color: rgba(255, 211, 105, 0.5);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
 }
-
 html.light-mode .filter-btn {
     background: rgba(255, 255, 255, 0.58);
     border-color: rgba(255, 255, 255, 0.8);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
 }
-
 html.light-mode .filter-btn::after {
     background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.15) 40%, transparent 70%);
 }
-
 .filter-btn.filter-active {
     background: var(--color-accent);
     color: var(--color-bg);
     border-color: var(--color-accent);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
 }
-
 html.light-mode .filter-btn.filter-active {
     background: var(--color-accent);
     color: var(--color-bg);
@@ -447,7 +395,6 @@ html.light-mode .filter-btn.filter-active {
 `;
 document.head.appendChild(style);
 </script>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

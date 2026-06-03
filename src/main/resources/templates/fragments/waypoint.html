@@ -1,7 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-
 <th:block th:fragment="waypoint(group, role)"
           th:with="isEvent=${role == 'start' ? group.startFromEvent : group.destFromEvent},
                    ev=${role == 'start' ? group.startEvent : group.destEvent},
@@ -16,6 +15,5 @@
         <span th:text="${addr != null ? addr : 'unspecified'}"></span>
     </span>
 </th:block>
-
 </body>
 </html>

@@ -1,5 +1,4 @@
 // add event
-
 const eventTypeInput = document.getElementById("eventTypeInput")
 const hostedByInput = document.getElementById("hostedByInput")
 const descriptionInput = document.getElementById("descriptionInput")

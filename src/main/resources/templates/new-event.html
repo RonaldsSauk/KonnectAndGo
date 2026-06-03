@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -11,14 +11,11 @@
     <script src="/js/events.js" type="module"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back"></a>
 </header>
-
 <main class="page-content new-event-page">
     <h1 class="page-heading" th:text="#{newevent.heading}">Create Event</h1>
-
     <div class="event-form">
         <div class="form-card">
             <div class="form-field">
@@ -37,7 +34,6 @@
                 <input id="hostedByInput" class="form-input" th:placeholder="#{newevent.hostedby.placeholder}" required>
             </div>
         </div>
-
         <div class="form-card">
             <div class="form-field">
                 <label for="descriptionInput" class="form-label" th:text="#{newevent.description}">Description *</label>
@@ -50,7 +46,6 @@
                 <small style="font-size: 0.8rem; color: var(--color-muted); margin-top: 0.5rem; display: block;" th:text="#{newevent.address.hint}">Must be a valid Antwerp address for proper location mapping</small>
             </div>
         </div>
-
         <div class="form-card">
             <div class="form-field">
                 <label for="startTimeInput" class="form-label">Event Start Time *</label>
@@ -62,19 +57,15 @@
                 <input type="datetime-local" id="endTimeInput" class="form-input" required>
             </div>
         </div>
-
         <div style="padding: 1rem; background: rgba(255, 211, 105, 0.1); border-radius: 8px; font-size: 0.85rem; color: var(--color-muted); margin-bottom: 1rem;">
             <strong th:text="#{newevent.required}">Required fields: Event Type, Hosted By, Description, and Address</strong>
         </div>
     </div>
-
     <div class="new-event-actions">
         <a href="javascript:history.back()" class="btn-action btn-action-cancel" th:text="#{newevent.btn.cancel}">Cancel</a>
         <button id="addButton" type="button" class="btn-action btn-action-create" th:text="#{newevent.btn.create}">Create Event</button>
     </div>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

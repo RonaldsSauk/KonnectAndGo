@@ -1,12 +1,9 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import be.kdg.konnectandgo.controller.api.dto.UserDto;
-import be.kdg.konnectandgo.controller.api.dto.GroupChatDto;
 import be.kdg.konnectandgo.service.ChatService;
 import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;

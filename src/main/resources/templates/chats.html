@@ -10,7 +10,6 @@
     <link rel="stylesheet" th:href="@{/css/chats-list.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/home" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
@@ -21,21 +20,17 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content">
     <div class="chats-list-header">
         <h1 class="page-heading" th:text="#{chats.heading}">Messages</h1>
         <button class="add-btn" id="openNewChat" aria-label="New Chat">+</button>
     </div>
-
     <div class="chat-search-wrapper">
         <svg class="chat-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
         <input type="text" id="chatSearch" placeholder="Search conversations..."/>
     </div>
-
-
     <ul class="chat-list" id="chatList">
         <li th:each="chat : ${chats}" class="chat-item-container" th:data-chat-id="${chat.groupChatId()}" th:data-is-direct="${chat.isDirect()}">
             <a class="chat-list-item" th:href="@{/chat/{id}(id=${chat.groupChatId()})}">
@@ -54,13 +49,8 @@
         </li>
     </ul>
 </main>
-
 <div id="pageData" th:data-current-user-id="${currentUserId}" class="page-data-container"></div>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
-<!-- New Chat Modal -->
 <div id="startConversationOverlay" onmousedown="if(event.target===this) this.classList.remove('open');"
      th:data-existing-user-ids="${#strings.listJoin(existingChatUserIds, ',')}">
     <div>
@@ -68,19 +58,14 @@
             <strong class="modal-heading">New Chat</strong>
             <button id="closeStartConversation" class="modal-close-btn">✕</button>
         </div>
-
-        <!-- Toggle for Group Chat -->
         <div class="toggle-container">
             <span class="toggle-label-text">Make it a group?</span>
             <button type="button" id="groupToggle" class="group-toggle-btn">Yes</button>
         </div>
-
         <input id="conversationSearch" type="text" placeholder="Find someone to chat with..." class="modal-search-input"/>
         <ul id="searchResultsList" class="modal-search-list"></ul>
     </div>
 </div>
-
-<!-- Report Chat Modal -->
 <div class="modal-overlay" id="reportChatModal">
     <div class="modal-sheet">
         <h2 class="modal-heading">Report Chat</h2>
@@ -91,8 +76,6 @@
         </div>
     </div>
 </div>
-
-<!-- Chat Members Modal -->
 <div class="modal-overlay" id="chatMembersModal">
     <div class="modal-sheet">
         <h2 class="modal-heading">Chat Members</h2>
@@ -103,8 +86,6 @@
         </div>
     </div>
 </div>
-
-<!-- Add Members Modal -->
 <div class="modal-overlay" id="addMembersModal">
     <div class="modal-sheet">
         <h2 class="modal-heading">Add Members</h2>
@@ -115,8 +96,6 @@
         </div>
     </div>
 </div>
-
-<!-- Confirm Remove Member Modal -->
 <div id="confirmRemoveModal">
     <div>
         <div class="modal-header">
@@ -130,8 +109,6 @@
         </div>
     </div>
 </div>
-
-<!-- Group Name Modal -->
 <div id="groupNameModal">
     <div>
         <div class="modal-header">
@@ -145,7 +122,6 @@
         </div>
     </div>
 </div>
-
 <script src="/js/chats.js"></script>
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>

@@ -1,20 +1,18 @@
 package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.*;
-import be.kdg.konnectandgo.repository.EventRepository;
 import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
-import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.TravelGroupMemberRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 import be.kdg.konnectandgo.service.dto.ServiceTravelGroupDto;
 import be.kdg.konnectandgo.service.transport.TransportTypeStrategyRegistry;
 import be.kdg.konnectandgo.util.DistanceCalculator;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -22,32 +20,28 @@ import java.util.stream.Collectors;
 public class TravelGroupService {
 
     private final UserRepository userRepository;
-    private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final JoinRequestService joinRequestService;
     private final GroupChatMemberRepository groupChatMemberRepository;
-    private final GroupChatRepository groupChatRepository;
     private final EventService eventService;
     private final ChatService chatService;
     private final TransportTypeStrategyRegistry transportTypeStrategyRegistry;
     private final RoutingService routingService;
 
-    public TravelGroupService(UserRepository userRepository, EventRepository eventRepository,
+    public TravelGroupService(UserRepository userRepository,
                               TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
                               JoinRequestService joinRequestService,
-                              GroupChatMemberRepository groupChatMemberRepository, GroupChatRepository groupChatRepository,
+                              GroupChatMemberRepository groupChatMemberRepository,
                               EventService eventService, ChatService chatService,
                               TransportTypeStrategyRegistry transportTypeStrategyRegistry,
                               RoutingService routingService) {
         this.userRepository = userRepository;
-        this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.joinRequestService = joinRequestService;
         this.groupChatMemberRepository = groupChatMemberRepository;
-        this.groupChatRepository = groupChatRepository;
         this.eventService = eventService;
         this.chatService = chatService;
         this.transportTypeStrategyRegistry = transportTypeStrategyRegistry;
@@ -97,14 +91,6 @@ public class TravelGroupService {
     }
 
 
-    public List<TravelGroup> getGroupsHostedByUser(Long userId) {
-        return travelGroupRepository.findByHostUserId(userId);
-    }
-
-    public List<TravelGroup> getActiveGroupsHostedByUser(Long userId) {
-        return travelGroupRepository.findActiveByHostUserId(userId);
-    }
-
     public List<TravelGroup> getFinishedGroupsForUser(Long userId) {
         return travelGroupRepository.findFinishedGroupsByMemberUserId(userId);
     }
@@ -115,7 +101,7 @@ public class TravelGroupService {
 
 
     @Transactional
-    public TravelGroup createTravelGroup(ServiceTravelGroupDto dto, Long userId) {
+    public void createTravelGroup(ServiceTravelGroupDto dto, Long userId) {
         User creator = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -131,11 +117,11 @@ public class TravelGroupService {
 
         Event startEvent = dto.startEventId() != null
                 ? eventService.getEventById(dto.startEventId())
-                    .orElseThrow(() -> new IllegalArgumentException("Start event not found"))
+                  .orElseThrow(() -> new IllegalArgumentException("Start event not found"))
                 : null;
         Event destEvent = dto.destEventId() != null
                 ? eventService.getEventById(dto.destEventId())
-                    .orElseThrow(() -> new IllegalArgumentException("Destination event not found"))
+                  .orElseThrow(() -> new IllegalArgumentException("Destination event not found"))
                 : null;
 
         TravelGroup group = new TravelGroup();
@@ -147,24 +133,24 @@ public class TravelGroupService {
         group.setNotes(dto.notes());
 
         // Set vehicle type / occupancy and compute effective co2PerKm
-        boolean isCar     = dto.transport() == TransportType.CAR;
+        boolean isCar = dto.transport() == TransportType.CAR;
         boolean isTransit = dto.transport() == TransportType.BUS
-                         || dto.transport() == TransportType.TRAIN
-                         || dto.transport() == TransportType.TRAM;
+                || dto.transport() == TransportType.TRAIN
+                || dto.transport() == TransportType.TRAM;
 
         double co2PerKm;
         if (isCar) {
             be.kdg.konnectandgo.domain.VehicleType vt = dto.vehicleType() != null
-                ? dto.vehicleType()
-                : be.kdg.konnectandgo.domain.VehicleType.PETROL_DIESEL;
+                    ? dto.vehicleType()
+                    : be.kdg.konnectandgo.domain.VehicleType.PETROL_DIESEL;
             group.setVehicleType(vt);
             co2PerKm = vt.getCo2PerKm();
         } else {
             co2PerKm = transportTypeStrategyRegistry.forType(dto.transport()).co2PerKm();
             if (isTransit) {
                 be.kdg.konnectandgo.domain.OccupancyLevel oc = dto.occupancyLevel() != null
-                    ? dto.occupancyLevel()
-                    : be.kdg.konnectandgo.domain.OccupancyLevel.AVERAGE;
+                        ? dto.occupancyLevel()
+                        : be.kdg.konnectandgo.domain.OccupancyLevel.AVERAGE;
                 group.setOccupancyLevel(oc);
                 co2PerKm = co2PerKm * oc.getMultiplier();
             }
@@ -178,11 +164,11 @@ public class TravelGroupService {
         Double destLon = destEvent != null ? destEvent.getLocation().getLongitude() : dto.destLongitude();
 
         if (startLat != null && startLon != null && destLat != null && destLon != null
-            && isValidLatitude(startLat) && isValidLongitude(startLon)
-            && isValidLatitude(destLat) && isValidLongitude(destLon)) {
+                && isValidLatitude(startLat) && isValidLongitude(startLon)
+                && isValidLatitude(destLat) && isValidLongitude(destLon)) {
             double distance = routingService
-                .getRouteDistanceKm(startLat, startLon, destLat, destLon, dto.transport())
-                .orElse(DistanceCalculator.haversineKm(startLat, startLon, destLat, destLon));
+                    .getRouteDistanceKm(startLat, startLon, destLat, destLon, dto.transport())
+                    .orElse(DistanceCalculator.haversineKm(startLat, startLon, destLat, destLon));
             group.setDistanceKm(distance);
         }
 
@@ -193,8 +179,8 @@ public class TravelGroupService {
         Location hostLocation = startEvent == null
                 ? new Location(dto.startAddress(), dto.startLatitude(), dto.startLongitude())
                 : destEvent == null
-                    ? new Location(dto.destAddress(), dto.destLatitude(), dto.destLongitude())
-                    : null;
+                  ? new Location(dto.destAddress(), dto.destLatitude(), dto.destLongitude())
+                  : null;
 
         TravelGroupMember hostMember = hostLocation != null
                 ? new TravelGroupMember(creator, savedGroup, hostLocation)
@@ -204,24 +190,27 @@ public class TravelGroupService {
         savedGroup.setHost(hostMember);
         savedGroup = travelGroupRepository.save(savedGroup);
 
-        String startName = startEvent != null
-            ? startEvent.getDescription().split(" ", 2)[0]
-            : (dto.startAddress() != null && !dto.startAddress().isEmpty()
-                ? dto.startAddress().split(",", 2)[0].trim()
-                : "Start Location");
-        String destName = destEvent != null
-            ? destEvent.getDescription().split(" ", 2)[0]
-            : (dto.destAddress() != null && !dto.destAddress().isEmpty()
-                ? dto.destAddress().split(",", 2)[0].trim()
-                : "Destination");
-        String chatTitle = startName + " ➡️ " + destName;
+        String chatTitle = getTitle(dto, startEvent, destEvent);
 
         GroupChat groupChat = chatService.createAndLinkGroupChat(
-                savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())
+                        savedGroup.getTravelGroupId(), chatTitle, dto.availableSeats(), dto.departureTime(), dto.notes())
                 .orElseThrow(() -> new IllegalStateException("Failed to create group chat"));
         chatService.addMember(groupChat.getGroupChatId(), userId);
 
-        return savedGroup;
+    }
+
+    private static @NonNull String getTitle(ServiceTravelGroupDto dto, Event startEvent, Event destEvent) {
+        String startName = startEvent != null
+                ? startEvent.getDescription().split(" ", 2)[0]
+                : !dto.startAddress().isEmpty()
+                  ? dto.startAddress().split(",", 2)[0].trim()
+                  : "Start Location";
+        String destName = destEvent != null
+                ? destEvent.getDescription().split(" ", 2)[0]
+                : !dto.destAddress().isEmpty()
+                  ? dto.destAddress().split(",", 2)[0].trim()
+                  : "Destination";
+        return startName + " ➡️ " + destName;
     }
 
     private static void requireResolvedAddress(String address, Double lat, Double lng, String label) {
@@ -237,9 +226,9 @@ public class TravelGroupService {
     @Transactional
     public void joinGroup(Long groupId, Long userId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
         if (group.getHost().getUser().getUserId().equals(userId)) {
             group.addMember(user);
@@ -248,7 +237,7 @@ public class TravelGroupService {
         }
 
         boolean isMember = group.getMembers().stream()
-            .anyMatch(m -> m.getUser().getUserId().equals(userId));
+                .anyMatch(m -> m.getUser().getUserId().equals(userId));
 
         if (isMember) {
             throw new IllegalArgumentException("User is already a member of this group");
@@ -265,9 +254,9 @@ public class TravelGroupService {
     @Transactional
     public void leaveGroup(Long groupId, Long userId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
         group.removeMember(user);
 
@@ -280,49 +269,8 @@ public class TravelGroupService {
     }
 
 
-    public Double calculateTripCO2(Long groupId, Double distanceKm) {
-        TravelGroup group = travelGroupRepository.findById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
-
-        int groupSize = group.getMembers().size();
-        return group.calculateGroupCO2(distanceKm, groupSize);
-    }
-
-
-    public Double getAverageGroupSize() {
-        List<TravelGroup> allGroups = travelGroupRepository.findAll();
-        if (allGroups.isEmpty()) {
-            return 0.0;
-        }
-        return allGroups.stream()
-            .mapToInt(g -> g.getMembers().size())
-            .average()
-            .orElse(0.0);
-    }
-
-
     public TravelGroup save(TravelGroup group) {
         return travelGroupRepository.save(group);
-    }
-
-
-    public TransportType getMostPopularTransport() {
-        List<TravelGroup> allGroups = travelGroupRepository.findAll();
-        return allGroups.stream()
-            .filter(g -> g.getTransportType() != null)
-            .map(TravelGroup::getTransportType)
-            .collect(Collectors.groupingBy(
-                    type -> type,
-                    Collectors.counting()))
-            .entrySet().stream()
-            .max(Map.Entry.comparingByValue())
-            .map(Map.Entry::getKey)
-            .orElse(null);
-    }
-
-
-    public Map<String, Integer> getPeakTravelTimes() {
-        return Map.of();
     }
 
 
@@ -330,7 +278,7 @@ public class TravelGroupService {
         return getFinishedGroupsForUser(userId).stream()
                 .filter(g -> g.getMembers().stream()
                         .anyMatch(m -> m.getUser().getUserId().equals(userId)
-                                   && m.getConfirmed() == null))
+                                && m.getConfirmed() == null))
                 .collect(Collectors.toList());
     }
 
@@ -364,58 +312,18 @@ public class TravelGroupService {
                 && a.getStartEvent().getEventId().equals(b.getStartEvent().getEventId())) {
             return true;
         }
-        if (a.getDestEvent() != null && b.getDestEvent() != null
-                && a.getDestEvent().getEventId().equals(b.getDestEvent().getEventId())) {
-            return true;
-        }
-        return false;
+        return a.getDestEvent() != null && b.getDestEvent() != null
+                && a.getDestEvent().getEventId().equals(b.getDestEvent().getEventId());
     }
 
     public void cancelGroup(Long groupId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
-            .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
         List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
         joinRequestService.deleteAllByTravelGroup(joinRequests);
 
         travelGroupRepository.delete(group);
-    }
-
-    @Transactional
-    public void acceptJoinRequest(Long requestId, Long hostUserId) {
-        JoinRequest request = joinRequestService.findById(requestId)
-            .orElseThrow(() -> new IllegalArgumentException("Join request not found: " + requestId));
-
-        TravelGroup group = request.getTravelGroup();
-
-        if (!group.getHost().getUser().getUserId().equals(hostUserId)) {
-            throw new IllegalArgumentException("Only the group host can accept join requests");
-        }
-        group.addMember(request.getRequester());
-
-        if (group.getGroupChat() != null) {
-            Long chatId = group.getGroupChat().getGroupChatId();
-            if (!groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(chatId, request.getRequester().getUserId())) {
-                groupChatMemberRepository.save(new GroupChatMember(request.getRequester(), group.getGroupChat()));
-            }
-        }
-
-        joinRequestService.acceptRequest(request);
-        travelGroupRepository.save(group);
-    }
-
-    @Transactional
-    public void rejectJoinRequest(Long requestId, Long hostUserId) {
-        JoinRequest request = joinRequestService.findById(requestId)
-            .orElseThrow(() -> new IllegalArgumentException("Join request not found: " + requestId));
-
-        TravelGroup group = request.getTravelGroup();
-
-        if (!group.getHost().getUser().getUserId().equals(hostUserId)) {
-            throw new IllegalArgumentException("Only the group host can reject join requests");
-        }
-
-        joinRequestService.rejectRequest(request);
     }
 
     private boolean isValidLatitude(double lat) {

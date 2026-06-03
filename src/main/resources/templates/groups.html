@@ -13,7 +13,6 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/home" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
@@ -24,16 +23,12 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content groups-page">
-
     <div class="groups-header">
         <h1 class="page-heading" th:text="#{groups.heading}">Travel Groups</h1>
         <p th:if="${transportType != null}" class="transport-mode"
            th:text="#{groups.going.by} + ' ' + ${transportType.name().toLowerCase()}"></p>
     </div>
-
-    <!-- Past Groups Link -->
     <ul class="map-list" style="margin-bottom: 24px;">
         <li>
             <a th:href="@{/groups/past(start=${start},dest=${dest},transport=${transportType})}" class="map-btn">
@@ -42,14 +37,10 @@
             </a>
         </li>
     </ul>
-
-    <!-- Groups exist -->
     <div th:if="${not #lists.isEmpty(groups)}" class="groups-container">
         <div class="groups-list">
             <div th:each="group : ${groups}" class="group-card"
                  th:attr="data-start=${group.startAddress},data-end=${group.destAddress},data-transport=${group.transportType.name()}">
-
-                <!-- Map preview -->
                 <div style="position: relative;">
                     <div class="card-map"
                          th:if="${group.startLocation != null and group.destLocation != null}"
@@ -63,22 +54,16 @@
                         <button class="map-zoom-btn map-zoom-out">−</button>
                     </div>
                 </div>
-
-                <!-- Badge + member count -->
                 <div class="card-top">
                     <span class="transport-badge" th:text="${group.transportType.name()}"></span>
                     <span class="card-members"
                           th:text="${group.members.size() + ' ' + #messages.msg(group.members.size() == 1 ? 'groups.member.singular' : 'groups.member.plural')}"></span>
                 </div>
-
-                <!-- Route -->
                 <div class="card-route">
                     <span class="route-point" th:text="${group.startAddress ?: 'Unknown'}"></span>
                     <span class="route-arrow">→</span>
                     <span class="route-point" th:text="${group.destAddress ?: 'Unknown'}"></span>
                 </div>
-
-                <!-- Related Events -->
                 <div class="card-events" th:if="${group.startEvent != null or group.destEvent != null}"
                      style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--color-muted); margin:8px 0;">
                     <div th:if="${group.startEvent != null}" style="display:flex; flex-direction:column; gap:4px;">
@@ -96,8 +81,6 @@
                               style="font-size:0.75rem;"></span>
                     </div>
                 </div>
-
-                <!-- Host + departure + seats -->
                 <div class="card-meta">
                     <span th:if="${group.host != null}" class="card-host"
                           th:text="${group.host.user.firstName + ' ' + group.host.user.lastName}"></span>
@@ -108,13 +91,9 @@
                           th:data-time="${group.departureTime.substring(11, 16)}"
                           th:data-date="${group.startEvent != null ? group.startEvent.startTime : group.createdAt}"></span>
                 </div>
-
-                <!-- Notes -->
                 <p th:if="${group.notes != null and !group.notes.isEmpty()}"
                    style="font-size:0.78rem;color:var(--color-muted);margin:0;"
                    th:text="${group.notes}"></p>
-
-                <!-- Members -->
                 <div th:if="${group.members != null and !group.members.isEmpty()}" class="members-section">
                     <div class="members-list">
                         <div th:each="member : ${group.members}" class="member-item">
@@ -126,13 +105,10 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Actions -->
                 <div class="card-actions"
                      th:with="userMemberIds=${group.members.![user.userId]},
                               userInGroup=${#lists.contains(userMemberIds, currentUserId)},
                               isHost=${group.host != null and group.host.user.userId == currentUserId}">
-
                     <form th:if="${!userInGroup}" method="post"
                           th:action="@{/groups/{id}/join(id=${group.travelGroupId})}" class="card-form">
                         <input type="hidden" name="start"     th:value="${start}">
@@ -140,7 +116,6 @@
                         <input type="hidden" name="transport" th:value="${transportType}">
                         <button type="submit" class="btn btn-primary" th:text="#{groups.btn.join}">Join</button>
                     </form>
-
                     <form th:if="${userInGroup and !isHost}" method="post"
                           th:action="@{/groups/{id}/leave(id=${group.travelGroupId})}" class="card-form">
                         <input type="hidden" name="start"     th:value="${start}">
@@ -148,7 +123,6 @@
                         <input type="hidden" name="transport" th:value="${transportType}">
                         <button type="submit" class="btn btn-secondary" th:text="#{groups.btn.leave}">Leave</button>
                     </form>
-
                     <form th:if="${isHost}" method="post"
                           th:action="@{/groups/{id}/cancel(id=${group.travelGroupId})}" class="card-form">
                         <input type="hidden" name="start"     th:value="${start}">
@@ -156,27 +130,20 @@
                         <input type="hidden" name="transport" th:value="${transportType}">
                         <button type="submit" class="btn btn-danger" th:text="#{groups.btn.cancel}">Cancel</button>
                     </form>
-
                     <a th:if="${userInGroup and group.groupChat != null}"
                        th:href="@{/chat/{id}(id=${group.groupChat.groupChatId})}"
                        class="btn btn-ghost" th:text="#{groups.btn.chat}">Chat</a>
                 </div>
-
             </div>
         </div>
     </div>
-
-    <!-- No groups -->
     <div th:if="${#lists.isEmpty(groups)}" class="no-groups-container">
         <div class="empty-state">
             <p class="empty-message" th:text="#{groups.no.groups}">No active travel groups for this route yet.</p>
             <p class="empty-message" style="margin-top:4px;font-size:0.85rem;" th:text="#{groups.be.first}">Be the first — host one below.</p>
         </div>
     </div>
-
 </main>
-
-<!-- Bottom action bar -->
 <div class="bottom-action-bar">
     <a th:if="!${userIsHosting}"
        th:href="@{/groups/create-form(start=${start},dest=${dest},transport=${transportType})}"
@@ -184,10 +151,7 @@
         Host a Travel Group
     </a>
 </div>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="none">
 (function () {
     function decodePolyline6(encoded) {
@@ -204,7 +168,6 @@
         }
         return coords;
     }
-
     function buildMap(mapEl, startLat, startLon, endLat, endLon, routeCoords, color) {
         const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
         L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
@@ -219,17 +182,14 @@
         map.fitBounds(L.latLngBounds([startLat, startLon], [endLat, endLon]), { padding: [16, 16] });
         return map;
     }
-
     function attachZoom(card, map) {
         const zin  = card.querySelector('.map-zoom-in');
         const zout = card.querySelector('.map-zoom-out');
         if (zin)  zin.addEventListener('click',  function(e) { e.stopPropagation(); map.zoomIn();  });
         if (zout) zout.addEventListener('click', function(e) { e.stopPropagation(); map.zoomOut(); });
     }
-
     const LEG_COLORS = ['#D72323', '#2462ff', '#9b59b6', '#e67e22', '#16a085', '#c0392b'];
     function legColor(idx) { return LEG_COLORS[idx % LEG_COLORS.length]; }
-
     async function renderTransitCardMap(card, mapEl, startLat, startLon, endLat, endLon, transport) {
         try {
             const url = '/api/delijn/summary?startLat=' + startLat + '&startLon=' + startLon
@@ -249,13 +209,11 @@
             console.log('Transit minimap: rendering', opt.transit.length, 'leg(s),',
                 (opt.transit[0].lineStops || []).length, 'lineStops,',
                 (opt.transit[0].intermediateStops || []).length, 'intermediateStops for', url);
-
             const map = L.map(mapEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: false, keyboard: false, tap: false });
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
             const all = [];
             const s = [startLat, startLon];
             const e = [endLat, endLon];
-
             const board = opt.walkToStop.stop;
             L.polyline([s, [board.lat, board.lon]], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
             L.marker([board.lat, board.lon], {
@@ -266,14 +224,12 @@
                 })
             }).addTo(map).bindTooltip('Board: ' + board.name);
             all.push(s, [board.lat, board.lon]);
-
             opt.transit.forEach((leg, idx) => {
                 const color = legColor(idx);
                 const allStops = leg.lineStops || leg.intermediateStops || [];
                 const inVehicle = leg.intermediateStops || [];
                 const allCoords = allStops.map(st => [st.lat, st.lon]);
                 const segCoords = inVehicle.map(st => [st.lat, st.lon]);
-
                 if (allCoords.length >= 2) {
                     L.polyline(allCoords, { color: '#888', weight: 1.5, opacity: 0.5 }).addTo(map);
                 }
@@ -292,7 +248,6 @@
                      .addTo(map).bindTooltip(inVehicle[i].name);
                 }
                 allCoords.forEach(c => all.push(c));
-
                 if (idx > 0) {
                     const bs = leg.boardStop;
                     L.marker([bs.lat, bs.lon], {
@@ -303,7 +258,6 @@
                         })
                     }).addTo(map).bindTooltip('Board line ' + leg.lineNumber + ': ' + bs.name);
                 }
-
                 const al = leg.alightStop;
                 const isFinal = (idx + 1 === opt.transit.length);
                 L.marker([al.lat, al.lon], {
@@ -320,13 +274,11 @@
                      .addTo(map).bindTooltip('Transfer walk');
                 }
             });
-
             const last = opt.transit[opt.transit.length - 1];
             L.polyline([[last.alightStop.lat, last.alightStop.lon], e], { color: '#48c774', weight: 2, dashArray: '4 5', opacity: 0.85 }).addTo(map);
             L.circleMarker(e, { radius: 5, color: '#333', weight: 2, fillColor: '#999', fillOpacity: 1 }).addTo(map);
             L.circleMarker(s, { radius: 5, color: '#333', weight: 2, fillColor: '#FFD369', fillOpacity: 1 }).addTo(map);
             all.push(e);
-
             map.fitBounds(L.latLngBounds(all), { padding: [12, 12] });
             attachZoom(card, map);
             return true;
@@ -335,7 +287,6 @@
             return false;
         }
     }
-
     async function renderCardMap(card) {
         const mapEl = card.querySelector('.card-map');
         if (!mapEl) return;
@@ -345,7 +296,6 @@
         const endLon = parseFloat(mapEl.dataset.endlon);
         const transport = (mapEl.dataset.transport || '').toUpperCase();
         if (!startLat || !startLon || !endLat || !endLon) { mapEl.style.display = 'none'; return; }
-
         if (transport === 'BUS' || transport === 'TRAM') {
             const ok = await renderTransitCardMap(card, mapEl, startLat, startLon, endLat, endLon, transport);
             if (ok) return;
@@ -353,7 +303,6 @@
             attachZoom(card, map);
             return;
         }
-
         try {
             let routeCoords = null, color = '#D72323';
             if (transport === 'CAR') {
@@ -374,33 +323,27 @@
             attachZoom(card, map);
         } catch (_) { mapEl.style.display = 'none'; }
     }
-
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.group-card').forEach(renderCardMap);
     });
 })();
 </script>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.card-time[data-time]').forEach(function(el) {
         const timeStr = el.getAttribute('data-time');
         const dateStr = el.getAttribute('data-date');
         if (!timeStr) return;
-
         let display = timeStr;
-
         if (dateStr) {
             const date = new Date(dateStr);
             const dateFormatted = date.toLocaleString('en-US', { month: 'short', day: 'numeric' });
             display = `${dateFormatted}, ${display}`;
         }
-
         el.textContent = display;
     });
 });
 </script>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

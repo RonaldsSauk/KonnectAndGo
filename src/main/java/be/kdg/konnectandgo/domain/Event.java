@@ -62,12 +62,4 @@ public class Event {
         this.finished = false;
     }
 
-    public void verify() {
-        this.verified = true;
-    }
-
-    public void updateDetails(String description, Location location) {
-        this.description = description;
-        this.location = location;
-    }
 }

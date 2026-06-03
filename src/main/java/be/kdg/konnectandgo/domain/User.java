@@ -61,14 +61,6 @@ public class User {
         this.role = UserRole.USER;
     }
 
-    public void joinChat(GroupChat chat) {
-        chat.addMember(this);
-    }
-
-    public void leaveChat(GroupChat chat) {
-        chat.removeMember(this);
-    }
-
     public void suspend() {
         this.isSuspended = true;
         this.isActive = false;

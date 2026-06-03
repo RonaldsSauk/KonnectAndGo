@@ -140,7 +140,7 @@ public class EventApiController {
 
         var e = event.get();
         String userId = oidcUser != null ? oidcUser.getSubject() : null;
-        if (userId == null || !e.getOwnerId().equals(userId)) {
+        if (!e.getOwnerId().equals(userId)) {
             return ResponseEntity.status(403).build();
         }
 
@@ -169,7 +169,7 @@ public class EventApiController {
 
         var e = event.get();
         String userId = oidcUser != null ? oidcUser.getSubject() : null;
-        if (userId == null || !e.getOwnerId().equals(userId)) {
+        if (!e.getOwnerId().equals(userId)) {
             return ResponseEntity.status(403).build();
         }
 

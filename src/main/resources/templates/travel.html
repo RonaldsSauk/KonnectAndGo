@@ -8,7 +8,6 @@
     <link rel="stylesheet" th:href="@{/css/travel.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
@@ -16,11 +15,8 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content" th:with="isDestStep=${startEndpoint.isSet()}">
     <h1 class="page-heading" th:text="${isDestStep ? #{travel.heading.going} : #{travel.heading.where}}"></h1>
-
-    <!-- STEP 1: Select START location -->
     <div th:if="${!isDestStep}">
         <section class="travel-section">
             <h2 class="section-label" th:text="#{travel.kdg.campuses}">KdG Campuses</h2>
@@ -33,7 +29,6 @@
                 <li><a th:href="@{/travel(start='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span th:text="#{travel.custom}">Custom address</span></a></li>
             </ul>
         </section>
-
         <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
             <h2 class="section-label" th:text="#{travel.events}">Events</h2>
             <ul class="travel-list">
@@ -46,8 +41,6 @@
             </ul>
         </section>
     </div>
-
-    <!-- STEP 2: Select DESTINATION -->
     <div th:if="${isDestStep}">
         <section class="travel-section">
             <h2 class="section-label" th:text="#{travel.kdg.campuses}">KdG Campuses</h2>
@@ -60,7 +53,6 @@
                 <li><a th:href="@{/travel/transport(start=${start},dest='custom')}" class="travel-btn"><span class="travel-icon">✏️</span><span th:text="#{travel.custom}">Custom address</span></a></li>
             </ul>
         </section>
-
         <section class="travel-section" th:if="${not #lists.isEmpty(events)}">
             <h2 class="section-label" th:text="#{travel.events}">Events</h2>
             <ul class="travel-list">
@@ -74,10 +66,7 @@
         </section>
     </div>
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

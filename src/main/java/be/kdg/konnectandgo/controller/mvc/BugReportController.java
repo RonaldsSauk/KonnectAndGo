@@ -20,8 +20,7 @@ public class BugReportController {
     }
 
     private String getUserEmail(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof OAuth2User) {
-            OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
+        if (authentication != null && authentication.getPrincipal() instanceof OAuth2User oAuth2User) {
             return oAuth2User.getAttribute("email");
         }
         return authentication != null ? authentication.getName() : null;

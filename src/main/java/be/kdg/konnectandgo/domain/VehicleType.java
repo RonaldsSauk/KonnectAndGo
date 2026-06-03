@@ -1,5 +1,8 @@
 package be.kdg.konnectandgo.domain;
 
+import lombok.Getter;
+
+@Getter
 public enum VehicleType {
     PETROL_DIESEL(0.21), HYBRID(0.12), ELECTRIC(0.05);
 
@@ -9,7 +12,4 @@ public enum VehicleType {
         this.co2PerKm = co2PerKm;
     }
 
-    public double getCo2PerKm() {
-        return co2PerKm;
-    }
 }

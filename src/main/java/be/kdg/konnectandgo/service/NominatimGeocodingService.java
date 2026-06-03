@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,7 +34,7 @@ public class NominatimGeocodingService implements GeocodingService {
                 query = query + ", Antwerp, Belgium";
             }
 
-            String encodedQuery = URLEncoder.encode(query, "UTF-8");
+            String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
             String urlString = NOMINATIM_URL + "?q=" + encodedQuery + "&format=json&limit=1&countrycodes=be";
 
             URL url = new URL(urlString);

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -9,15 +9,12 @@
     <link rel="stylesheet" th:href="@{/css/profile.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content profile-page">
-
     <div class="profile-avatar-wrap">
         <div class="profile-avatar profile-avatar-fallback" id="avatarFallback" style="display:none;">
             <img th:src="@{/images/default_pic.png}" alt="Default profile picture" class="profile-avatar-default-img">
@@ -31,9 +28,7 @@
             <img th:src="@{/images/default_pic.png}" alt="Default profile picture" class="profile-avatar-default-img">
         </div>
     </div>
-
     <p class="profile-email" th:text="${user.email}">email@student.kdg.be</p>
-
     <section class="profile-card">
         <h2 class="profile-section-title">Account Info</h2>
         <div class="review-row">
@@ -41,7 +36,6 @@
             <span class="review-value" th:text="${accountAgeDays} + ' days'"></span>
         </div>
     </section>
-
     <section class="profile-card">
         <h2 class="profile-section-title">My Reviews</h2>
         <div class="review-row">
@@ -49,7 +43,6 @@
             <span class="review-stars" th:text="${buddyRating}"></span>
         </div>
     </section>
-
     <section class="profile-card">
         <h2 class="profile-section-title">Edit Profile</h2>
         <form th:action="@{/profile/update}" method="post" class="profile-form">
@@ -71,15 +64,12 @@
             <button type="submit" class="btn-primary">Save</button>
         </form>
     </section>
-
     <section class="profile-card danger-card">
         <h2 class="profile-section-title danger-title">Delete Account</h2>
         <p class="danger-description">This will permanently delete your account and all your data. This action cannot be undone.</p>
         <button class="btn-danger" id="deleteBtn">Delete my account</button>
     </section>
-
 </main>
-
 <div id="confirm-modal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
         <p class="modal-text">Are you sure you want to delete your account? This cannot be undone.</p>
@@ -91,18 +81,14 @@
         </div>
     </div>
 </div>
-
 <script>
     history.replaceState(null, '', '/profile');
-
     const deleteBtn = document.getElementById('deleteBtn');
     const cancelBtn = document.getElementById('cancelDelete');
     const modal = document.getElementById('confirm-modal');
-
     deleteBtn.addEventListener('click', () => modal.style.display = 'flex');
     cancelBtn.addEventListener('click', () => modal.style.display = 'none');
     modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
 </script>
-
 </body>
 </html>

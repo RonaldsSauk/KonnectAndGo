@@ -14,7 +14,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <div class="chat-top-actions">
         <button class="add-btn" id="addMemberBtn" title="Add member">+</button>
@@ -25,10 +24,8 @@
         </button>
     </div>
 </header>
-
 <main class="chat-page">
     <h1 class="chat-title" th:text="${groupTitle}">Group Chat</h1>
-
     <div class="chat-messages" id="messageList">
         <div th:each="msg : ${messages}"
              th:class="${msg.senderId == currentUserId} ? 'message-wrapper mine' : 'message-wrapper other'"
@@ -47,15 +44,12 @@
             </div>
         </div>
     </div>
-
     <div id="liveLocationTray" class="live-tray" style="display:none;"></div>
-
     <div class="chat-input-bar">
         <button class="chat-icon-btn" id="locationBtn" title="Share location" type="button">📍</button>
         <input id="messageInput" type="text" th:placeholder="#{chat.placeholder}" placeholder="Message..."/>
         <button class="chat-send-btn" id="sendBtn">➤</button>
     </div>
-
     <div id="locationMenu" class="location-menu">
         <button type="button" data-action="send-static" th:text="#{chat.location.static}">Send current location</button>
         <button type="button" data-action="live-15" th:text="#{chat.location.15}">Share live · 15 min</button>
@@ -65,8 +59,6 @@
         <button type="button" data-action="cancel" class="location-menu-cancel" th:text="#{chat.location.cancel}">Cancel</button>
     </div>
 </main>
-
-<!-- Chat Map Panel -->
 <div id="chatMapPanel" class="chat-map-panel">
     <div class="chat-map-handle"></div>
     <div class="chat-map-header">
@@ -78,13 +70,10 @@
         <p>No live locations active</p>
     </div>
 </div>
-
 <div id="groupChatData"
      th:data-group-chat-id="${groupChatId}"
      th:data-current-user-id="${currentUserId}"
      style="display:none;"></div>
-
-<!-- Add Member Modal -->
 <div id="addMemberOverlay" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -96,8 +85,6 @@
         <ul id="userList" style="list-style:none; overflow-y:auto; max-height:280px; display:flex; flex-direction:column; gap:8px;"></ul>
     </div>
 </div>
-
-<!-- Report Message Modal -->
 <div id="reportOverlay" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -112,8 +99,6 @@
         </div>
     </div>
 </div>
-
-<!-- View Members Modal -->
 <div id="chatMembersModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -127,8 +112,6 @@
         </div>
     </div>
 </div>
-
-<!-- Set Group Chat Title Modal -->
 <div id="setGroupTitleOverlay" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -141,8 +124,6 @@
         </div>
     </div>
 </div>
-
-<!-- Add Members to Chat Modal -->
 <div id="addMembersModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; max-height:70vh; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -154,8 +135,6 @@
         <button id="cancelAddMembersBtn" style="width:100%; background:var(--color-bg); color:var(--color-text); border:none; border-radius:12px; padding:10px; cursor:pointer;">Cancel</button>
     </div>
 </div>
-
-<!-- Confirm Remove Member Modal -->
 <div id="confirmRemoveModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1001; align-items:center; justify-content:center; flex-direction:column;">
     <div style="background:var(--color-surface); border-radius:20px; width:100%; max-width:480px; padding:24px; display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -169,9 +148,7 @@
         </div>
     </div>
 </div>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:src="@{/js/chat.js}"></script>
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>

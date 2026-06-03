@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -9,32 +9,23 @@
     <link rel="stylesheet" th:href="@{/css/bug-report.css}">
 </head>
 <body>
-
 <header class="top-bar" style="justify-content: flex-start;">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content bug-report-page">
     <h1 class="form-title">Report a Bug</h1>
     <p class="form-subtitle">Help us improve KonnectAndGo by reporting any issues you encounter</p>
-
-    <!-- Success Message -->
     <div th:if="${success}" class="alert alert-success">
         <strong>✓ Success!</strong>
         <span th:text="${message}"></span>
     </div>
-
-    <!-- Error Message -->
     <div th:if="${success == false}" class="alert alert-error">
         <strong>✗ Error</strong>
         <span th:text="${message}"></span>
     </div>
-
     <form id="bug-report-form" method="post" th:action="@{/report}" class="bug-report-form" novalidate>
-
-        <!-- Category Selection -->
         <fieldset class="form-group">
             <label for="category" class="form-label">Issue Category <span class="required">*</span></label>
             <select id="category" name="category" class="form-input" required>
@@ -45,8 +36,6 @@
             </select>
             <p class="form-hint">Select the type of issue you're experiencing</p>
         </fieldset>
-
-        <!-- Title -->
         <fieldset class="form-group">
             <label for="title" class="form-label">Title <span class="required">*</span></label>
             <input type="text"
@@ -58,8 +47,6 @@
                    required>
             <p class="form-hint">Keep it concise and descriptive</p>
         </fieldset>
-
-        <!-- Description -->
         <fieldset class="form-group">
             <label for="description" class="form-label">Description <span class="required">*</span></label>
             <textarea id="description"
@@ -69,18 +56,11 @@
                       required></textarea>
             <p class="form-hint">Be specific about what happened and what you expected</p>
         </fieldset>
-
-        <!-- User Email (hidden) -->
         <input type="hidden" name="userEmail" th:value="${userEmail}">
-
-        <!-- Submit Button -->
         <div class="form-actions">
             <button type="submit" class="btn btn-success">Submit Bug Report</button>
         </div>
-
     </form>
-
 </main>
-
 </body>
 </html>

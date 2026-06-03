@@ -21,8 +21,7 @@ public class OsrmRoutingService implements RoutingService {
     private final ObjectMapper objectMapper;
     private final String osrmBaseUrl;
 
-    public OsrmRoutingService(RestTemplate restTemplate, ObjectMapper objectMapper,
-                              @Value("${osrm.base-url:https://router.project-osrm.org}") String osrmBaseUrl) {
+    public OsrmRoutingService(RestTemplate restTemplate, ObjectMapper objectMapper, @Value("${osrm.base-url:https://router.project-osrm.org}") String osrmBaseUrl) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
         this.osrmBaseUrl = osrmBaseUrl;
@@ -39,20 +38,18 @@ public class OsrmRoutingService implements RoutingService {
                 return Optional.empty();
             }
 
-            @SuppressWarnings("unchecked")
-            Map<String, Object> map = objectMapper.readValue(response, Map.class);
+            @SuppressWarnings("unchecked") Map<String, Object> map = objectMapper.readValue(response, Map.class);
 
             if (!"Ok".equals(map.get("code"))) {
                 return Optional.empty();
             }
 
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> routes = (List<Map<String, Object>>) map.get("routes");
+            @SuppressWarnings("unchecked") List<Map<String, Object>> routes = (List<Map<String, Object>>) map.get("routes");
             if (routes == null || routes.isEmpty()) {
                 return Optional.empty();
             }
 
-            Map<String, Object> route = routes.get(0);
+            Map<String, Object> route = routes.getFirst();
             Number distance = (Number) route.get("distance");
             if (distance == null) {
                 return Optional.empty();

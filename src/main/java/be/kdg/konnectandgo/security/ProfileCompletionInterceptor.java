@@ -4,6 +4,7 @@ import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -22,7 +23,7 @@ public class ProfileCompletionInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) throws Exception {
         String requestURI = request.getRequestURI();
 
         // 1. Let public resources and our specific profile-completion URLs pass through freely!
@@ -35,9 +36,8 @@ public class ProfileCompletionInterceptor implements HandlerInterceptor {
         // 2. Get the currently logged-in user
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication != null && authentication.isAuthenticated() && authentication instanceof OAuth2AuthenticationToken) {
-            OAuth2AuthenticationToken oauthToken = (OAuth2AuthenticationToken) authentication;
-            String email = oauthToken.getPrincipal().getAttribute("email");
+        if (authentication != null && authentication.isAuthenticated() && authentication instanceof OAuth2AuthenticationToken oauthToken) {
+            String email = oauthToken.getPrincipal() != null ? oauthToken.getPrincipal().getAttribute("email") : null;
 
             // 3. Check the database
             Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);

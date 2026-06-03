@@ -30,7 +30,6 @@
     </style>
 </head>
 <body>
-
 <header class="top-bar">
     <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
@@ -38,11 +37,9 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content">
     <h1 class="page-heading" th:text="#{transit.heading}">Public Transport</h1>
     <p th:text="${pageHeading}" style="color: var(--color-muted); margin-bottom: 1.5rem;"></p>
-
     <div class="form-section">
         <div th:if="${direction == 'to'}">
             <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.from.label}">Where are you traveling from?</label>
@@ -56,18 +53,14 @@
             <label style="font-weight: 600; color: var(--color-text); display: block; margin-bottom: 0.5rem;" th:text="#{transit.to.label}">Where are you traveling to?</label>
             <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
         </div>
-
         <div class="form-buttons">
             <button class="btn-secondary" onclick="window.history.back()" th:text="#{transit.btn.back}">Back</button>
             <button class="btn-primary" onclick="loadTransit()" th:text="#{transit.btn.find}">Find Transit</button>
         </div>
     </div>
-
     <div id="results"></div>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script th:inline="javascript">
 const eventId = [[${event.eventId}]];
 const direction = [[${direction}]];
@@ -75,7 +68,6 @@ const eventLocation = [[${event.location.address}]];
 const I18N_PLEASE_ENTER_ADDRESS = [[#{transit.error.no.address}]];
 const I18N_LOADING_TRANSIT = [[#{transit.loading}]];
 const I18N_NO_TRANSIT = [[#{transit.no.results}]];
-
 function fmtMin(secs) {
     const m = Math.max(1, Math.round((secs || 0) / 60));
     return m + ' min';
@@ -84,9 +76,7 @@ function fmtClock(ts) {
     if (!ts) return '';
     return ts.includes('T') ? ts.split('T')[1].substring(0, 5) : ts.substring(0, 5);
 }
-
 const CACHE_KEY = 'transitResults:event=' + eventId + ':dir=' + direction;
-
 function setQueryParam(name, value) {
     const u = new URL(window.location.href);
     if (value == null || value === '') u.searchParams.delete(name);
@@ -94,7 +84,6 @@ function setQueryParam(name, value) {
     window.history.replaceState({}, '', u.toString());
 }
 function getQueryParam(name) { return new URL(window.location.href).searchParams.get(name); }
-
 function renderOptions(options, startLocation, destLocation) {
     const resultsDiv = document.getElementById('results');
     window.transitOptions = options;
@@ -102,12 +91,10 @@ function renderOptions(options, startLocation, destLocation) {
         startAddress: startLocation,
         endAddress: destLocation
     };
-
     if (!options || options.length === 0) {
         resultsDiv.innerHTML = '<div class="error">' + I18N_NO_TRANSIT + '</div>';
         return;
     }
-
     let html = '';
     options.forEach((opt, i) => {
         const lineBadges = opt.transit
@@ -129,34 +116,27 @@ function renderOptions(options, startLocation, destLocation) {
     });
     resultsDiv.innerHTML = html;
 }
-
 async function loadTransit() {
     const userAddress = document.getElementById('userAddress').value.trim();
     if (!userAddress) {
         alert(I18N_PLEASE_ENTER_ADDRESS);
         return;
     }
-
     const resultsDiv = document.getElementById('results');
     resultsDiv.innerHTML = '<div class="loading">' + I18N_LOADING_TRANSIT + '</div>';
-
     const startLocation = direction === 'to' ? userAddress : eventLocation;
     const destLocation  = direction === 'to' ? eventLocation : userAddress;
-
     setQueryParam('start', startLocation);
     setQueryParam('dest',  destLocation);
-
     try {
         const url = `/api/delijn/summary?startingLocation=${encodeURIComponent(startLocation)}&destination=${encodeURIComponent(destLocation)}&transport=BUS`;
         const res = await fetch(url);
         if (res.status === 204) { resultsDiv.innerHTML = '<div class="error">' + I18N_NO_TRANSIT + ' (HTTP 204)</div>'; return; }
         if (!res.ok) { resultsDiv.innerHTML = '<div class="error">Server error ' + res.status + '</div>'; return; }
-
         const text = await res.text();
         if (!text) { resultsDiv.innerHTML = '<div class="error">' + I18N_NO_TRANSIT + ' (empty body)</div>'; return; }
         const data = JSON.parse(text);
         const options = (data.options || []).filter(o => o && o.transit && o.transit.length > 0);
-
         sessionStorage.setItem(CACHE_KEY, JSON.stringify({
             userAddress: userAddress,
             startLocation: startLocation,
@@ -165,7 +145,6 @@ async function loadTransit() {
             destLat: data.destLat,     destLon: data.destLon,
             options: options
         }));
-
         renderOptions(options, startLocation, destLocation);
         window.transitMeta.originLat = data.originLat;
         window.transitMeta.originLon = data.originLon;
@@ -176,7 +155,6 @@ async function loadTransit() {
         resultsDiv.innerHTML = '<div class="error">Error loading transit options: ' + error.message + '</div>';
     }
 }
-
 function restoreFromCache() {
     const raw = sessionStorage.getItem(CACHE_KEY);
     if (!raw) return false;
@@ -192,7 +170,6 @@ function restoreFromCache() {
         return true;
     } catch (_) { return false; }
 }
-
 function selectTransit(index) {
     const opt = window.transitOptions[index];
     if (!opt) { console.error('No itinerary at index', index); return; }
@@ -202,14 +179,12 @@ function selectTransit(index) {
     }));
     window.location.href = `/map/transit-route?eventId=${eventId}&direction=${direction}`;
 }
-
 function applyUrlParams() {
     const qStart = getQueryParam('start');
     const qDest  = getQueryParam('dest');
     const userTyped = direction === 'to' ? qStart : qDest;
     if (userTyped) document.getElementById('userAddress').value = userTyped;
 }
-
 document.addEventListener('DOMContentLoaded', function() {
     applyUrlParams();
     const restored = restoreFromCache();
@@ -222,7 +197,6 @@ window.addEventListener('pageshow', function(e) {
     if (e.persisted) restoreFromCache();
 });
 </script>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

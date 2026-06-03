@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -11,11 +11,9 @@
     <link rel="stylesheet" th:href="@{/css/complete-profile.css}">
 </head>
 <body>
-
 <main class="page-content complete-profile-page">
     <h1 class="page-heading" th:text="#{complete.heading}">One last step</h1>
     <p class="profile-subtitle" th:text="#{complete.subtitle}">We need a bit more info before you can join.</p>
-
     <form th:action="@{/complete-profile}" method="post">
         <div class="event-form">
             <div class="form-card">
@@ -36,12 +34,10 @@
                 </div>
             </div>
         </div>
-
         <div class="profile-actions">
             <button type="submit" class="btn-action btn-action-create" th:text="#{complete.btn.continue}">Continue</button>
         </div>
     </form>
 </main>
-
 </body>
 </html>

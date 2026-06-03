@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,16 +7,13 @@
     <link rel="stylesheet" th:href="@{/css/base.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content">
     <h1 th:text="#{options.heading}">Choose Transport</h1>
-
     <div th:if="${startEndpoint.isSet()}">
         <p>
             <span th:text="#{transit.route.from}">From</span>:
@@ -24,7 +21,6 @@
             <span th:if="${startEndpoint.isAddressBased()}" th:text="${startEndpoint.getCustomLocation()}">Custom Location</span>
         </p>
     </div>
-
     <div th:if="${destEndpoint.isSet()}">
         <p>
             <span th:text="#{transit.route.to}">To</span>:
@@ -32,7 +28,6 @@
             <span th:if="${destEndpoint.isAddressBased()}" th:text="${destEndpoint.getCustomLocation()}">Custom Location</span>
         </p>
     </div>
-
     <div class="transport-options">
         <h2 th:text="#{options.heading}">Select Transport Type</h2>
         <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=CAR)}" class="transport-option">🚗 <span th:text="#{options.car}">Car</span></a>
@@ -43,8 +38,6 @@
         <a th:href="@{/groups/create-form(start=${start}, dest=${dest}, transport=WALK)}" class="transport-option">🚶 <span th:text="#{options.walk}">Walk</span></a>
     </div>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

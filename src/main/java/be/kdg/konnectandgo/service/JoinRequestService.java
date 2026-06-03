@@ -3,7 +3,6 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.JoinRequest;
 import be.kdg.konnectandgo.domain.JoinRequestStatus;
 import be.kdg.konnectandgo.domain.TravelGroup;
-import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.JoinRequestRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,28 +16,6 @@ public class JoinRequestService {
 
     public JoinRequestService(JoinRequestRepository joinRequestRepository) {
         this.joinRequestRepository = joinRequestRepository;
-    }
-
-    /**
-     * Find a join request by travel group and requester
-     */
-    public Optional<JoinRequest> findByTravelGroupAndRequester(TravelGroup travelGroup, User requester) {
-        return joinRequestRepository.findByTravelGroupAndRequester(travelGroup, requester);
-    }
-
-    /**
-     * Create a new join request
-     */
-    public JoinRequest createJoinRequest(TravelGroup travelGroup, User requester) {
-        JoinRequest request = new JoinRequest(travelGroup, requester);
-        return joinRequestRepository.save(request);
-    }
-
-    /**
-     * Find all pending requests for a travel group
-     */
-    public List<JoinRequest> findPendingRequestsByTravelGroup(TravelGroup travelGroup) {
-        return joinRequestRepository.findByTravelGroupAndStatus(travelGroup, JoinRequestStatus.PENDING);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -11,50 +11,37 @@
     <script src="/js/events.js" type="module"></script>
 </head>
 <body>
-
 <header class="top-bar">
     <a href="/" class="back-btn" aria-label="Go back"></a>
 </header>
-
 <main class="page-content">
     <h1 class="page-heading" th:text="#{events.heading}">📅 Events</h1>
-
     <div class="events-actions">
         <a href="/map" class="events-btn events-btn-secondary" th:text="#{events.map}">🗺️ Map</a>
         <a href="/new-event" class="events-btn events-btn-primary" th:text="#{events.add}">✨ Add Event</a>
     </div>
-
     <div th:if="${#lists.isEmpty(allEvents)}" class="empty-state">
         <div class="empty-state-icon">📭</div>
         <p th:text="#{events.no.events}">No events right now</p>
         <a href="/new-event" class="events-btn events-btn-primary" th:text="#{events.create.first}">Create the first event</a>
     </div>
-
     <div th:if="${!#lists.isEmpty(allEvents)}" class="events-list">
         <div th:each="event : ${allEvents}"
              th:if="${event.verified}"
              th:id="'event-' + ${event.eventId}"
              class="event-card">
-
             <span class="event-type-badge" th:text="${event.eventType}">LECTURE</span>
-
             <div class="event-title" th:text="${event.hostedBy}">Event Organizer</div>
             <div class="event-organizer" th:text="'Event #' + ${event.eventId}">Event #123</div>
-
             <p class="event-description" th:text="${event.description}">Description</p>
-
             <div class="event-address">
                 <span class="event-address-icon">📍</span>
                 <span th:text="${event.location.address}">123 Main Street</span>
             </div>
-
             <a class="btn-details" th:href="@{/event(id=${event.eventId})}" th:text="#{events.view.details}">View Details</a>
         </div>
     </div>
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 </body>
 </html>

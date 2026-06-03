@@ -38,10 +38,6 @@ public class EventService {
         return eventRepository.findAllByVerifiedTrueAndFinishedFalse();
     }
 
-    public List<Event> getEventsByHost(String hostedBy) {
-        return eventRepository.findAllByHostedBy(hostedBy);
-    }
-
     public List<Event> getEventsByOwner(String ownerId) {
         return eventRepository.findAllByOwnerIdAndFinishedFalse(ownerId);
     }
@@ -106,9 +102,7 @@ public class EventService {
         var event = eventRepository.findById(eventId);
         if (event.isPresent()) {
             var travelGroups = travelGroupRepository.findByEventRegardlessOfDirection(eventId, null);
-            for (TravelGroup group : travelGroups) {
-                travelGroupRepository.delete(group);
-            }
+            travelGroupRepository.deleteAll(travelGroups);
             eventRepository.deleteById(eventId);
         }
     }
@@ -122,7 +116,7 @@ public class EventService {
             event.setFinished(true);
             eventRepository.save(event);
 
-            // Only finish groups travelling TO this event — groups leaving FROM it get a buffer
+            // Only finish groups traveling TO this event — groups leaving FROM it get a buffer
             var toGroups = travelGroupRepository.findUnfinishedByDestEventId(event.getEventId());
             for (TravelGroup group : toGroups) {
                 group.setFinished(true);

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
@@ -10,19 +10,16 @@
     <link rel="stylesheet" th:href="@{/css/reviews.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
     </a>
 </header>
-
 <main class="page-content notifications-page">
     <div class="notifications-header">
         <h1 class="page-heading">Review</h1>
         <p class="subtitle">Review your travel buddies from completed trips</p>
     </div>
-
     <div th:if="${not #maps.isEmpty(reviewableGroups)}" class="review-section">
         <h2 class="section-title">Review your Travel Buddies</h2>
         <div class="review-list">
@@ -39,32 +36,25 @@
                         <span th:replace="~{fragments/waypoint :: waypoint(${groupEntry.key}, 'dest')}"></span>
                     </p>
                 </div>
-
                 <div class="members-to-review">
                     <div th:each="member : ${groupEntry.value}" class="review-buddy-card">
                         <div class="buddy-info">
                             <span class="buddy-avatar">👤</span>
                             <span class="buddy-name" th:text="${member.firstName} + ' ' + ${member.lastName}"></span>
                         </div>
-
                         <form method="post" th:action="@{/reviews/review}" class="review-form">
                             <input type="hidden" name="revieweeId" th:value="${member.userId}">
                             <input type="hidden" name="travelGroupId" th:value="${groupEntry.key.travelGroupId}">
-
                             <div class="star-rating">
                                 <div class="star-input-group">
                                     <input type="radio" id="star5-${member.userId}" name="rating" value="5" class="star-radio" required>
                                     <label for="star5-${member.userId}" class="star-label" title="5 stars">★</label>
-
                                     <input type="radio" id="star4-${member.userId}" name="rating" value="4" class="star-radio">
                                     <label for="star4-${member.userId}" class="star-label" title="4 stars">★</label>
-
                                     <input type="radio" id="star3-${member.userId}" name="rating" value="3" class="star-radio">
                                     <label for="star3-${member.userId}" class="star-label" title="3 stars">★</label>
-
                                     <input type="radio" id="star2-${member.userId}" name="rating" value="2" class="star-radio">
                                     <label for="star2-${member.userId}" class="star-label" title="2 stars">★</label>
-
                                     <input type="radio" id="star1-${member.userId}" name="rating" value="1" class="star-radio">
                                     <label for="star1-${member.userId}" class="star-label" title="1 star">★</label>
                                 </div>
@@ -76,29 +66,22 @@
             </div>
         </div>
     </div>
-
     <div th:if="${#maps.isEmpty(reviewableGroups)}" class="empty-state-container">
         <div class="empty-state">
             <p class="empty-message">All caught up!</p>
             <p class="empty-hint">You've reviewed all your travel buddies from completed trips</p>
         </div>
     </div>
-
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <script>
 document.querySelectorAll('.review-form').forEach(form => {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-
         const button = this.querySelector('.btn-review');
         button.disabled = true;
         button.style.opacity = '0.6';
         button.textContent = 'Submitting...';
-
         const formData = new FormData(this);
         fetch(this.action, {
             method: 'POST',
@@ -116,6 +99,5 @@ document.querySelectorAll('.review-form').forEach(form => {
     });
 });
 </script>
-
 </body>
 </html>

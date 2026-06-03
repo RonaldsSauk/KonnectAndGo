@@ -10,7 +10,6 @@
     <link rel="stylesheet" th:href="@{/css/notifications.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
         <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
@@ -19,12 +18,10 @@
         <span></span><span></span><span></span>
     </button>
 </header>
-
 <main class="page-content notifications-page">
     <div class="notifications-header">
         <h1 class="page-heading">Notifications</h1>
     </div>
-
     <div class="notification-hub">
         <a href="/notifications/trips" class="hub-card">
             <div class="hub-card-left">
@@ -36,7 +33,6 @@
             </div>
             <span th:if="${pendingTripCount > 0}" class="hub-badge" th:text="${pendingTripCount}"></span>
         </a>
-
         <a href="/notifications/alerts" class="hub-card">
             <div class="hub-card-left">
                 <span class="hub-icon">🔔</span>
@@ -49,9 +45,7 @@
         </a>
     </div>
 </main>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

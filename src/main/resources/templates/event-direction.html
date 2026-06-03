@@ -10,7 +10,6 @@
     <link rel="stylesheet" th:href="@{/css/options.css}">
 </head>
 <body>
-
 <header class="top-bar">
     <button type="button" class="hamburger-btn" aria-label="Menu">
         <span></span>
@@ -18,11 +17,9 @@
         <span></span>
     </button>
 </header>
-
 <main class="page-content">
     <h1 class="page-heading" th:text="${event.description}"></h1>
     <p class="page-subtitle" th:text="#{direction.subtitle}">Are you going to or coming from this event?</p>
-
     <ul class="options-list">
         <li>
             <a th:href="@{/map/event-transport(eventId=${event.eventId},direction='to')}" class="options-btn">
@@ -37,11 +34,8 @@
             </a>
         </li>
     </ul>
-
-    <!-- Travel Groups Section -->
     <div th:if="${not #lists.isEmpty(groups)}" style="margin-top: 2rem;">
         <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-text);" th:text="#{direction.groups.title}">Active Travel Groups</h2>
-
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
             <div th:each="group : ${groups}" style="padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-surface);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -50,44 +44,33 @@
                     <span style="font-size: 0.85rem; color: var(--color-muted);"
                           th:text="${group.members.size() + ' ' + #messages.msg(group.members.size() == 1 ? 'groups.member.singular' : 'groups.member.plural')}"></span>
                 </div>
-
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.9rem;">
                     <span style="color: var(--color-muted);" th:text="${group.startAddress ?: 'Unknown'}"></span>
                     <span style="color: var(--color-muted);">→</span>
                     <span style="color: var(--color-muted);" th:text="${group.destAddress ?: 'Unknown'}"></span>
                 </div>
-
                 <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.75rem;">
                     <span th:if="${group.host != null}" th:text="#{direction.host} + ' ' + ${group.host.user.firstName} + ' ' + ${group.host.user.lastName}"></span>
                     <span th:if="${group.departureTime != null}" th:text="#{direction.departs} + ' ' + ${group.departureTime}"></span>
                 </div>
-
                 <div th:if="${group.transportType.name() == 'CAR' and group.availableSeats != null}" style="font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.75rem;">
                     <span th:text="${groupSeatsDisplay[group.travelGroupId]}"></span>
                 </div>
-
                 <p th:if="${group.notes != null and !group.notes.isEmpty()}"
                    style="font-size: 0.8rem; color: var(--color-muted); margin: 0.5rem 0 0.75rem 0;">
                     <span th:text="${group.notes}"></span>
                 </p>
-
                 <a th:href="@{/groups(start=${event.eventId})}"
                    style="display: inline-block; padding: 0.5rem 1rem; background: var(--color-primary); color: white; text-decoration: none; border-radius: 0.25rem; font-size: 0.85rem; font-weight: 500;"
                    th:text="#{direction.view.groups}">View Groups</a>
             </div>
         </div>
     </div>
-
-    <!-- No Groups -->
     <div th:if="${#lists.isEmpty(groups)}" style="margin-top: 2rem; padding: 1rem; text-align: center; color: var(--color-muted); font-size: 0.9rem;">
         <p th:text="#{direction.no.groups}">No active travel groups for this event yet.</p>
     </div>
-
 </main>
-
-<!-- Footer -->
 <div th:replace="~{fragments/footer :: footer}"></div>
-
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>
 </html>

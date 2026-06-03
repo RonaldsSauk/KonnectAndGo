@@ -6,4 +6,5 @@ public record ReportMessageRequest(
         @NotBlank(message = "Description is required")
         String description,
         Long messageId
-) {}
+) {
+}

@@ -1,5 +1,8 @@
 package be.kdg.konnectandgo.controller.mvc;
 
+import lombok.Getter;
+
+@Getter
 public class GroupEndpoint {
     private final Long eventId;
     private final String customLocation;
@@ -10,7 +13,7 @@ public class GroupEndpoint {
     }
 
     public static GroupEndpoint parse(String input) {
-        if (input == null || input.isEmpty() || input.isBlank()) {
+        if (input == null || input.isBlank()) {
             return new GroupEndpoint(null, null);
         }
 
@@ -22,20 +25,8 @@ public class GroupEndpoint {
         }
     }
 
-    public Long getEventId() {
-        return eventId;
-    }
-
-    public String getCustomLocation() {
-        return customLocation;
-    }
-
     public boolean isEvent() {
         return eventId != null;
-    }
-
-    public boolean isCustomLocation() {
-        return customLocation != null;
     }
 
     public boolean isSet() {
