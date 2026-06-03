@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Notifications – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/notifications.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content notifications-page">
+    <div class="notifications-header">
+        <h1 class="page-heading">Notifications</h1>
+    </div>
+
+    <div class="notification-hub">
+        <a href="/notifications/trips" class="hub-card">
+            <div class="hub-card-left">
+                <span class="hub-icon">🚗</span>
+                <div>
+                    <p class="hub-title">Trip Confirmations</p>
+                    <p class="hub-subtitle">Confirm your recent trips</p>
+                </div>
+            </div>
+            <span th:if="${pendingTripCount > 0}" class="hub-badge" th:text="${pendingTripCount}"></span>
+        </a>
+
+        <a href="/notifications/alerts" class="hub-card">
+            <div class="hub-card-left">
+                <span class="hub-icon">🔔</span>
+                <div>
+                    <p class="hub-title">Alerts</p>
+                    <p class="hub-subtitle">Events, reports and more</p>
+                </div>
+            </div>
+            <span th:if="${unreadAlertCount > 0}" class="hub-badge" th:text="${unreadAlertCount}"></span>
+        </a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

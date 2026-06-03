@@ -42,7 +42,11 @@ public class AnalyticsService {
         all.addAll(created);
         all.addAll(joined);
 
-        double totalCo2 = all.stream().mapToDouble(this::co2SavedForTrip).sum();
+        List<TravelGroup> countable = all.stream()
+                .filter(g -> shouldCountForUser(g, userId))
+                .collect(Collectors.toList());
+
+        double totalCo2 = countable.stream().mapToDouble(this::co2SavedForTrip).sum();
 
         long accountAgeDays = 0;
         if (user.getCreatedAt() != null) {
@@ -57,12 +61,21 @@ public class AnalyticsService {
                 joined.size(),
                 totalCo2,
                 accountAgeDays,
-                co2SavedLastSixMonths(all),
-                transportDistribution(all)
+                co2SavedLastSixMonths(countable)
         );
     }
 
-    double co2SavedForTrip(TravelGroup g) {
+    private boolean shouldCountForUser(TravelGroup g, Long userId) {
+        if (!g.isFinished()) return true;
+        if (g.getMembers() == null) return false;
+        return g.getMembers().stream()
+                .filter(m -> m.getUser().getUserId().equals(userId))
+                .findFirst()
+                .map(m -> Boolean.TRUE.equals(m.getConfirmed()))
+                .orElse(false);
+    }
+
+    private double co2SavedForTrip(TravelGroup g) {
         if (g.getTransportType() == null) return 0.0;
         double km = g.getDistanceKm() != null && g.getDistanceKm() > 0
                 ? g.getDistanceKm() : FALLBACK_TRIP_KM;

@@ -6,6 +6,7 @@ import be.kdg.konnectandgo.domain.Location;
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.repository.EventRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
+import be.kdg.konnectandgo.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -18,10 +19,15 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
-    public EventService(EventRepository eventRepository, TravelGroupRepository travelGroupRepository) {
+    public EventService(EventRepository eventRepository, TravelGroupRepository travelGroupRepository,
+                        UserRepository userRepository, NotificationService notificationService) {
         this.eventRepository = eventRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     public List<Event> getAllEvents() {
@@ -64,6 +70,21 @@ public class EventService {
         return true;
     }
 
+    public boolean declineEvent(Long eventId) {
+        var eventOptional = eventRepository.findById(eventId);
+        if (eventOptional.isEmpty()) {
+            return false;
+        }
+
+        var event = eventOptional.get();
+        userRepository.findByOriginalId(event.getOwnerId()).ifPresent(owner ->
+                notificationService.createNotification(owner,
+                        "Your event \"" + event.getDescription() + "\" was not approved."));
+
+        eventRepository.deleteById(eventId);
+        return true;
+    }
+
     public boolean updateEventVerification(Long eventId) {
         var eventOptional = eventRepository.findById(eventId);
         if (eventOptional.isEmpty()) {
@@ -73,6 +94,11 @@ public class EventService {
         var event = eventOptional.get();
         event.setVerified(true);
         eventRepository.save(event);
+
+        userRepository.findByOriginalId(event.getOwnerId()).ifPresent(owner ->
+                notificationService.createNotification(owner,
+                        "Your event \"" + event.getDescription() + "\" has been approved!"));
+
         return true;
     }
 
@@ -87,17 +113,30 @@ public class EventService {
         }
     }
 
+    // Groups going FROM an event stay active this many hours after the event ends
+    private static final int FROM_GROUP_BUFFER_HOURS = 2;
+
     public void markExpiredEvents() {
         var expiredEvents = eventRepository.findAllByEndTimeBeforeAndFinishedFalse(LocalDateTime.now());
         for (Event event : expiredEvents) {
             event.setFinished(true);
             eventRepository.save(event);
 
-            var relatedGroups = travelGroupRepository.findAllByEventRegardlessOfDirection(event.getEventId());
-            for (TravelGroup group : relatedGroups) {
+            // Only finish groups travelling TO this event — groups leaving FROM it get a buffer
+            var toGroups = travelGroupRepository.findUnfinishedByDestEventId(event.getEventId());
+            for (TravelGroup group : toGroups) {
                 group.setFinished(true);
                 travelGroupRepository.save(group);
             }
+        }
+    }
+
+    public void markExpiredFromGroups() {
+        LocalDateTime threshold = LocalDateTime.now().minusHours(FROM_GROUP_BUFFER_HOURS);
+        var fromGroups = travelGroupRepository.findUnfinishedFromGroupsPastBuffer(threshold);
+        for (TravelGroup group : fromGroups) {
+            group.setFinished(true);
+            travelGroupRepository.save(group);
         }
     }
 }

@@ -42,9 +42,11 @@ public class TravelGroup {
     private String notes;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "start_event_id")
     private Event startEvent;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dest_event_id")
     private Event destEvent;
 
     @ManyToOne(fetch = FetchType.LAZY)
