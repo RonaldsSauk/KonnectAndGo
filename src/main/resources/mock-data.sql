@@ -1,6 +1,6 @@
 INSERT INTO users (original_id, first_name, last_name, birthday, program, email, role, is_active, is_suspended, is_blocked, created_at)
 VALUES
-    ('mock-alexander', 'Alexander', 'Orodoc', '2001-01-01', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'SUPERADMIN', true, false, false, '2025-01-01 09:00:00+00'),
+    ('mock-alexander', 'Alexander', 'Sorodoc', '2000-01-01', 'Applied Informatics', 'alexander.orodoc@student.kdg.be', 'SUPERADMIN', true, false, false, '2025-01-01 09:00:00+00'),
     ('mock-maxim',  'Maxim',  'Cepoi',      '2005-05-10', 'Applied Informatics', 'maxim.cepoi@student.kdg.be',     'ADMIN',     true,  false, false, '2025-03-18 09:00:00+00'),
     ('mock-emma',   'Emma',   'Peeters',    '2002-08-22', 'Business IT',         'emma.peeters@student.kdg.be',    'USER',      true,  false, false, '2025-06-01 08:00:00+00'),
     ('mock-lucas',  'Lucas',  'Willems',    '2003-01-05', 'Applied Informatics', 'lucas.willems@student.kdg.be',   'USER',      true,  false, false, '2025-07-10 08:00:00+00'),
