@@ -1,24 +1,45 @@
 /* Create Group Form Styles */
 
+.top-bar {
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 16px 20px 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.page-heading-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.transport-emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
 body {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 /* ── Form primitives ────────────────────────────────── */
 
 .form-title {
-    font-size: 1.75rem;
+    font-size: 1.6rem;
     font-weight: 600;
     color: var(--color-text);
-    margin-bottom: 20px;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .form-group[hidden] {
@@ -26,16 +47,19 @@ body {
 }
 
 .form-group label {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    padding: 0 2px;
 }
 
 .form-input {
-    background: var(--color-surface);
-    border: none;
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     padding: 13px 16px;
     font-size: 0.95rem;
@@ -45,11 +69,12 @@ body {
     box-sizing: border-box;
     -webkit-appearance: none;
     appearance: none;
+    transition: border-color 0.15s ease;
 }
 
 .form-input:focus {
-    outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .form-input option {
@@ -62,39 +87,89 @@ textarea.form-input {
     min-height: 80px;
 }
 
+html.light-mode .form-input {
+    background: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
 .form-hint {
     font-size: 0.75rem;
     color: var(--color-muted);
+    padding: 0 2px;
 }
 
 .form-error {
     color: var(--color-danger);
     font-size: 0.85rem;
     padding: 10px 14px;
-    background: rgba(232, 82, 82, 0.1);
+    background: rgba(215, 35, 35, 0.12);
+    border: 1px solid rgba(215, 35, 35, 0.25);
     border-radius: 10px;
 }
 
-/* ── Fieldset / Endpoint ────────────────────────────── */
+/* ── Endpoint Card ──────────────────────────────────── */
 
-fieldset.endpoint {
-    border: none;
-    background: var(--color-surface);
+.endpoint-card {
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 16px;
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.1),
+        0 4px 16px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
 }
 
-fieldset.endpoint legend {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
+.endpoint-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+html.light-mode .endpoint-card {
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 4px 16px rgba(0, 0, 0, 0.07);
+}
+
+/* Pre-filled endpoint display (when coming from a context) */
+.endpoint-prefilled {
+    padding: 4px 0;
+}
+
+.endpoint-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.endpoint-address {
+    font-size: 0.8rem;
     color: var(--color-muted);
-    padding: 0;
-    margin-bottom: 4px;
+    margin: 2px 0 0;
+}
+
+.open-map-btn--full {
+    width: 100%;
+}
+
+.map-selected-address--hint {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin-top: 6px;
+    min-height: 1em;
 }
 
 .mode-toggle {
@@ -155,7 +230,16 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
 }
 
 .mode-panel .form-input {
-    background: var(--color-bg);
+    background: rgba(34, 40, 49, 0.6);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.light-mode .mode-panel .form-input {
+    background: rgba(242, 244, 247, 0.7);
+}
+
+.endpoint-card .mode-toggle {
+    margin-bottom: 2px;
 }
 
 .address-row {
@@ -187,14 +271,62 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
 
 .page-content {
     flex: 1;
-    padding: 20px 20px 200px 20px;
+    padding: 16px 20px 32px 20px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
     overflow-y: auto;
 }
 
 .create-group-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+}
+
+.form-card {
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.1),
+        0 4px 16px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.form-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.form-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+html.light-mode .form-card {
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 4px 16px rgba(0, 0, 0, 0.07);
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 /* ── Route Input Card ───────────────────────────────── */
@@ -260,9 +392,23 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
 /* ── Trip Details Card ──────────────────────────────── */
 
 .trip-details-card {
-    background: var(--color-surface);
+    background: rgba(57, 62, 70, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 16px;
     overflow: hidden;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.1),
+        0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+html.light-mode .trip-details-card {
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 4px 16px rgba(0, 0, 0, 0.07);
 }
 
 .trip-detail-row {
@@ -284,6 +430,10 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
     height: 1px;
     background: rgba(255,255,255,0.06);
     margin: 0 16px;
+}
+
+html.light-mode .trip-detail-divider {
+    background: rgba(0,0,0,0.06);
 }
 
 .time-input {
@@ -340,10 +490,10 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
 /* ── Notes ──────────────────────────────────────────── */
 
 .notes-input {
-    padding: 14px 16px;
-    border: none;
-    background: var(--color-surface);
-    border-radius: 16px;
+    padding: 12px 14px;
+    background: rgba(34, 40, 49, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
     font-size: 0.9rem;
     font-family: 'Inter', sans-serif;
     color: var(--color-text);
@@ -351,67 +501,112 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
     min-height: 72px;
     width: 100%;
     box-sizing: border-box;
+    transition: border-color 0.15s ease;
 }
 
 .notes-input:focus {
     outline: none;
-    background: #454b54;
+    border-color: var(--color-accent);
 }
 
 .notes-input::placeholder {
     color: var(--color-muted);
 }
 
+html.light-mode .notes-input {
+    background: rgba(242, 244, 247, 0.7);
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
 .form-actions {
     display: flex;
-    gap: 12px;
-    position: fixed;
-    bottom: 80px;
-    left: 0;
-    right: 0;
-    padding: 12px 20px 20px 20px;
-    background: var(--color-bg);
-    max-width: 480px;
-    margin: 0 auto;
+    gap: 10px;
+    padding: 12px 0 0;
     width: 100%;
-    z-index: 9999;
-    border-top: 1px solid var(--color-surface);
+    margin-top: 4px;
 }
 
 .btn {
-    padding: 14px 16px;
-    border: none;
-    border-radius: 12px;
+    padding: 14px 20px;
+    border: 1px solid transparent;
+    border-radius: 50px;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     flex: 1;
     -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.btn > * {
+    position: relative;
+    z-index: 1;
 }
 
 .btn-secondary {
-    background: var(--color-surface);
+    background: rgba(57, 62, 70, 0.55);
+    border-color: rgba(255, 255, 255, 0.12);
     color: var(--color-text);
+}
+
+.btn-secondary:hover {
+    background: rgba(69, 75, 84, 0.65);
+    transform: translateY(-1px);
 }
 
 .btn-secondary:active {
     opacity: 0.8;
-    transform: scale(0.95);
+    transform: translateY(0);
+}
+
+html.light-mode .btn-secondary {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
 }
 
 .btn-success {
-    background: var(--color-accent);
-    color: var(--color-bg);
+    background: rgba(255, 211, 105, 0.28);
+    border-color: rgba(255, 211, 105, 0.45);
+    color: var(--color-accent);
     font-weight: 600;
+}
+
+.btn-success:hover {
+    background: rgba(255, 211, 105, 0.38);
+    border-color: rgba(255, 211, 105, 0.6);
+    transform: translateY(-1px);
 }
 
 .btn-success:active {
     opacity: 0.8;
-    transform: scale(0.95);
+    transform: translateY(0);
+}
+
+html.light-mode .btn-success {
+    background: rgba(230, 168, 0, 0.15);
+    border-color: rgba(230, 168, 0, 0.35);
+    color: #E6A800;
 }
 
 /* ── Car Route Map (edge-to-edge hero) ──────────────── */
@@ -758,10 +953,22 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
     white-space: nowrap;
 }
 
-#map-overlay-bar .btn {
+.map-overlay-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
     flex-shrink: 0;
+}
+
+.map-overlay-btns .btn {
     padding: 10px 16px;
     font-size: 0.85rem;
+    flex: none;
+    min-width: 70px;
+}
+
+.map-overlay-btns #map-confirm-btn {
+    min-width: 100px;
 }
 
 #map-cancel-btn {
@@ -805,14 +1012,19 @@ html.light-mode .mode-toggle label:has(input[type="radio"]:checked) {
     align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    background: var(--color-surface);
-    border: 1.5px solid transparent;
+    background: rgba(57, 62, 70, 0.4);
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 0.9rem;
     color: var(--color-text);
     font-weight: 500;
+}
+
+html.light-mode .radio-group label {
+    background: rgba(255, 255, 255, 0.5);
+    border-color: rgba(0, 0, 0, 0.05);
 }
 
 .radio-group input[type="radio"] {
@@ -864,25 +1076,16 @@ html.light-mode .radio-group input[type="radio"]:checked {
 /* Responsive Design */
 @media (max-width: 480px) {
     .page-content {
-        padding: 16px 16px 130px 16px;
+        padding: 12px 16px 28px 16px;
     }
 
     .form-title {
-        font-size: 1.5rem;
-        margin-bottom: 20px;
-    }
-
-    .form-group {
-        gap: 6px;
+        font-size: 1.4rem;
     }
 
     .btn {
-        padding: 12px 14px;
-        font-size: 0.85rem;
-    }
-
-    .form-actions {
-        padding: 10px 16px 16px 16px;
+        padding: 13px 14px;
+        font-size: 0.875rem;
     }
 }
 

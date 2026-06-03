@@ -154,6 +154,8 @@ public class GroupsController {
             @RequestParam(required = false) String transport,
             Model model) {
 
+        if (transport != null && transport.isBlank()) transport = null;
+
         GroupEndpoint startEndpoint = GroupEndpoint.parse(start);
         GroupEndpoint destEndpoint = GroupEndpoint.parse(dest);
 
@@ -190,6 +192,10 @@ public class GroupsController {
                               @RequestParam(required = false, name = "ctxDest") String dest,
                               @RequestParam(required = false, name = "ctxTransport") String transport,
                               @AuthenticationPrincipal OidcUser oidcUser) {
+        if (request.transport() == null) {
+            return "redirect:/groups/create-form?start=" + (start != null ? start : "") +
+                    "&dest=" + (dest != null ? dest : "");
+        }
         User user = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
