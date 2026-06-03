@@ -6,109 +6,139 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
+    padding-bottom: 120px;
 }
 
 .profile-avatar-wrap {
-    margin-top: 12px;
+    margin-top: 16px;
+    position: relative;
 }
 
 .profile-avatar {
-    width: 96px;
-    height: 96px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid var(--color-accent);
+    box-shadow:
+        0 0 0 6px rgba(255, 211, 105, 0.15),
+        0 12px 32px rgba(0, 0, 0, 0.35);
+    display: block;
 }
 
 .profile-avatar-fallback {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
+    background: rgba(57, 62, 70, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .profile-avatar-default-img {
-    width: 64px;
-    height: 64px;
+    width: 70px;
+    height: 70px;
     object-fit: contain;
+    opacity: 0.7;
 }
 
 .profile-email {
     color: var(--color-muted);
-    font-size: 0.9rem;
-    margin-top: -12px;
+    font-size: 0.88rem;
+    margin-top: -8px;
+    letter-spacing: 0.01em;
 }
 
 .profile-card {
     width: 100%;
-    background: var(--color-surface);
-    border-radius: 16px;
+    background: rgba(57, 62, 70, 0.4);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
     padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.2),
+        0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .profile-section-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     color: var(--color-accent);
-    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
 }
 
 .profile-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
 }
 
 .form-group label {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .form-group input {
-    background: var(--color-bg);
-    border: 1px solid #555;
-    border-radius: 8px;
-    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 11px 14px;
     color: var(--color-text);
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-family: inherit;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .form-group input:focus {
-    border-color: var(--color-accent);
+    border-color: rgba(255, 211, 105, 0.5);
+    box-shadow: 0 0 0 3px rgba(255, 211, 105, 0.1);
 }
 
 .btn-primary {
     background: var(--color-accent);
     color: var(--color-bg);
     border: none;
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 1rem;
-    font-weight: 600;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 700;
     font-family: inherit;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, transform 0.15s;
+    width: 100%;
+    letter-spacing: 0.01em;
 }
 
 .btn-primary:active {
-    opacity: 0.8;
+    opacity: 0.85;
+    transform: scale(0.98);
 }
 
 .danger-card {
-    border: 1px solid var(--color-danger);
+    border-color: rgba(232, 82, 82, 0.35);
+    background: rgba(232, 82, 82, 0.06);
 }
 
 .danger-title {
@@ -116,40 +146,41 @@
 }
 
 .danger-description {
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     color: var(--color-muted);
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 .btn-danger {
-    background: var(--color-danger);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
+    background: rgba(232, 82, 82, 0.18);
+    color: var(--color-danger);
+    border: 1px solid rgba(232, 82, 82, 0.35);
+    border-radius: 10px;
     padding: 12px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
     width: 100%;
-    transition: opacity 0.2s;
+    transition: background 0.2s, transform 0.15s;
 }
 
 .btn-danger:active {
-    opacity: 0.8;
+    background: rgba(232, 82, 82, 0.28);
+    transform: scale(0.98);
 }
 
 .review-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--color-bg);
-    border-radius: 12px;
-    padding: 14px 16px;
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    padding: 13px 16px;
 }
 
 .review-label {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--color-text);
 }
 
@@ -159,16 +190,17 @@
 }
 
 .review-value {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--color-muted);
     font-weight: 500;
 }
 
-/* Confirmation modal */
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -177,38 +209,49 @@
 }
 
 .modal-box {
-    background: var(--color-surface);
-    border-radius: 16px;
-    padding: 24px;
+    background: rgba(57, 62, 70, 0.75);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 28px 24px;
     width: 100%;
     max-width: 360px;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.2),
+        0 24px 64px rgba(0, 0, 0, 0.5);
 }
 
 .modal-text {
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--color-text);
+    text-align: center;
 }
 
 .modal-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
 }
 
 .btn-secondary {
     flex: 1;
-    background: var(--color-bg);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--color-text);
-    border: 1px solid #555;
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
     padding: 12px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-family: inherit;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: background 0.2s;
+}
+
+.btn-secondary:active {
+    background: rgba(255, 255, 255, 0.14);
 }
 
 .modal-actions form {
@@ -217,4 +260,40 @@
 
 .modal-actions .btn-danger {
     width: 100%;
+}
+
+html.light-mode .profile-card {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 32px rgba(0, 0, 0, 0.07),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+html.light-mode .danger-card {
+    background: rgba(232, 82, 82, 0.05);
+    border-color: rgba(232, 82, 82, 0.25);
+}
+
+html.light-mode .form-group input {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: var(--color-text);
+}
+
+html.light-mode .review-row {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+html.light-mode .modal-box {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+html.light-mode .btn-secondary {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: var(--color-text);
 }
