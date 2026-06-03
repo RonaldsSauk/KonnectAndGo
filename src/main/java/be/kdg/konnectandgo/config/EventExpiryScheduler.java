@@ -16,5 +16,6 @@ public class EventExpiryScheduler {
     @Scheduled(fixedRate = 60000)
     public void expireEvents() {
         eventService.markExpiredEvents();
+        eventService.markExpiredFromGroups();
     }
 }

@@ -40,36 +40,20 @@ public class ModeratorApiController {
     @ModeratorOnly
     @PostMapping("/reports/{reportId}/resolve")
     public ResponseEntity<Void> resolveReport(@PathVariable Long reportId) {
-        var report = reportService.getPendingReports().stream()
-                .filter(r -> r.getReportId().equals(reportId))
-                .findFirst();
-
-        if (report.isEmpty()) {
+        if (reportService.findById(reportId).isEmpty()) {
             return ResponseEntity.status(NOT_FOUND).build();
         }
-
-        var r = report.get();
-        r.resolve();
-        reportService.saveReport(r);
-
+        reportService.resolveReport(reportId);
         return ResponseEntity.noContent().build();
     }
 
     @ModeratorOnly
     @PostMapping("/reports/{reportId}/reject")
     public ResponseEntity<Void> rejectReport(@PathVariable Long reportId) {
-        var report = reportService.getPendingReports().stream()
-                .filter(r -> r.getReportId().equals(reportId))
-                .findFirst();
-
-        if (report.isEmpty()) {
+        if (reportService.findById(reportId).isEmpty()) {
             return ResponseEntity.status(NOT_FOUND).build();
         }
-
-        var r = report.get();
-        r.reject();
-        reportService.saveReport(r);
-
+        reportService.rejectReport(reportId);
         return ResponseEntity.noContent().build();
     }
 }
