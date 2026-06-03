@@ -18,6 +18,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("SELECT MAX(m.sentAt) FROM Message m WHERE m.groupChat.groupChatId = :groupChatId")
     Optional<LocalDateTime> findLatestMessageTimeByGroupChatId(@Param("groupChatId") Long groupChatId);
 
+    @Query("SELECT m.groupChat.groupChatId, MAX(m.sentAt) FROM Message m WHERE m.groupChat.groupChatId IN :chatIds GROUP BY m.groupChat.groupChatId")
+    List<Object[]> findLatestMessageTimesByGroupChatIds(@Param("chatIds") List<Long> chatIds);
+
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM Message m WHERE m.sender.userId = :userId")
     void deleteBySenderUserId(@Param("userId") Long userId);

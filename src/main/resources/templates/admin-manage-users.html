@@ -50,7 +50,7 @@
             </div>
             <div class="user-card-actions">
                 <form th:id="'roleForm-' + ${user.userId}" class="role-form" method="post" th:data-user-id="${user.userId}">
-                    <select class="role-select" onchange="submitRoleForm(this)">
+                    <select class="role-select">
                         <option value="">— Change role —</option>
                         <option th:each="role : ${userRoles}"
                                 th:value="${role}"

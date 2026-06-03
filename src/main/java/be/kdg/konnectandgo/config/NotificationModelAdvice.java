@@ -6,6 +6,7 @@ import be.kdg.konnectandgo.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -25,7 +26,7 @@ public class NotificationModelAdvice {
     }
 
     @ModelAttribute
-    public void addMenuAttributes(@AuthenticationPrincipal OidcUser oidcUser, org.springframework.ui.Model model) {
+    public void addMenuAttributes(@AuthenticationPrincipal OidcUser oidcUser, Model model) {
         if (oidcUser == null) return;
         userService.getUserByEmail(oidcUser.getEmail()).ifPresent(user -> {
             int confirmations = travelGroupService.getPendingConfirmationGroupsForUser(user.getUserId()).size();

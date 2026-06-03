@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 @Controller
 public class ChatController {
@@ -31,19 +34,24 @@ public class ChatController {
         var mav = new ModelAndView("chats");
 
         var directChats = chatService.getDirectChatsForUser(oidcUser.getEmail());
+        var groupChats = chatService.getGroupChatsForUser(oidcUser.getEmail());
+
+        var allChatIds = Stream.concat(directChats.stream(), groupChats.stream())
+                .map(gc -> gc.getGroupChatId()).toList();
+        Map<Long, LocalDateTime> lastMessageTimes = chatService.getLastMessageTimes(allChatIds);
+
         var directChatDtos = directChats.stream()
                 .flatMap(chat -> chatService.getOtherDirectChatParticipant(chat, currentUser.getUserId())
                         .stream()
                         .map(u -> new ChatDto(chat.getGroupChatId(),
                                 u.getFirstName() + " " + u.getLastName(),
                                 true,
-                                chatService.getLastMessageTime(chat.getGroupChatId()))))
+                                lastMessageTimes.getOrDefault(chat.getGroupChatId(), LocalDateTime.MIN))))
                 .toList();
 
-        var groupChats = chatService.getGroupChatsForUser(oidcUser.getEmail());
         var groupChatDtos = groupChats.stream()
                 .map(gc -> new ChatDto(gc.getGroupChatId(), gc.getGroupTitle(), false,
-                        chatService.getLastMessageTime(gc.getGroupChatId())))
+                        lastMessageTimes.getOrDefault(gc.getGroupChatId(), LocalDateTime.MIN)))
                 .toList();
 
         List<ChatDto> allChats = new ArrayList<>(directChatDtos);

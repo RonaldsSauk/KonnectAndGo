@@ -13,11 +13,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ChatService {
@@ -38,6 +40,7 @@ public class ChatService {
         this.groupChatMemberRepository = groupChatMemberRepository;
     }
 
+    @Transactional
     public GroupChat createGroupChat(String title) {
         var groupChat = new GroupChat(title, null);
         return groupChatRepository.save(groupChat);
@@ -112,16 +115,32 @@ public class ChatService {
     @Transactional(readOnly = true)
     public Map<Long, Integer> getUnreadCountsForUser(Long userId) {
         Map<Long, Integer> result = new LinkedHashMap<>();
-        for (Long chatId : getChatsWithUnreadMessages(userId)) {
-            result.put(chatId, getUnreadCount(userId, chatId));
+        var chatIds = groupChatMemberRepository.findByUser_UserId(userId).stream()
+                .filter(m -> !m.isHidden())
+                .map(m -> m.getGroupChat().getGroupChatId())
+                .toList();
+        for (Long chatId : chatIds) {
+            int count = getUnreadCount(userId, chatId);
+            if (count > 0) result.put(chatId, count);
         }
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, LocalDateTime> getLastMessageTimes(List<Long> chatIds) {
+        if (chatIds.isEmpty()) return Map.of();
+        return messageRepository.findLatestMessageTimesByGroupChatIds(chatIds).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],
+                        row -> (LocalDateTime) row[1]
+                ));
     }
 
     public boolean isUserMemberOfChat(String email, Long groupChatId) {
         return groupChatRepository.existsByGroupChatIdAndMembers_User_EmailIgnoreCase(groupChatId, email);
     }
 
+    @Transactional
     public boolean addMember(Long groupChatId, Long userId) {
         if (groupChatMemberRepository.existsByGroupChat_GroupChatIdAndUser_UserId(groupChatId, userId)) {
             return false;

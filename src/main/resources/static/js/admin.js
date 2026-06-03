@@ -1,3 +1,8 @@
+document.addEventListener('change', (e) => {
+    const select = e.target.closest('.role-select');
+    if (select) submitRoleForm(select);
+});
+
 function submitRoleForm(select) {
     const newRole = select.value;
     if (!newRole) return;
