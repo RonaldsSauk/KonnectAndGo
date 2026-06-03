@@ -9,9 +9,11 @@ import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import be.kdg.konnectandgo.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -34,10 +36,12 @@ public class EventService {
         return eventRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
     public List<Event> getVerifiedEvents() {
         return eventRepository.findAllByVerifiedTrueAndFinishedFalse();
     }
 
+    @Transactional(readOnly = true)
     public List<Event> getEventsByOwner(String ownerId) {
         return eventRepository.findAllByOwnerIdAndFinishedFalse(ownerId);
     }
@@ -96,6 +100,33 @@ public class EventService {
                         "Your event \"" + event.getDescription() + "\" has been approved!"));
 
         return true;
+    }
+
+    @Transactional
+    public void updateOwnEvent(long eventId, String ownerId, EventType eventType, String hostedBy, String description, Location location) {
+        var event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new NoSuchElementException("Event not found: " + eventId));
+        if (!event.getOwnerId().equals(ownerId)) {
+            throw new IllegalStateException("Forbidden");
+        }
+        event.setEventType(eventType);
+        event.setHostedBy(hostedBy);
+        event.setDescription(description);
+        event.setLocation(location);
+        event.setVerified(false);
+        eventRepository.save(event);
+    }
+
+    @Transactional
+    public void deleteOwnEvent(long eventId, String ownerId) {
+        var event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new NoSuchElementException("Event not found: " + eventId));
+        if (!event.getOwnerId().equals(ownerId)) {
+            throw new IllegalStateException("Forbidden");
+        }
+        var travelGroups = travelGroupRepository.findByEventRegardlessOfDirection(eventId, null);
+        travelGroupRepository.deleteAll(travelGroups);
+        eventRepository.deleteById(eventId);
     }
 
     public void deleteEventById(Long eventId) {

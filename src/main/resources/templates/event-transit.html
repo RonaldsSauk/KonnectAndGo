@@ -1,7 +1,6 @@
 ﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Public Transport</title>
@@ -54,8 +53,8 @@
             <input type="text" id="userAddress" th:placeholder="#{transit.address.placeholder}" />
         </div>
         <div class="form-buttons">
-            <button class="btn-secondary" onclick="window.history.back()" th:text="#{transit.btn.back}">Back</button>
-            <button class="btn-primary" onclick="loadTransit()" th:text="#{transit.btn.find}">Find Transit</button>
+            <button id="btn-back" class="btn-secondary" th:text="#{transit.btn.back}">Back</button>
+            <button id="btn-find-transit" class="btn-primary" th:text="#{transit.btn.find}">Find Transit</button>
         </div>
     </div>
     <div id="results"></div>
@@ -196,6 +195,8 @@ document.addEventListener('DOMContentLoaded', function() {
 window.addEventListener('pageshow', function(e) {
     if (e.persisted) restoreFromCache();
 });
+document.getElementById('btn-back').addEventListener('click', () => window.history.back());
+document.getElementById('btn-find-transit').addEventListener('click', loadTransit);
 </script>
 <div th:replace="~{fragments/menu-panel :: menu-panel}"></div>
 </body>

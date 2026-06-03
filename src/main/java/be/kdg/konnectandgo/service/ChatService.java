@@ -3,6 +3,7 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.GroupChat;
 import be.kdg.konnectandgo.domain.GroupChatMember;
 import be.kdg.konnectandgo.domain.Message;
+import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.GroupChatMemberRepository;
 import be.kdg.konnectandgo.repository.GroupChatRepository;
 import be.kdg.konnectandgo.repository.MessageRepository;
@@ -13,7 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -77,16 +80,42 @@ public class ChatService {
         return messageRepository.findById(messageId);
     }
 
+    @Transactional(readOnly = true)
     public List<GroupChat> getGroupChatsForUser(String email) {
         return groupChatRepository.findGroupChatsForUser(email);
     }
 
+    @Transactional(readOnly = true)
     public List<GroupChat> getDirectChatsForUser(String email) {
         return groupChatRepository.findDirectChatsForUser(email);
     }
 
+    @Transactional(readOnly = true)
     public Optional<GroupChat> getGroupChat(Long groupChatId) {
-        return groupChatRepository.findById(groupChatId);
+        return groupChatRepository.findWithMembersById(groupChatId);
+    }
+
+    public Optional<User> getOtherDirectChatParticipant(GroupChat chat, Long currentUserId) {
+        return chat.getMembers().stream()
+                .filter(m -> !m.getUser().getUserId().equals(currentUserId))
+                .findFirst()
+                .map(GroupChatMember::getUser);
+    }
+
+    public String getChatTitle(GroupChat chat, Long currentUserId) {
+        if (!chat.isDirect()) return chat.getGroupTitle();
+        return getOtherDirectChatParticipant(chat, currentUserId)
+                .map(u -> u.getFirstName() + " " + u.getLastName())
+                .orElse("Direct Message");
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Integer> getUnreadCountsForUser(Long userId) {
+        Map<Long, Integer> result = new LinkedHashMap<>();
+        for (Long chatId : getChatsWithUnreadMessages(userId)) {
+            result.put(chatId, getUnreadCount(userId, chatId));
+        }
+        return result;
     }
 
     public boolean isUserMemberOfChat(String email, Long groupChatId) {

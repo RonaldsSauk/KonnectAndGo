@@ -51,11 +51,11 @@ public class TravelGroup {
     @JoinColumn(name = "host_id")
     private TravelGroupMember host;
 
-    @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<TravelGroupMember> members = new ArrayList<>();
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private GroupChat groupChat;
 
@@ -104,5 +104,15 @@ public class TravelGroup {
     public String getDestAddress() {
         Location loc = getDestLocation();
         return loc != null ? loc.getAddress() : null;
+    }
+
+    @Transient
+    public boolean isStartFromEvent() {
+        return startEvent != null;
+    }
+
+    @Transient
+    public boolean isDestFromEvent() {
+        return destEvent != null;
     }
 }

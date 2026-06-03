@@ -2,6 +2,7 @@ package be.kdg.konnectandgo.service;
 
 import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
+import be.kdg.konnectandgo.domain.UserRole;
 import be.kdg.konnectandgo.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,28 @@ public class UserService {
         this.messageRepository = messageRepository;
         this.reportRepository = reportRepository;
         this.joinRequestRepository = joinRequestRepository;
+    }
+
+    public long getUserCount() {
+        return userRepository.count();
+    }
+
+    @Transactional
+    public boolean updateUserRole(Long userId, UserRole role) {
+        return getUserById(userId).map(user -> {
+            user.setRole(role);
+            userRepository.save(user);
+            return true;
+        }).orElse(false);
+    }
+
+    @Transactional
+    public boolean updateUserRole(Long userId, String roleStr) {
+        try {
+            return updateUserRole(userId, UserRole.valueOf(roleStr.toUpperCase()));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public void completeUserProfile(String email, LocalDate birthday, String program) {

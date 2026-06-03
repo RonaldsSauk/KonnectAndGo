@@ -3,10 +3,17 @@ package be.kdg.konnectandgo.service;
 import be.kdg.konnectandgo.domain.Review;
 import be.kdg.konnectandgo.domain.ReviewType;
 import be.kdg.konnectandgo.domain.TravelGroup;
+import be.kdg.konnectandgo.domain.TravelGroupMember;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.repository.ReviewRepository;
 import be.kdg.konnectandgo.repository.TravelGroupRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ReviewService {
@@ -29,6 +36,29 @@ public class ReviewService {
 
     public boolean hasReviewedInGroup(Long reviewerId, Long revieweeId, Long travelGroupId) {
         return reviewRepository.existsByReviewerUserIdAndRevieweeUserIdAndTravelGroupId(reviewerId, revieweeId, travelGroupId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<TravelGroup, List<User>> getReviewableGroupsForUser(Long userId) {
+        List<TravelGroup> finishedGroups = travelGroupRepository.findFinishedGroupsByMemberUserId(userId)
+                .stream()
+                .filter(g -> g.getMembers().stream()
+                        .anyMatch(m -> m.getUser().getUserId().equals(userId)
+                                && !Boolean.FALSE.equals(m.getConfirmed())))
+                .toList();
+
+        Map<TravelGroup, List<User>> reviewableGroups = new HashMap<>();
+        for (TravelGroup group : finishedGroups) {
+            List<User> membersToReview = group.getMembers().stream()
+                    .map(TravelGroupMember::getUser)
+                    .filter(u -> !u.getUserId().equals(userId))
+                    .filter(u -> !hasReviewedInGroup(userId, u.getUserId(), group.getTravelGroupId()))
+                    .collect(Collectors.toList());
+            if (!membersToReview.isEmpty()) {
+                reviewableGroups.put(group, membersToReview);
+            }
+        }
+        return reviewableGroups;
     }
 
     public void submitReview(Long reviewerId, Long revieweeId, int rating, Long travelGroupId) {

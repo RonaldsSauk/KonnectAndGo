@@ -20,15 +20,29 @@ public interface GroupChatRepository extends JpaRepository<GroupChat, Long> {
     Optional<GroupChat> findDmChatBetweenUsers(@Param("userIdA") Long userIdA, @Param("userIdB") Long userIdB);
 
     @Query("""
-            SELECT gc FROM GroupChat gc WHERE gc.isDirect = false
-            AND EXISTS (SELECT m FROM GroupChatMember m WHERE m.groupChat = gc AND LOWER(m.user.email) = LOWER(:email) AND m.isHidden = false)
+            SELECT DISTINCT gc FROM GroupChat gc
+            LEFT JOIN FETCH gc.members m
+            LEFT JOIN FETCH m.user
+            WHERE gc.isDirect = false
+            AND EXISTS (SELECT m2 FROM GroupChatMember m2 WHERE m2.groupChat = gc AND LOWER(m2.user.email) = LOWER(:email) AND m2.isHidden = false)
             """)
     List<GroupChat> findGroupChatsForUser(@Param("email") String email);
 
     @Query("""
-            SELECT gc FROM GroupChat gc WHERE gc.isDirect = true
-            AND EXISTS (SELECT m FROM GroupChatMember m WHERE m.groupChat = gc AND LOWER(m.user.email) = LOWER(:email) AND m.isHidden = false)
+            SELECT DISTINCT gc FROM GroupChat gc
+            LEFT JOIN FETCH gc.members m
+            LEFT JOIN FETCH m.user
+            WHERE gc.isDirect = true
+            AND EXISTS (SELECT m2 FROM GroupChatMember m2 WHERE m2.groupChat = gc AND LOWER(m2.user.email) = LOWER(:email) AND m2.isHidden = false)
             """)
     List<GroupChat> findDirectChatsForUser(@Param("email") String email);
+
+    @Query("""
+            SELECT DISTINCT gc FROM GroupChat gc
+            LEFT JOIN FETCH gc.members m
+            LEFT JOIN FETCH m.user
+            WHERE gc.groupChatId = :id
+            """)
+    Optional<GroupChat> findWithMembersById(@Param("id") Long id);
 
 }

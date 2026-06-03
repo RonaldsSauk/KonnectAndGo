@@ -14,7 +14,6 @@ import org.springframework.context.MessageSource;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.LocaleResolver;
@@ -53,7 +52,6 @@ public class GroupsController {
 
 
     @GetMapping
-    @Transactional
     public String showGroups(
             @RequestParam(required = false) String start,
             @RequestParam(required = false) String dest,
@@ -78,7 +76,7 @@ public class GroupsController {
 
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
-        Map<Long, String> groupSeatsDisplay = buildGroupSeatsDisplay(groups, seatsLeftLabel);
+        Map<Long, String> groupSeatsDisplay = travelGroupService.buildGroupSeatsDisplay(groups, seatsLeftLabel);
         Map<Long, Map<Long, String>> memberRatings = buildMemberRatings(groups);
 
         model.addAttribute("groups", groups);
@@ -107,7 +105,6 @@ public class GroupsController {
     }
 
     @GetMapping("/past")
-    @Transactional
     public String showPastGroups(
             @RequestParam(required = false) String start,
             @RequestParam(required = false) String dest,
@@ -132,7 +129,7 @@ public class GroupsController {
 
         Locale locale = localeResolver.resolveLocale(request);
         String seatsLeftLabel = messageSource.getMessage("groups.seats.left", null, locale);
-        Map<Long, String> groupSeatsDisplay = buildGroupSeatsDisplay(finishedGroups, seatsLeftLabel);
+        Map<Long, String> groupSeatsDisplay = travelGroupService.buildGroupSeatsDisplay(finishedGroups, seatsLeftLabel);
         Map<Long, Map<Long, String>> memberRatings = buildMemberRatings(finishedGroups);
 
         model.addAttribute("groups", finishedGroups);
@@ -220,7 +217,6 @@ public class GroupsController {
 
 
     @PostMapping("/{groupId}/cancel")
-    @Transactional
     public String cancelGroup(
             @PathVariable Long groupId,
             @RequestParam(required = false) String start,
@@ -229,31 +225,10 @@ public class GroupsController {
             @AuthenticationPrincipal OidcUser oidcUser) {
         User currentUser = userService.getUserByEmail(oidcUser.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        TravelGroup group = travelGroupService.getTravelGroupById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
-
-        if (group.getHost() == null
-                || !group.getHost().getUser().getUserId().equals(currentUser.getUserId())) {
-            throw new IllegalArgumentException("You are not the host of this group");
-        }
-
-        travelGroupService.cancelGroup(groupId);
+        travelGroupService.cancelGroup(groupId, currentUser.getUserId());
         return "redirect:" + buildGroupsRedirect(start, dest, transport);
     }
 
-
-    private Map<Long, String> buildGroupSeatsDisplay(List<TravelGroup> groups, String seatsLeftLabel) {
-        Map<Long, String> display = new HashMap<>();
-        for (TravelGroup group : groups) {
-            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
-                int available = group.getAvailableSeats() - group.getMembers().size();
-                display.put(group.getTravelGroupId(),
-                        available + "/" + group.getAvailableSeats() + " " + seatsLeftLabel);
-            }
-        }
-        return display;
-    }
 
     private Map<Long, Map<Long, String>> buildMemberRatings(List<TravelGroup> groups) {
         Map<Long, Map<Long, String>> ratings = new HashMap<>();

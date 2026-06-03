@@ -1,7 +1,6 @@
 package be.kdg.konnectandgo.controller.mvc;
 
 import be.kdg.konnectandgo.domain.Notification;
-import be.kdg.konnectandgo.domain.TravelGroup;
 import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.service.NotificationService;
 import be.kdg.konnectandgo.service.TravelGroupService;
@@ -12,10 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/notifications")
@@ -57,24 +53,9 @@ public class NotificationsController {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         Long userId = currentUser.getUserId();
 
-        List<TravelGroup> allFinished = travelGroupService.getFinishedGroupsForUser(userId);
-
-        Map<Long, Boolean> confirmationStatus = new LinkedHashMap<>();
-        for (TravelGroup group : allFinished) {
-            group.getMembers().stream()
-                    .filter(m -> m.getUser().getUserId().equals(userId))
-                    .findFirst()
-                    .ifPresent(m -> confirmationStatus.put(group.getTravelGroupId(), m.getConfirmed()));
-        }
-
-        allFinished.sort(Comparator.comparingInt(g -> {
-            Boolean status = confirmationStatus.get(g.getTravelGroupId());
-            if (status == null) return 0;
-            return status ? 1 : 2;
-        }));
-
-        model.addAttribute("travelGroups", allFinished);
-        model.addAttribute("confirmationStatus", confirmationStatus);
+        var tripsView = travelGroupService.getFinishedGroupsWithConfirmationStatus(userId);
+        model.addAttribute("travelGroups", tripsView.groups());
+        model.addAttribute("confirmationStatus", tripsView.confirmationStatus());
 
         return "notifications-trips";
     }

@@ -12,12 +12,19 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 public class TravelGroupService {
+
+    public record FinishedTripsView(List<TravelGroup> groups, Map<Long, Boolean> confirmationStatus) {}
 
     private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
@@ -95,6 +102,34 @@ public class TravelGroupService {
         return travelGroupRepository.findFinishedGroupsByMemberUserId(userId);
     }
 
+    public FinishedTripsView getFinishedGroupsWithConfirmationStatus(Long userId) {
+        List<TravelGroup> allFinished = new ArrayList<>(getFinishedGroupsForUser(userId));
+        Map<Long, Boolean> confirmationStatus = new LinkedHashMap<>();
+        for (TravelGroup group : allFinished) {
+            group.getMembers().stream()
+                    .filter(m -> m.getUser().getUserId().equals(userId))
+                    .findFirst()
+                    .ifPresent(m -> confirmationStatus.put(group.getTravelGroupId(), m.getConfirmed()));
+        }
+        allFinished.sort(Comparator.comparingInt(g -> {
+            Boolean status = confirmationStatus.get(g.getTravelGroupId());
+            if (status == null) return 0;
+            return status ? 1 : 2;
+        }));
+        return new FinishedTripsView(allFinished, confirmationStatus);
+    }
+
+    public Map<Long, String> buildGroupSeatsDisplay(List<TravelGroup> groups, String seatsLabel) {
+        Map<Long, String> display = new HashMap<>();
+        for (TravelGroup group : groups) {
+            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
+                int available = group.getAvailableSeats() - group.getMembers().size();
+                display.put(group.getTravelGroupId(), available + "/" + group.getAvailableSeats() + " " + seatsLabel);
+            }
+        }
+        return display;
+    }
+
     public Optional<TravelGroup> getTravelGroupById(Long groupId) {
         return travelGroupRepository.findById(groupId);
     }
@@ -135,7 +170,6 @@ public class TravelGroupService {
         // Set vehicle type / occupancy and compute effective co2PerKm
         boolean isCar = dto.transport() == TransportType.CAR;
         boolean isTransit = dto.transport() == TransportType.BUS
-                || dto.transport() == TransportType.TRAIN
                 || dto.transport() == TransportType.TRAM;
 
         double co2PerKm;
@@ -316,9 +350,14 @@ public class TravelGroupService {
                 && a.getDestEvent().getEventId().equals(b.getDestEvent().getEventId());
     }
 
-    public void cancelGroup(Long groupId) {
+    @Transactional
+    public void cancelGroup(Long groupId, Long hostUserId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+
+        if (group.getHost() == null || !group.getHost().getUser().getUserId().equals(hostUserId)) {
+            throw new IllegalArgumentException("You are not the host of this group");
+        }
 
         List<JoinRequest> joinRequests = joinRequestService.findByTravelGroup(group);
         joinRequestService.deleteAllByTravelGroup(joinRequests);

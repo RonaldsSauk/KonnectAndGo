@@ -165,16 +165,12 @@ public class ChatApiController {
 
     @GetMapping("/unread-counts")
     public ResponseEntity<List<ChatUnreadCountDto>> getUnreadCounts(@AuthenticationPrincipal OidcUser oidcUser) {
-        if (oidcUser == null) {
-            return ResponseEntity.status(401).build();
-        }
+        if (oidcUser == null) return ResponseEntity.status(401).build();
         var currentUser = userService.getUserByEmail(oidcUser.getEmail());
-        if (currentUser.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        var unreadChats = chatService.getChatsWithUnreadMessages(currentUser.get().getUserId());
-        var unreadCounts = unreadChats.stream()
-                .map(chatId -> new ChatUnreadCountDto(chatId, chatService.getUnreadCount(currentUser.get().getUserId(), chatId)))
+        if (currentUser.isEmpty()) return ResponseEntity.notFound().build();
+        var unreadCounts = chatService.getUnreadCountsForUser(currentUser.get().getUserId())
+                .entrySet().stream()
+                .map(e -> new ChatUnreadCountDto(e.getKey(), e.getValue()))
                 .toList();
         return ResponseEntity.ok(unreadCounts);
     }

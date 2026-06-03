@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-import static org.springframework.http.HttpStatus.NOT_FOUND;
-
 @RestController
 @RequestMapping("/api/admin")
 public class AdminApiController {
@@ -26,84 +24,36 @@ public class AdminApiController {
     public ResponseEntity<Void> updateUserRole(@PathVariable Long userId,
                                                @RequestBody Map<String, String> request) {
         var roleStr = request.get("role");
-        if (roleStr == null) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        try {
-            UserRole newRole = UserRole.valueOf(roleStr.toUpperCase());
-            var user = userService.getUserById(userId);
-
-            if (user.isEmpty()) {
-                return ResponseEntity.status(NOT_FOUND).build();
-            }
-
-            user.get().setRole(newRole);
-            userService.saveUser(user.get());
-
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        if (roleStr == null) return ResponseEntity.badRequest().build();
+        if (!userService.updateUserRole(userId, roleStr)) return ResponseEntity.badRequest().build();
+        return ResponseEntity.noContent().build();
     }
 
     @SuperadminOnly
     @PostMapping("/users/{userId}/make-superadmin")
     public ResponseEntity<Void> makeSuperadmin(@PathVariable Long userId) {
-        var user = userService.getUserById(userId);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.status(NOT_FOUND).build();
-        }
-
-        user.get().setRole(UserRole.SUPERADMIN);
-        userService.saveUser(user.get());
-
+        if (!userService.updateUserRole(userId, UserRole.SUPERADMIN)) return ResponseEntity.notFound().build();
         return ResponseEntity.noContent().build();
     }
 
     @SuperadminOnly
     @PostMapping("/users/{userId}/make-admin")
     public ResponseEntity<Void> makeAdmin(@PathVariable Long userId) {
-        var user = userService.getUserById(userId);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.status(NOT_FOUND).build();
-        }
-
-        user.get().setRole(UserRole.ADMIN);
-        userService.saveUser(user.get());
-
+        if (!userService.updateUserRole(userId, UserRole.ADMIN)) return ResponseEntity.notFound().build();
         return ResponseEntity.noContent().build();
     }
 
     @AdminOnly
     @PostMapping("/users/{userId}/make-moderator")
     public ResponseEntity<Void> makeModerator(@PathVariable Long userId) {
-        var user = userService.getUserById(userId);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.status(NOT_FOUND).build();
-        }
-
-        user.get().setRole(UserRole.MODERATOR);
-        userService.saveUser(user.get());
-
+        if (!userService.updateUserRole(userId, UserRole.MODERATOR)) return ResponseEntity.notFound().build();
         return ResponseEntity.noContent().build();
     }
 
     @AdminOnly
     @PostMapping("/users/{userId}/make-user")
     public ResponseEntity<Void> makeUser(@PathVariable Long userId) {
-        var user = userService.getUserById(userId);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.status(NOT_FOUND).build();
-        }
-
-        user.get().setRole(UserRole.USER);
-        userService.saveUser(user.get());
-
+        if (!userService.updateUserRole(userId, UserRole.USER)) return ResponseEntity.notFound().build();
         return ResponseEntity.noContent().build();
     }
 }

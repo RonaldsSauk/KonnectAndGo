@@ -248,7 +248,6 @@ public class AnalyticsService {
         return switch (t) {
             case CAR -> "Car";
             case BUS, TRAM -> "Public Transport";
-            case TRAIN -> "Train";
             case BICYCLE -> "Bicycle";
             case WALK -> "Walk";
         };

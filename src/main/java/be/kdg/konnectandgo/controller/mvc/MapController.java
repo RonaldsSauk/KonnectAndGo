@@ -1,6 +1,5 @@
 package be.kdg.konnectandgo.controller.mvc;
 
-import be.kdg.konnectandgo.domain.TransportType;
 import be.kdg.konnectandgo.service.EventService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import org.springframework.context.MessageSource;
@@ -14,9 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.LocaleResolver;
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/map")
@@ -56,14 +53,7 @@ public class MapController {
 
         Locale locale = localeResolver.resolveLocale(request);
         String seatsAvailableLabel = messageSource.getMessage("direction.seats.available", null, locale);
-        Map<Long, String> groupSeatsDisplay = new HashMap<>();
-        for (var group : groups) {
-            if (TransportType.CAR.equals(group.getTransportType()) && group.getAvailableSeats() != null) {
-                int availableSeats = group.getAvailableSeats() - group.getMembers().size();
-                groupSeatsDisplay.put(group.getTravelGroupId(),
-                        availableSeats + "/" + group.getAvailableSeats() + " " + seatsAvailableLabel);
-            }
-        }
+        var groupSeatsDisplay = travelGroupService.buildGroupSeatsDisplay(groups, seatsAvailableLabel);
 
         model.addAttribute("event", event);
         model.addAttribute("groups", groups);

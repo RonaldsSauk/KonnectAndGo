@@ -1,7 +1,7 @@
 package be.kdg.konnectandgo.domain;
 
 public enum TransportType {
-    TRAM, BUS, CAR, BICYCLE, WALK, TRAIN;
+    TRAM, BUS, CAR, BICYCLE, WALK;
 
     public String emoji() {
         return switch (this) {
@@ -9,7 +9,6 @@ public enum TransportType {
             case BUS -> "🚌";
             case BICYCLE -> "🚲";
             case WALK -> "🚶";
-            case TRAIN -> "🚇";
             case TRAM -> "🚊";
         };
     }

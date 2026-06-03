@@ -54,18 +54,7 @@ public class AdminController {
     @PostMapping("/users/{userId}/role/{role}")
     public ModelAndView updateUserRole(@PathVariable Long userId,
                                        @PathVariable String role) {
-        var user = userService.getUserById(userId);
-
-        if (user.isPresent()) {
-            try {
-                UserRole newRole = UserRole.valueOf(role.toUpperCase());
-                user.get().setRole(newRole);
-                userService.saveUser(user.get());
-            } catch (IllegalArgumentException e) {
-                // Invalid role, ignore
-            }
-        }
-
+        userService.updateUserRole(userId, role);
         return new ModelAndView("redirect:/admin/manage-users");
     }
 }

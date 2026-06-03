@@ -1,3 +1,9 @@
+document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action="close-modal"]')) {
+        e.target.closest('.edit-modal').style.display = 'none';
+    }
+});
+
 // Accept event
 const acceptButtons = document.getElementsByClassName("accept-btn")
 

@@ -10,8 +10,11 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @RestController
 @RequestMapping("/api/events")
@@ -132,28 +135,14 @@ public class EventApiController {
             @PathVariable long eventId,
             @RequestBody @Valid UpdateEventDto dto,
             @AuthenticationPrincipal OidcUser oidcUser) {
-
-        var event = eventService.getEventById(eventId);
-        if (event.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        var e = event.get();
-        String userId = oidcUser != null ? oidcUser.getSubject() : null;
-        if (!e.getOwnerId().equals(userId)) {
-            return ResponseEntity.status(403).build();
-        }
-
-        if (eventService.updateEvent(
-                eventId,
-                dto.eventType(),
-                dto.hostedBy(),
-                dto.description(),
-                dto.location())) {
-
+        try {
+            eventService.updateOwnEvent(eventId, oidcUser != null ? oidcUser.getSubject() : null,
+                    dto.eventType(), dto.hostedBy(), dto.description(), dto.location());
             return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(NOT_FOUND).build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(FORBIDDEN).build();
         }
     }
 
@@ -161,19 +150,13 @@ public class EventApiController {
     public ResponseEntity<Void> deleteOwnEvent(
             @PathVariable long eventId,
             @AuthenticationPrincipal OidcUser oidcUser) {
-
-        var event = eventService.getEventById(eventId);
-        if (event.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            eventService.deleteOwnEvent(eventId, oidcUser != null ? oidcUser.getSubject() : null);
+            return ResponseEntity.noContent().build();
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(NOT_FOUND).build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(FORBIDDEN).build();
         }
-
-        var e = event.get();
-        String userId = oidcUser != null ? oidcUser.getSubject() : null;
-        if (!e.getOwnerId().equals(userId)) {
-            return ResponseEntity.status(403).build();
-        }
-
-        eventService.deleteEventById(eventId);
-        return ResponseEntity.noContent().build();
     }
 }

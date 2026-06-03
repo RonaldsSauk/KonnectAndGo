@@ -1,7 +1,6 @@
 ﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Manage Events – KonnectAndGo</title>
@@ -67,7 +66,7 @@
             </div>
             <div th:if="${!event.verified}" th:id="'editModal' + ${event.eventId}" class="edit-modal" style="display: none;">
                 <div class="modal-content">
-                    <span class="close" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
+                    <span class="close" data-action="close-modal">&times;</span>
                     <h2 th:text="#{mod.events.edit.heading}">Edit Event</h2>
                     <form class="edit-form">
                         <input type="hidden" class="event-id-input" th:value="${event.eventId}">
@@ -92,7 +91,7 @@
                             <input type="text" class="edit-address" th:value="${event.location.address}">
                         </div>
                         <button type="button" class="btn btn-resolve save-edit-btn" th:text="#{mod.events.btn.save}">Save</button>
-                        <button type="button" class="btn btn-secondary" onclick="this.closest('.edit-modal').style.display='none'" th:text="#{mod.events.btn.cancel}">Cancel</button>
+                        <button type="button" class="btn btn-secondary" data-action="close-modal" th:text="#{mod.events.btn.cancel}">Cancel</button>
                     </form>
                 </div>
             </div>

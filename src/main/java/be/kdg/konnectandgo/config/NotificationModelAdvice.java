@@ -1,6 +1,5 @@
 package be.kdg.konnectandgo.config;
 
-import be.kdg.konnectandgo.domain.User;
 import be.kdg.konnectandgo.service.NotificationService;
 import be.kdg.konnectandgo.service.TravelGroupService;
 import be.kdg.konnectandgo.service.UserService;
@@ -25,23 +24,14 @@ public class NotificationModelAdvice {
         this.userService = userService;
     }
 
-    @ModelAttribute("pendingNotificationCount")
-    public int pendingNotificationCount(@AuthenticationPrincipal OidcUser oidcUser) {
-        if (oidcUser == null) return 0;
-        return userService.getUserByEmail(oidcUser.getEmail())
-                .map(user -> {
-                    int confirmations = travelGroupService.getPendingConfirmationGroupsForUser(user.getUserId()).size();
-                    int unreadNotifications = notificationService.countUnreadForUser(user.getUserId());
-                    return confirmations + unreadNotifications;
-                })
-                .orElse(0);
-    }
-
-    @ModelAttribute("menuUserFirstName")
-    public String menuUserFirstName(@AuthenticationPrincipal OidcUser oidcUser) {
-        if (oidcUser == null) return null;
-        return userService.getUserByEmail(oidcUser.getEmail())
-                .map(User::getFirstName)
-                .orElse(null);
+    @ModelAttribute
+    public void addMenuAttributes(@AuthenticationPrincipal OidcUser oidcUser, org.springframework.ui.Model model) {
+        if (oidcUser == null) return;
+        userService.getUserByEmail(oidcUser.getEmail()).ifPresent(user -> {
+            int confirmations = travelGroupService.getPendingConfirmationGroupsForUser(user.getUserId()).size();
+            int unreadNotifications = notificationService.countUnreadForUser(user.getUserId());
+            model.addAttribute("pendingNotificationCount", confirmations + unreadNotifications);
+            model.addAttribute("menuUserFirstName", user.getFirstName());
+        });
     }
 }
