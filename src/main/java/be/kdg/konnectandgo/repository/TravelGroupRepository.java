@@ -42,6 +42,14 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
            "LEFT JOIN FETCH g.members m " +
            "LEFT JOIN FETCH m.user " +
            "LEFT JOIN FETCH g.host " +
+           "LEFT JOIN FETCH g.startEvent " +
+           "LEFT JOIN FETCH g.destEvent")
+    List<TravelGroup> findAllForAnalytics();
+
+    @Query("SELECT DISTINCT g FROM TravelGroup g " +
+           "LEFT JOIN FETCH g.members m " +
+           "LEFT JOIN FETCH m.user " +
+           "LEFT JOIN FETCH g.host " +
            "LEFT JOIN FETCH g.host.user " +
            "WHERE g.host.user.userId = :userId")
     List<TravelGroup> findByHostUserId(@Param("userId") Long userId);

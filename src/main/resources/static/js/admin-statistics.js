@@ -5,7 +5,7 @@ const gridCol = isLightMode ? 'rgba(31,41,55,0.1)' : 'rgba(238,238,238,0.12)';
 const borderCol = isLightMode ? '#E5E7EB' : '#1f2937';
 const tooltipTextCol = '#FFFFFF';
 const transportColors = { Car:'#FBBF24', Train:'#3B82F6', Walk:'#06B6D4',
-                           Bicycle:'#8B5CF6', Bus:'#EC4899', Tram:'#3B82F6' };
+                           Bicycle:'#8B5CF6', 'Public Transport':'#EC4899' };
 const typeColors = { LECTURE: '#3B82F6', COUNCIL: '#FBBF24', PARTY: '#EC4899', OTHER: '#FBBF24' };
 
 const periods = {
@@ -83,7 +83,7 @@ new Chart(document.getElementById('transportChart'), {
                     label: ctx => {
                         const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
                         const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
-                        return ` ${ctx.label}: ${pct}%`;
+                        return ` ${ctx.label}: ${ctx.parsed} trip${ctx.parsed !== 1 ? 's' : ''} (${pct}%)`;
                     }
                 }
             }

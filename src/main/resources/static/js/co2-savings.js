@@ -20,6 +20,43 @@ new Chart(document.getElementById('tripsChart'), {
     }
 });
 
+const transportColors = {
+    Car: '#F97316', 'Public Transport': '#EC4899',
+    Train: '#A855F7', Bicycle: '#06B6D4', Walk: '#10B981'
+};
+
+new Chart(document.getElementById('transportChart'), {
+    type: 'doughnut',
+    data: {
+        labels: STATS.transportLabels,
+        datasets: [{
+            data: STATS.transportValues,
+            backgroundColor: STATS.transportLabels.map(l => transportColors[l] || C1),
+            borderColor: borderCol,
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: textCol, font: { size: 14 }, padding: 20 } },
+            tooltip: {
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                titleFont: { size: 13 }, titleColor: tooltipTextCol,
+                bodyFont: { size: 12 },  bodyColor: tooltipTextCol,
+                padding: 10,
+                callbacks: {
+                    label: ctx => {
+                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                        return ` ${ctx.label}: ${ctx.parsed} trip${ctx.parsed !== 1 ? 's' : ''} (${pct}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+
 const ctx1 = document.getElementById('co2Chart').getContext('2d');
 const gradient1 = ctx1.createLinearGradient(0, 0, 0, 300);
 gradient1.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
