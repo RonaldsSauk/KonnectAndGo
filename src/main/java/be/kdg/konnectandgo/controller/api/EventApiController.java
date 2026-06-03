@@ -103,6 +103,17 @@ public class EventApiController {
     }
 
     @ModeratorOnly
+    @PatchMapping("{eventId}/decline")
+    public ResponseEntity<Void> declineEvent(@PathVariable long eventId) {
+
+        if (eventService.declineEvent(eventId)) {
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @ModeratorOnly
     @DeleteMapping("{eventId}")
     public ResponseEntity<Void> deleteEvent(@PathVariable long eventId) {
 

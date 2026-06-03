@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <script>!function(){function a(){document.documentElement.classList.toggle('light-mode',localStorage.getItem('theme')==='light')}a();window.addEventListener('pageshow',function(e){if(e.persisted)a()})}();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Error – KonnectAndGo</title>
+    <div th:replace="~{fragments/head :: head}"></div>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/error.css}">
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="javascript:history.back()" class="back-btn" aria-label="Go back">
+        <img th:src="@{/images/arrow-back.webp}" alt="Back" width="32" height="32">
+    </a>
+</header>
+
+<main class="page-content error-page">
+    <p class="error-code" th:text="${status}">Error</p>
+    <p class="error-title" th:text="${error}">Something went wrong</p>
+    <p class="error-message"
+       th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : 'An unexpected error occurred. Please try again.'">
+        An unexpected error occurred. Please try again.
+    </p>
+    <a href="/" class="btn-home">Go home</a>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

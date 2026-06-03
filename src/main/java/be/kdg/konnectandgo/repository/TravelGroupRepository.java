@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> {
@@ -106,6 +107,14 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     @Query("SELECT g FROM TravelGroup g " +
            "WHERE g.startEvent.eventId = :eventId OR g.destEvent.eventId = :eventId")
     List<TravelGroup> findAllByEventRegardlessOfDirection(@Param("eventId") Long eventId);
+
+    @Query("SELECT g FROM TravelGroup g " +
+           "WHERE g.destEvent.eventId = :eventId AND g.finished = false")
+    List<TravelGroup> findUnfinishedByDestEventId(@Param("eventId") Long eventId);
+
+    @Query("SELECT g FROM TravelGroup g " +
+           "WHERE g.startEvent IS NOT NULL AND g.startEvent.endTime < :threshold AND g.finished = false")
+    List<TravelGroup> findUnfinishedFromGroupsPastBuffer(@Param("threshold") LocalDateTime threshold);
 
     @Query("SELECT DISTINCT g FROM TravelGroup g " +
            "LEFT JOIN FETCH g.members m " +
